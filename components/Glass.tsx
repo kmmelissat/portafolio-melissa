@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 
-const SURFACES = ".panel,.pill,.dock,.tag,.frame,.chips li";
+const SURFACES = ".pill,.dock";
 
 /* Brillo que sigue al cursor sobre el vidrio, y refracción donde el navegador la soporta */
 export default function Glass() {

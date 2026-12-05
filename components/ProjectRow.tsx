@@ -19,15 +19,22 @@ export default function ProjectRow({ slug, shots }: { slug: string; shots: Shot[
         <div className="meta"><span>{p.name}</span><span>{p.period[lang]}</span></div>
         <h3>{p.line[lang]}</h3>
         <p>{p.context[lang]}</p>
-        <div className="infoFoot"><Link className="pill" href={`/proyectos/${p.slug}`}>{ui.readCase[lang]} <span aria-hidden>→</span></Link><span>{p.role[lang]}</span></div>
+        <dl>
+          <div><dt>{ui.myRole[lang]}</dt><dd>{p.role[lang]}</dd></div>
+          <div><dt>{ui.stack[lang]}</dt><dd>{p.stack.join(", ")}</dd></div>
+        </dl>
+        <Link className="pill" href={`/proyectos/${p.slug}`}>{ui.readCase[lang]} <span aria-hidden>→</span></Link>
       </div>
       <div className="panel viewer">
-        {shots.map((s, i) => (
-          <button key={s.id} className={`view ${open === i ? "open" : ""}`} onClick={() => setOpen(i)} aria-pressed={open === i} aria-label={`${p.name}: ${shotLabel(i, lang)}`}>
-            <Media shot={s} alt={`${p.name}, ${shotLabel(i, lang)}`} />
-            <span className="tag">{shotLabel(i, lang)}{open !== i && <span aria-hidden>+</span>}</span>
-          </button>
-        ))}
+        <div className="stageShot"><Media key={shots[open].id} shot={shots[open]} alt={`${p.name}, ${shotLabel(open, lang)}`} /></div>
+        <div className="thumbs">
+          {shots.map((s, i) => (
+            <button key={s.id} className={open === i ? "on" : ""} onClick={() => setOpen(i)} aria-pressed={open === i} aria-label={`${p.name}: ${shotLabel(i, lang)}`}>
+              <span className="mini"><Media shot={s} alt="" /></span>
+              <span>{shotLabel(i, lang)}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </motion.article>
   );
