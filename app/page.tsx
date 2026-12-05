@@ -3,30 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useSite, T } from "@/components/Shell";
 import { Rise, Ink, Tilt } from "@/components/Fx";
+import Hero from "@/components/Hero";
 import Cover from "@/components/Cover";
 import { ui, projects, tools, pillars } from "@/lib/content";
-
-function Hero() {
-  const { lang, ready } = useSite();
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(p, [0, 1], [0, 260]), scale = useTransform(p, [0, 1], [1, 0.8]);
-  const left = useTransform(p, [0, 1], ["0%", "-30%"]), right = useTransform(p, [0, 1], ["0%", "30%"]);
-  return (
-    <section className="hero" ref={ref}>
-      <motion.div className="big l" style={{ x: left }}><Rise text="Melissa" delay={0.1} /></motion.div>
-      <motion.div className="fan" style={{ y, scale }}>
-        {[3, 1, 0].map((n, i) => (
-          <motion.div key={n} className="leaf" initial={{ y: 500, rotate: 0, x: 0 }} animate={ready ? { y: 0, rotate: [-14, 12, -1][i], x: ["-62%", "62%", "0%"][i] } : {}} transition={{ duration: 1.3, delay: 0.3 + i * 0.15, ease: [0.16, 1, 0.3, 1] }}>
-            <Tilt><Cover p={projects[n]} /></Tilt>
-          </motion.div>
-        ))}
-      </motion.div>
-      <motion.div className="big r" style={{ x: right }}><Rise text="Torres" delay={0.45} /></motion.div>
-      <div className="heroFoot"><p>{ui.role[lang]}<br />{ui.place[lang]}</p><motion.p animate={{ y: [0, 9, 0] }} transition={{ repeat: Infinity, duration: 2 }}>{ui.scroll[lang]} ↓</motion.p></div>
-    </section>
-  );
-}
 
 /* El scroll vertical mueve las portadas en horizontal */
 function Gallery() {

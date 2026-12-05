@@ -11,6 +11,7 @@ const t = (es: string, en: string): T => ({ es, en });
 
 export const ui = {
   work: t("Proyectos", "Work"), about: t("Sobre mí", "About"), cv: t("Experiencia", "Experience"), contact: t("Contacto", "Contact"), home: t("Inicio", "Home"),
+  build: t("Construyo", "I build"),
   role: t("Desarrolladora fullstack", "Fullstack developer"), place: t("Desde El Salvador", "From El Salvador"),
   issue: t("Edición 2026", "2026 issue"), scroll: t("Deslizá para abrir", "Scroll to open"),
   inside: t("En esta edición", "In this issue"), read: t("Leer historia", "Read the story"),
@@ -75,3 +76,5 @@ export const path = [
 ];
 
 export const tools = ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB", "BigQuery", "Cloud Functions", "GCP", "Mixpanel"];
+
+export const buildWords = [t("productos", "products"), t("interfaces", "interfaces"), t("dashboards", "dashboards"), t("experiencias", "experiences")];

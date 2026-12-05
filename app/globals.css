@@ -11,10 +11,13 @@
   --color-pink: #ff3d9a;
   --color-violet: #8b5cf6;
   --color-peach: #ffb48a;
-  --font-sans: "Archivo Variable", sans-serif;
+}
+@theme inline {
+  --font-sans: var(--font-geist), sans-serif;
+  --font-display: var(--font-unbounded), sans-serif;
 }
 :root{--bg:var(--color-bg);--surface:var(--color-surface);--fg:var(--color-fg);--muted:var(--color-muted);--pink:var(--color-pink);--violet:var(--color-violet);--peach:var(--color-peach);
---serif:var(--font-sans);--sans:var(--font-sans);--ease:cubic-bezier(.76,0,.24,1);color-scheme:dark}
+--serif:var(--font-unbounded),sans-serif;--sans:var(--font-geist),sans-serif;--ease:cubic-bezier(.76,0,.24,1);color-scheme:dark}
 
 @layer base{
 html{overflow-x:clip}
@@ -110,4 +113,25 @@ header{mix-blend-mode:normal;top:.8rem;left:2vw;right:2vw;padding:.7rem 1.4rem;b
 .curtain:not(.intro),.stackCards>div:nth-child(2){color:var(--bg)}
 ::selection{background:var(--pink);color:var(--bg)}
 .hero{overflow:clip}
+
+/* Unbounded en titulares, Geist en el texto */
+h1,h2,h3,strong,.ink,.title,.big h1,.cover .mast,.curtain,.logo,.ribbon b,.portrait b{font-stretch:normal;font-weight:600;letter-spacing:-.035em}
+.logo{font-family:var(--serif);font-size:1.15rem}
+.title{font-size:clamp(2.2rem,6.4vw,6rem)!important;line-height:1.08}
+.ink{font-family:var(--sans);font-weight:500;letter-spacing:-.02em;line-height:1.3}
+.toolbox li,.lead,.split li{font-family:var(--sans)}
+.cover .mast{zoom:.74}
+.timeline h2,.stackCards h2{font-size:clamp(2.2rem,6vw,5rem)}
+
+/* Inicio: un solo foco y mucho aire */
+.hero{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2rem;padding:7rem 8vw 5rem;background:radial-gradient(50% 55% at 85% 40%,#8b5cf633,transparent),radial-gradient(35% 40% at 70% 85%,#ff3d9a1f,transparent),var(--bg)}
+.eyebrow{color:var(--muted);font-size:1rem}
+.headline{font-size:clamp(2rem,7.4vw,5.6rem);line-height:1.2}
+.headline span{display:block}
+.headline .swap{color:var(--pink);overflow:clip;white-space:nowrap;padding-block:.08em}
+.lede{max-width:34ch;color:var(--muted);font-size:1.2rem}
+.actions{display:flex;flex-wrap:wrap;gap:.8rem}
+.actions a{min-height:48px;display:inline-flex;align-items:center;padding:0 1.6rem;border-radius:99px;border:1px solid #ffffff2e;font-weight:500}
+.actions a:first-child{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+@media(max-width:800px){.title{font-size:8.4vw!important}.hero{padding-inline:6vw}.headline{font-size:10vw}}
 }
