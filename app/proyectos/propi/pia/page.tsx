@@ -1,6 +1,7 @@
 import Pia from "@/components/Pia";
-import { getShots, getDemo } from "@/lib/shots";
+import { pia } from "@/lib/content";
+import { getShot } from "@/lib/shots";
 
 export default function Page() {
-  return <Pia shots={getShots("pia")} demo={getDemo("pia")} />;
+  return <Pia shots={pia.screens.map((x) => getShot("pia", x.file))} />;
 }

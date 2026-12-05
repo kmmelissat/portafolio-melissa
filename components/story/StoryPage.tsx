@@ -15,7 +15,7 @@ import type { Shot } from "@/lib/shots";
 const moments = { punch: PunchPhone, bug: LoanBug };
 const kickers: Record<string, keyof typeof storyUi> = { punch: "formerly" };
 
-export default function StoryPage({ slug, hero, shots, demo }: { slug: string; hero: Shot; shots: Shot[]; demo: string | null }) {
+export default function StoryPage({ slug, hero, shots, pia }: { slug: string; hero: Shot; shots: Shot[]; pia: Shot[] }) {
   const { lang } = useLang();
   const p = projects.find((x) => x.slug === slug)!, s = stories[slug];
   const Moment = moments[s.moment], kicker = kickers[slug];
@@ -25,7 +25,7 @@ export default function StoryPage({ slug, hero, shots, demo }: { slug: string; h
       <Facts facts={s.facts} />
       <Tour title={s.tourTitle[lang]} name={p.name} steps={s.steps} shots={shots} />
       <Highlight title={s.momentTitle[lang]} text={s.momentText[lang]} note={s.momentNote[lang]}><Moment /></Highlight>
-      {s.feature === "pia" && <PiaBlock demo={demo} />}
+      {s.feature === "pia" && <PiaBlock shots={pia} />}
       <NextProject slug={slug} />
     </main>
   );

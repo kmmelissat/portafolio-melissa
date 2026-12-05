@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useLang } from "../Providers";
-import DemoFrame from "../DemoFrame";
-import Pending from "./Pending";
-import { pia, piaUi } from "@/lib/content";
+import Viewer from "../Viewer";
+import { ui, pia, piaUi } from "@/lib/content";
 import { storyUi } from "@/lib/stories";
+import type { Shot } from "@/lib/shots";
 
-export default function PiaBlock({ demo }: { demo: string | null }) {
+export default function PiaBlock({ shots }: { shots: Shot[] }) {
   const { lang } = useLang();
   return (
     <section className="piaBlock">
@@ -15,13 +15,12 @@ export default function PiaBlock({ demo }: { demo: string | null }) {
         <h2>{pia.line[lang]}</h2>
         <p>{pia.context[lang]}</p>
         <ul className="piaMods">{pia.modules.map((m) => <li key={m.es}>{m[lang]}</li>)}</ul>
-        {pia.role[lang] ? <p>{pia.role[lang]}</p> : <Pending>{storyUi.piaRole}</Pending>}
+        <p className="piaRole">{ui.myRole[lang]}: <strong>{pia.role[lang]}</strong></p>
         <Link className="pill piaOpen" href="/proyectos/propi/pia">{storyUi.piaOpen[lang]} <span aria-hidden>→</span></Link>
       </div>
-      <div className="piaDemo">
+      <div className="piaShots">
+        <Viewer name={pia.name} shots={shots} labels={pia.screens.map((x) => x.label)} />
         <p>{piaUi.sample[lang]}</p>
-        <DemoFrame src={demo} file="public/demos/pia.html" title="Pia · demo" />
-        {!demo && <Pending>{storyUi.piaDemo}</Pending>}
       </div>
     </section>
   );

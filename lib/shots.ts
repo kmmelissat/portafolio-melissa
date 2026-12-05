@@ -19,6 +19,4 @@ function shot(dir: string, name: string): Shot {
 export const getShots = (slug: string) => slots.map((name) => shot(`shots/${slug}`, name));
 export const getPortrait = () => shot("", "melissa");
 
-export const getDemo = (name: string) => (fs.existsSync(path.join(process.cwd(), "public", "demos", `${name}.html`)) ? `/demos/${name}.html` : null);
-
 export const getShot = (slug: string, name: string) => shot(`shots/${slug}`, name);

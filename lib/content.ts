@@ -86,12 +86,15 @@ export const pia = {
   context: t("App de Propi para desarrolladoras inmobiliarias.", "A Propi app for real estate developers."),
   modules: [t("Inicio", "Home"), t("Proyectos y unidades", "Projects and units"), same("CRM"), t("Cotizaciones", "Quotes"), t("Cumplimiento", "Compliance"),
     t("Contratos", "Contracts"), t("Pagos", "Payments"), t("Asesorías", "Advisory sessions"), same("Marketing"), t("Asistente Pia", "Pia assistant")],
-  /* ✏️ Completá tu rol. Mientras esté vacío, la sección no se muestra. */
-  role: t("", ""),
+  role: same("Fullstack Developer"),
+  /* capturas en public/shots/pia/, en este orden */
+  screens: [
+    { file: "cover", label: t("Inicio", "Home") }, { file: "01", label: t("Proyectos", "Projects") }, { file: "02", label: t("Cumplimiento", "Compliance") },
+    { file: "03", label: t("Cotizaciones", "Quotes") }, { file: "04", label: t("Asesorías", "Advisory sessions") }, { file: "05", label: t("Contratos", "Contracts") },
+  ],
 };
 
 export const piaUi = {
-  featured: t("Sub-caso destacado", "Featured sub-case"), modules: t("Módulos", "Modules"), demo: t("Demo", "Demo"),
-  tryDemo: t("Probar demo", "Try the demo"), fullscreen: t("Pantalla completa", "Full screen"), openTab: t("Abrir demo en pestaña nueva", "Open the demo in a new tab"),
-  sample: t("Demo navegable con datos de ejemplo.", "Clickable demo with sample data."), back: t("Volver a Propi", "Back to Propi"),
+  featured: t("Sub-caso destacado", "Featured sub-case"), modules: t("Módulos", "Modules"),
+  sample: t("Capturas de Pia con datos de ejemplo.", "Pia screens with sample data."), back: t("Volver a Propi", "Back to Propi"),
 };

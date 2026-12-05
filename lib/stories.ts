@@ -97,5 +97,5 @@ export const storyUi = {
   before: t("Antes", "Before"), after: t("Después", "After"), price: t("Precio de la casa", "Home price"), down: t("Prima", "Down payment"), loan: t("Préstamo", "Loan"),
   rate: t("Cargo de ejemplo", "Sample charge"), applied: t("se aplica sobre", "applied to"), onDown: t("la prima", "the down payment"), onLoan: t("el monto del préstamo", "the loan amount"),
   wrong: t("Base equivocada", "Wrong base"), right: t("Base correcta", "Correct base"), downSlider: t("Mover la prima", "Change the down payment"),
-  piaOpen: t("Ver el sub-caso", "Open the sub-case"), piaDemo: t("Falta elegir el archivo del demo", "Missing: which demo file to use"), piaRole: t("Falta tu rol en Pia", "Missing: my role in Pia"),
+  piaOpen: t("Ver el sub-caso", "Open the sub-case"),
 };
