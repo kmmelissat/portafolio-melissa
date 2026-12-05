@@ -6,8 +6,10 @@ html:has(.compu){color-scheme:light}
 .cScene,.cIntro{position:absolute;inset:0}
 /* sin 3D: directo al escritorio, a pantalla completa */
 .compu.flat{height:100svh}.compu.flat .os{width:100%;height:100%}.cIntro[hidden]{display:none}
-.cPoster{position:absolute;inset:0;opacity:calc(1 - var(--p)*30)}.cPoster img{width:100%;height:100%;object-fit:cover}
-.cScene{opacity:0;transition:opacity 1.1s ease}.cScene.ready{opacity:1}
+.cPoster{position:absolute;inset:0;opacity:calc(1 - var(--p)*30)}/* la cámara fija el ángulo vertical: en horizontal la foto se ajusta por alto para calzar con la escena */
+.cPoster{display:flex;justify-content:center;overflow:hidden}.cPoster img{flex:none;height:100%;width:auto;max-width:none}
+@media(orientation:portrait){.cPoster img{width:100%;object-fit:cover}}
+.cScene{opacity:0;transition:opacity 1.8s ease-in-out}.cScene.ready{opacity:1}
 .os{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--sw,100%);height:var(--sh,100%);container-type:size;border-radius:6px}
 .cIntro{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;align-items:center;gap:.8rem;padding:6vh 1rem 4vh;pointer-events:none;opacity:calc(1 - var(--p)*6)}
 .cIntro button{pointer-events:auto;display:flex;align-items:center;gap:.5rem;min-height:44px;padding:0 1rem 0 .7rem;border-radius:99px;background:#1c102299;backdrop-filter:blur(12px);color:#fff;font-size:.82rem;font-weight:500}.cIntro kbd{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#fff;color:#1c1022;font:700 .72rem var(--font-geist),sans-serif}

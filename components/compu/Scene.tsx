@@ -12,7 +12,8 @@ import * as THREE from "three";
 
 type P = { progress: React.RefObject<number>; onInside: (v: boolean) => void };
 const { lerp, damp, smootherstep } = THREE.MathUtils;
-const INTRO = 1.2; // segundos del acercamiento de entrada; arranca cuando la escena ya se ve
+const FADE = 1.8; // segundos en que la foto se funde con la escena, con la cámara quieta (igual que .cScene en el CSS)
+const INTRO = 2.2; // acercamiento de entrada, después del fundido
 /* equipos modestos: sin oclusión ambiental, que es lo más caro */
 const modest = () => navigator.hardwareConcurrency <= 4 || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
 
@@ -28,13 +29,15 @@ function Rig({ progress, onInside, start }: P & { start: React.RefObject<number 
     // el escritorio aparece cuando la cámara de verdad llegó, no cuando llegó el scroll
     onInside(p.current > 0.915);
     const k = smootherstep(p.current, 0.22, 0.92), aspect = size.width / size.height;
-    const far = Math.max(1, 1.2 / aspect), since = start.current === null ? 0 : s.clock.elapsedTime - start.current, intro = skip.current ? 0 : Math.pow(1 - Math.min(since / INTRO, 1), 3);
+    const far = Math.max(1, 1.2 / aspect), since = start.current === null ? 0 : s.clock.elapsedTime - start.current - FADE;
+    // arranca y frena suave; el puntero entra junto con el acercamiento para no desalinear la foto
+    const moved = skip.current ? 1 : smootherstep(since / INTRO, 0, 1), intro = 1 - moved;
     // destino: de frente a la pantalla, llenando la vista
     const { d } = frame(size.width, size.height);
     end.set(0, 1.261 + 0.174 * d, -1.246 + 0.985 * d);
     s.camera.position.set(
-      lerp((2.6 + s.pointer.x * 1.1) * far + intro * 5, end.x, k),
-      lerp((5 + s.pointer.y * 0.5) * far + intro * 2, end.y, k),
+      lerp((2.6 + s.pointer.x * 1.1 * moved) * far + intro * 5, end.x, k),
+      lerp((5 + s.pointer.y * 0.5 * moved) * far + intro * 2, end.y, k),
       lerp(9.6 * far + intro * 3, end.z, k));
     look.set(0, lerp(aspect < 1 ? 1.1 : 0.95, 1.261, k), lerp(0, -1.246, k));
     s.camera.lookAt(look);

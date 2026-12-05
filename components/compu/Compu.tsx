@@ -35,7 +35,7 @@ export default function Compu({ media }: { media: Media }) {
     if (!document.fullscreenEnabled) return;
     setCanFull(true);
     const key = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== "f" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+      if (e.key?.toLowerCase() !== "f" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
       toggleFull();
     };
     const change = () => setIsFull(!!document.fullscreenElement);
@@ -64,7 +64,7 @@ export default function Compu({ media }: { media: Media }) {
   // A abre la compu (y la cierra si ya estás adentro)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== "a" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+      if (e.key?.toLowerCase() !== "a" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
       setTimeout(() => go(progress.current < 0.5)); // después de que este mismo keydown cancele un scroll en curso
     };
     addEventListener("keydown", key);
