@@ -4,6 +4,7 @@ import { MotionConfig } from "motion/react";
 import Lenis from "lenis";
 import type { Lang } from "@/lib/content";
 import Dock from "./Dock";
+import Glass from "./Glass";
 
 const LangContext = createContext<{ lang: Lang; toggle: () => void }>({ lang: "es", toggle: () => {} });
 export const useLang = () => useContext(LangContext);
@@ -20,7 +21,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const toggle = () => setLang((l) => { const n = l === "es" ? "en" : "es"; try { localStorage.setItem("lang", n); } catch {} return n; });
   return (
     <LangContext.Provider value={{ lang, toggle }}>
-      <MotionConfig reducedMotion="user">{children}<Dock /></MotionConfig>
+      <MotionConfig reducedMotion="user"><Glass />{children}<Dock /></MotionConfig>
     </LangContext.Provider>
   );
 }
