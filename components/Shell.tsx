@@ -1,9 +1,9 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence, MotionConfig, useMotionValue, useSpring, useScroll } from "motion/react";
-import Lenis from "lenis";
+import { useSmoothScroll } from "@/components/providers/useSmoothScroll";
 import { ui, Lang } from "@/lib/content";
 
 type Ctx = { lang: Lang; go: (href: string, label: string) => void; ready: boolean };
@@ -32,20 +32,19 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [curtain, setCurtain] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const router = useRouter(), pathname = usePathname();
-  const lenis = useRef<Lenis | null>(null);
+  const lenis = useSmoothScroll();
   const { scrollYProgress } = useScroll();
 
   useEffect(() => {
     try { const l = localStorage.getItem("lang"); if (l === "en") setLang("en"); } catch {}
     const t = setTimeout(() => setIntro(false), 1900);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) lenis.current = new Lenis({ autoRaf: true, lerp: 0.085 });
-    return () => { clearTimeout(t); lenis.current?.destroy(); };
+    return () => clearTimeout(t);
   }, []);
   useEffect(() => { document.documentElement.lang = lang; try { localStorage.setItem("lang", lang); } catch {} }, [lang]);
   useEffect(() => {
     lenis.current?.scrollTo(0, { immediate: true, force: true });
     const t = setTimeout(() => setCurtain(null), 250); return () => clearTimeout(t);
-  }, [pathname]);
+  }, [pathname, lenis]);
 
   const go = (href: string, label: string) => {
     setMenu(false);
