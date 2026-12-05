@@ -8,26 +8,24 @@ export const links = {
 export type Lang = "es" | "en";
 type T = Record<Lang, string>;
 const t = (es: string, en: string): T => ({ es, en });
+const same = (s: string): T => t(s, s);
 
 export const ui = {
-  work: t("Proyectos", "Work"), about: t("Sobre mí", "About"), cv: t("Experiencia", "Experience"), contact: t("Contacto", "Contact"), home: t("Inicio", "Home"),
-  build: t("Construyo", "I build"),
+  home: t("Inicio", "Home"), work: t("Proyectos", "Work"), about: t("Sobre mí", "About"), cv: t("Experiencia", "Experience"), contact: t("Contacto", "Contact"), menu: t("Menú", "Menu"),
   role: t("Desarrolladora fullstack", "Fullstack developer"), place: t("Desde El Salvador", "From El Salvador"),
-  issue: t("Edición 2026", "2026 issue"), scroll: t("Deslizá para abrir", "Scroll to open"),
-  inside: t("Proyectos", "Projects"), read: t("Leer historia", "Read the story"),
-  manifesto: t("Construyo productos web que la gente usa, miro los datos para entender qué pasa y vuelvo al código para mejorarlos.",
-               "I build web products people use, read the data to understand what happens, and go back to the code to make them better."),
-  next: t("Siguiente historia", "Next story"), visit: t("Visitar sitio", "Visit site"), did: t("Lo que hice", "What I did"), stack: t("Tecnologías", "Stack"), try: t("Probalo", "Try it"),
-  demo: t("Demo ilustrativa, sin datos reales", "Illustrative demo, no real data"),
-  aboutTitle: t("La persona detrás del código", "The person behind the code"),
-  aboutText: t("Soy Karla Melissa Torres Solorzano. Estudio Ingeniería en Desarrollo de Software y Negocios Digitales en ESEN, y trabajo donde se cruzan el producto, el frontend y los datos.",
-               "I'm Karla Melissa Torres Solorzano. I study Software Development and Digital Business Engineering at ESEN, and I work where product, frontend and data meet."),
-  cvTitle: t("Trayectoria", "Track record"), print: t("Guardar como PDF", "Save as PDF"), tools: t("Herramientas", "Toolbox"),
+  headline: t("Construyo productos web que la gente usa.", "I build web products people use."),
+  subtitle: t("Soy Melissa. Hago la interfaz, miro los datos y la mejoro.", "I'm Melissa. I build the interface, read the data and improve it."),
+  seeWork: t("Ver proyectos", "See the work"), readCase: t("Ver el caso", "Read the case"), back: t("Volver a proyectos", "Back to work"), next: t("Siguiente proyecto", "Next project"),
+  context: t("Contexto", "Context"), myRole: t("Mi rol", "My role"), did: t("Lo que hice", "What I did"), detail: t("Detalle", "A detail"), decisions: t("Decisiones", "Decisions"), screens: t("Pantallas", "Screens"),
+  stack: t("Tecnologías", "Stack"), visit: t("Visitar sitio", "Visit site"), cover: t("Portada", "Cover"), screen: t("Pantalla", "Screen"),
+  aboutTitle: t("Sobre mí", "About me"),
+  aboutText: t("Soy Karla Melissa Torres Solorzano. Estudio Ingeniería en Desarrollo de Software y Negocios Digitales en ESEN, con beca Strachan. Me muevo entre frontend, producto y datos.",
+               "I'm Karla Melissa Torres Solorzano. I study Software Development and Digital Business Engineering at ESEN on a Strachan scholarship. I move between frontend, product and data."),
+  cvTitle: t("Experiencia", "Experience"), print: t("Guardar como PDF", "Save as PDF"), tools: t("Herramientas", "Toolbox"),
   contactTitle: t("Escribamos la próxima historia", "Let's write the next story"),
   contactText: t("Estoy abierta a oportunidades como desarrolladora fullstack.", "I'm open to fullstack developer opportunities."),
-  copy: t("Copiar mi correo", "Copy my email"), copied: t("Correo copiado", "Email copied"), soon: t("Datos de contacto próximamente", "Contact details coming soon"),
-  price: t("Precio de la casa", "Home price"), down: t("Prima", "Down payment"), years: t("Plazo", "Term"), yearsUnit: t("años", "years"),
-  monthly: t("Cuota estimada al mes (8% anual)", "Estimated monthly payment (8% yearly)"), newOrder: t("Nuevo pedido", "New order"), flip: t("Girar la moneda", "Flip the coin"), plant: t("Plantar hojas", "Grow leaves"),
+  email: t("Correo", "Email"), copy: t("Copiar", "Copy"), copied: t("Copiado", "Copied"), soon: t("Próximamente", "Coming soon"),
+  notFound: t("Esta página no existe.", "This page doesn't exist."),
 };
 
 export const pillars = [
@@ -36,37 +34,40 @@ export const pillars = [
   { title: t("Producto y diseño", "Product and design"), text: t("Ideas propias como Punch y Balance, desde la marca hasta la experiencia.", "My own ideas like Punch and Balance, from brand to experience.") },
 ];
 
-export const projects = [
-  { slug: "vogue", name: "Vogue El Salvador", short: "Dashboard", year: "2026", tone: "#E11D48", ink: "#FFF5F6",
-    role: t("Líder de equipo y frontend", "Team lead and frontend"),
-    line: t("Un dashboard para decidir desde arriba.", "A dashboard for decisions at the top."),
-    desc: t("Propuesta para diseñar y construir un dashboard de gestión automatizado para la alta dirección de Vogue Corp El Salvador, integrado con su ERP. Un proyecto con cliente real.", "A proposal to design and build an automated management dashboard for Vogue Corp El Salvador's senior leadership, integrated with their ERP. A real client project."),
-    did: [t("Lideré el equipo del proyecto.", "Led the project team."), t("Me encargué del frontend.", "Owned the frontend.")],
-    stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Recharts", "shadcn/ui", "date-fns"] },
-  { slug: "propi", name: "Propi", short: "Propi", year: "2026", tone: "#10231F", ink: "#8DFFD2",
-    role: t("Fullstack Engineer", "Fullstack Engineer"),
+export type Project = {
+  slug: string; name: string; role: T; period: T; line: T; context: T;
+  did: T[]; detail?: T; decisions: T[]; stack: string[]; url?: string;
+};
+
+/* El orden de esta lista es el orden en el sitio */
+export const projects: Project[] = [
+  { slug: "propi", name: "Propi", role: same("Fullstack Engineer"), period: t("Abril a diciembre 2026", "April to December 2026"),
     line: t("Buscar casa en tres países.", "House hunting across three countries."),
-    desc: t("Startup proptech con un marketplace inmobiliario en El Salvador, Guatemala y Panamá.", "A proptech startup running a real estate marketplace in El Salvador, Guatemala and Panama."),
-    did: [t("Calculadoras de crédito hipotecario y capacidad de compra.", "Mortgage and purchase capacity calculators."), t("Favoritos, navbar global y el mega menú de Comprar en planos.", "Favorites, global navbar and the off-plan mega menu."), t("Avances de obra, rediseño de proyectos y de la landing de Panamá.", "Construction progress, projects layout and Panama landing redesigns."), t("Analítica de producto en Mixpanel: adopción, funnels, retención y dashboards.", "Product analytics in Mixpanel: adoption, funnels, retention and dashboards.")],
-    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GCP", "MongoDB", "BigQuery", "Cloud Functions", "Mixpanel"], url: "https://propilatam.com" },
-  { slug: "punch", name: "Punch", short: "Punch", year: "2026", tone: "#FF6A2B", ink: "#170803",
-    role: t("Emprendimiento propio, en equipo", "My own venture, with a team"),
+    context: t("Marketplace inmobiliario en El Salvador, Guatemala y Panamá.", "A real estate marketplace in El Salvador, Guatemala and Panama."),
+    did: [t("Calculadoras de crédito hipotecario y capacidad de compra.", "Mortgage and purchase capacity calculators."), t("Favoritos.", "Favorites."),
+      t("Navbar y mega menú de Comprar en planos.", "Navbar and the off-plan buying mega menu."), t("Avances de obra.", "Construction progress updates."),
+      t("Rediseño de proyectos y de la landing de Panamá.", "Redesign of the projects and the Panama landing page."), t("Analítica en Mixpanel.", "Analytics in Mixpanel.")],
+    detail: t("Corregí un cálculo hipotecario que se aplicaba sobre la prima y no sobre el monto del préstamo.", "I fixed a mortgage calculation that was applied to the down payment instead of the loan amount."),
+    decisions: [], stack: ["Next.js", "React", "TypeScript", "Tailwind", "GCP", "MongoDB", "BigQuery", "Mixpanel"], url: "https://propilatam.com" },
+  { slug: "vogue", name: "Vogue El Salvador", role: t("Líder de equipo y frontend", "Team lead and frontend"), period: same("2026"),
+    line: t("Un dashboard para decidir desde arriba.", "A dashboard for decisions at the top."),
+    context: t("Propuesta de dashboard de gestión automatizado para la alta dirección, integrado con su ERP.", "A proposal for an automated management dashboard for senior leadership, integrated with their ERP."),
+    did: [t("Lideré el equipo del proyecto.", "Led the project team."), t("Me encargué del frontend.", "Owned the frontend.")],
+    decisions: [], stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind 4", "Recharts", "shadcn/ui"] },
+  { slug: "punch", name: "Punch", role: t("Emprendimiento propio, en equipo", "My own venture, with a team"), period: same("2026"),
     line: t("Vender por redes, con cuentas claras.", "Selling on social media, with clear books."),
-    desc: t("Tienda en línea y cuentas para emprendedores que venden por redes sociales en El Salvador, con un asistente llamado Lotito. Antes se llamaba Lote.", "Online storefront and bookkeeping for people selling on social media in El Salvador, with an assistant called Lotito. Formerly Lote."),
-    did: [t("Marketplace donde los productos van primero y las tiendas se intercalan.", "A marketplace where products come first and stores are woven in."), t("Páginas de tienda sin competencia a la vista, con confianza respaldada por la plataforma.", "Store pages with no competitors in sight, backed by platform trust signals.")],
+    context: t("Tienda en línea y cuentas para quienes venden por redes en El Salvador, con el asistente Lotito.", "Online store and bookkeeping for people selling on social media in El Salvador, with an assistant called Lotito."),
+    did: [], decisions: [t("En el marketplace los productos van primero.", "In the marketplace, products come first."), t("Las páginas de tienda no muestran competencia.", "Store pages show no competitors.")],
     stack: ["Product", "UX", "E-commerce"] },
-  { slug: "balance", name: "Balance", short: "Balance", year: "2026", tone: "#FFC2CF", ink: "#2B0A10",
-    role: t("Proyecto personal", "Personal project"),
+  { slug: "balance", name: "Balance", role: t("Proyecto personal", "Personal project"), period: same("2026"),
     line: t("Tus gastos, sin anotarlos.", "Your spending, without writing it down."),
-    desc: t("App de finanzas personales diseñada para registrar gastos leyendo las notificaciones del banco en Gmail.", "A personal finance app designed to track expenses by reading bank notifications in Gmail."),
+    context: t("App de finanzas diseñada para registrar gastos desde las notificaciones del banco en Gmail.", "A finance app designed to record expenses from bank notifications in Gmail."),
     did: [t("Marca minimalista con degradado de rosa a naranja.", "Minimal brand with a pink to orange gradient."), t("Landing page con una moneda 3D y efectos de movimiento.", "Landing page with a 3D coin and motion effects.")],
-    stack: ["Next.js", "Gmail API", "PWA"] },
-  { slug: "espino", name: "Salvemos El Espino", short: "El Espino", year: "2026", tone: "#C8F57A", ink: "#14230F",
-    role: t("Diseño, desarrollo y redes", "Design, development and social media"),
+    decisions: [], stack: ["Next.js", "Gmail API", "PWA"] },
+  { slug: "espino", name: "Salvemos El Espino", role: t("Diseño, desarrollo y redes", "Design, development and social media"), period: same("2026"),
     line: t("Un sitio para un movimiento.", "A website for a movement."),
-    desc: t("Sitio de concientización para un movimiento ambiental en San Salvador.", "Awareness website for an environmental movement in San Salvador."),
-    did: [t("Logo en SVG, grid editorial y contenido en español.", "SVG logo, editorial grid and Spanish content."), t("Manejo de redes sociales de la organización.", "Ran the organization's social media.")],
-    stack: ["Next.js", "SVG", "UI design"], url: "https://salvemoselespino.vercel.app" },
+    context: t("Sitio de concientización ambiental en San Salvador: logo SVG, grid editorial, contenido y redes.", "An environmental awareness website in San Salvador: SVG logo, editorial grid, content and social media."),
+    did: [], decisions: [], stack: ["Next.js", "SVG", "UI design"], url: "https://salvemoselespino.vercel.app" },
 ];
 
 export const path = [
@@ -76,28 +77,3 @@ export const path = [
 ];
 
 export const tools = ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB", "BigQuery", "Cloud Functions", "GCP", "Mixpanel"];
-
-export const buildWords = [t("productos", "products"), t("interfaces", "interfaces"), t("dashboards", "dashboards"), t("experiencias", "experiences")];
-
-export const process = [t("Entender", "Understand"), t("Construir", "Build"), t("Medir", "Measure"), t("Mejorar", "Improve")];
-
-/* Textos del rediseño */
-export const home = {
-  headline: t("Construyo productos web que la gente usa.", "I build web products people use."),
-  seeWork: t("Ver proyectos", "See the work"),
-  readCase: t("Ver el caso", "Read the case"),
-  back: t("Volver a proyectos", "Back to work"),
-  problem: t("Problema", "Problem"), myRole: t("Mi rol", "My role"), decisions: t("Decisiones", "Decisions"), screens: t("Pantallas", "Screens"),
-  cover: t("Portada", "Cover"), screen: t("Pantalla", "Screen"),
-  pending: t("Pendiente de escribir en lib/content.ts", "Still to be written in lib/content.ts"),
-  permission: t("Pendiente de permiso", "Awaiting permission"),
-  soon: t("Próximamente", "Coming soon"),
-};
-
-/* ✏️ Completá el problema y las decisiones de cada caso. Vacío = se muestra como pendiente. */
-export const cases: Record<string, { problem: T; decisions: T[] }> = {
-  vogue: { problem: t("", ""), decisions: [] },
-};
-
-/* Capturas que todavía no se pueden publicar. Quitá el nombre cuando tengas permiso. */
-export const locked: string[] = [];

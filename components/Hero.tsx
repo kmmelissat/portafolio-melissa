@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { motion, useMotionValue, useScroll, useSpring, useTransform, MotionValue } from "motion/react";
 import { useLang } from "./Providers";
 import Media from "./Media";
-import { home, ui } from "@/lib/content";
+import { ui } from "@/lib/content";
 import type { Shot } from "@/lib/shots";
 
 /* left/top en %, ancho en vw, depth: 1 = cerca, 0 = lejos */
@@ -45,9 +45,9 @@ export default function Hero({ shots }: { shots: Shot[] }) {
       <header className="top"><span>Melissa Torres</span><span>{ui.role[lang]} · {ui.place[lang]}</span></header>
       <div className="field" aria-hidden>{shots.map((s, i) => <Float key={s.id} shot={s} i={i} mx={mx} my={my} scroll={parallax} />)}</div>
       <div className="intro">
-        <h1>{home.headline[lang]}</h1>
-        <p>{ui.contactText[lang]}</p>
-        <a className="pill" href="#proyectos">{home.seeWork[lang]} <span aria-hidden>↓</span></a>
+        <h1>{ui.headline[lang]}</h1>
+        <p>{ui.subtitle[lang]}</p>
+        <a className="pill" href="#proyectos">{ui.seeWork[lang]} <span aria-hidden>↓</span></a>
       </div>
     </section>
   );

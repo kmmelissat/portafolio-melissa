@@ -5,8 +5,8 @@ npm install
 npm run dev   # http://localhost:3000
 ```
 
-- **Textos y links (ES/EN):** `lib/content.ts`. Falta tu correo, GitHub y LinkedIn.
-- **Colores y estilos:** `app/globals.css`
+- **Textos y links (ES/EN):** `lib/content.ts`. Faltan correo, GitHub y LinkedIn.
+- **Capturas:** `public/shots/<proyecto>/cover.jpg`, `01.jpg`, `02.jpg` (también `.png` o `.mp4`). Proyectos: `propi`, `vogue`, `punch`, `balance`, `espino`.
+- **Foto:** `public/melissa.jpg`
+- **Estilos:** `app/globals.css`
 - **Páginas:** inicio, /proyectos, /proyectos/[slug], /sobre-mi, /experiencia, /contacto
-- **Demos interactivas:** `components/Demos.tsx`
-- **Deploy:** subilo a GitHub e importalo en vercel.com.
