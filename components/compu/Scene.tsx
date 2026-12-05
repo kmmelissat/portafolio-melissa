@@ -1,0 +1,80 @@
+"use client";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Environment, Lightformer, RoundedBox } from "@react-three/drei";
+import { DepthOfField, EffectComposer, N8AO, Vignette, Bloom } from "@react-three/postprocessing";
+import Room, { useCanvas, grain } from "./Room";
+import { frame } from "./frame";
+import Plant from "./Plant";
+import Frappe from "./Frappe";
+import { IPhone, Lipstick, MacBook, Turntable } from "./Devices";
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
+
+type P = { progress: React.RefObject<number> };
+const { lerp, damp, smootherstep } = THREE.MathUtils;
+
+const Gloss = ({ c, r = 0.25, m = 0 }: { c: string; r?: number; m?: number }) => <meshPhysicalMaterial color={c} roughness={r} metalness={m} clearcoat={0.8} clearcoatRoughness={0.15} />;
+
+function Rig({ progress }: P) {
+  const p = useRef(0), look = useMemo(() => new THREE.Vector3(), []), end = useMemo(() => new THREE.Vector3(), []);
+  const { size } = useThree();
+  useFrame((s, dt) => {
+    p.current = damp(p.current, progress.current, 7, dt);
+    const k = smootherstep(p.current, 0.22, 0.92), aspect = size.width / size.height;
+    const far = Math.max(1, 1.2 / aspect), intro = Math.pow(1 - Math.min(s.clock.elapsedTime / 2.4, 1), 3);
+    // destino: de frente a la pantalla, llenando la vista
+    const { d } = frame(size.width, size.height);
+    end.set(0, 1.261 + 0.174 * d, -1.246 + 0.985 * d);
+    s.camera.position.set(
+      lerp((2.6 + s.pointer.x * 1.1) * far + intro * 5, end.x, k),
+      lerp((5 + s.pointer.y * 0.5) * far + intro * 2, end.y, k),
+      lerp(9.6 * far + intro * 3, end.z, k));
+    look.set(0, lerp(aspect < 1 ? 1.1 : 0.95, 1.261, k), lerp(0, -1.246, k));
+    s.camera.lookAt(look);
+  });
+  return null;
+}
+
+function Shadows({ children }: { children: React.ReactNode }) {
+  const g = useRef<THREE.Group>(null);
+  useEffect(() => { g.current!.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const lit = !(m.material as THREE.Material & { isMeshBasicMaterial?: boolean }).isMeshBasicMaterial; m.castShadow = lit; m.receiveShadow = lit; }); }, []);
+  return <group ref={g}>{children}</group>;
+}
+
+export default function Scene({ progress }: P) {
+  const wood = useCanvas(512, 512, (x) => { x.fillStyle = "#f7b3c8"; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 150; i++) { x.fillStyle = `rgba(${i % 2 ? "255,255,255" : "180,70,110"},.07)`; x.fillRect(0, Math.random() * 512, 512, 1 + Math.random() * 3); } grain(x, 512, 512, 5000, 0.07); });
+  return (
+    <Canvas flat shadows dpr={[1, 1.5]} camera={{ fov: 32, position: [7, 7, 13] }} eventSource={document.body} eventPrefix="client">
+      <color attach="background" args={["#f6cdd6"]} />
+      <hemisphereLight args={["#fff2ea", "#b9788c", 0.55]} />
+      <directionalLight position={[-6, 7, 3.5]} color="#ffe2c4" intensity={1.35} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.025} shadow-radius={5}>
+        <orthographicCamera attach="shadow-camera" args={[-9, 9, 9, -9, 0.5, 30]} />
+      </directionalLight>
+      <Rig progress={progress} />
+      <Suspense fallback={null}><Shadows>
+        <Room />
+        <MacBook progress={progress} />
+        <Turntable />
+        <IPhone />
+        <Lipstick />
+        <Plant />
+        <Frappe />
+        {/* mesita */}
+        <mesh position={[0, -0.16, 0]} scale={[1.18, 1, 0.74]}><cylinderGeometry args={[3.9, 3.82, 0.3, 96]} /><meshPhysicalMaterial map={wood} roughness={0.42} clearcoat={0.5} clearcoatRoughness={0.3} /></mesh>
+        {[[-2.9, 1.5], [2.9, 1.5], [-2.9, -1.5], [2.9, -1.5]].map(([x, z]) => <mesh key={`${x}${z}`} position={[x, -1.9, z]}><cylinderGeometry args={[0.15, 0.09, 3.2, 32]} /><Gloss c="#e8b98c" r={0.5} /></mesh>)}
+      </Shadows></Suspense>
+      <Environment resolution={256}>
+        <color attach="background" args={["#7d6068"]} />
+        <Lightformer intensity={4} color="#fff0e0" position={[-6, 3, 1]} scale={[4, 5, 1]} />
+        <Lightformer intensity={1.8} position={[0, 6, 2]} scale={[9, 2, 1]} />
+        <Lightformer intensity={1.2} color="#ffd0e4" position={[6, 1, 3]} scale={[1, 6, 1]} />
+      </Environment>
+      <EffectComposer multisampling={4}>
+        <N8AO aoRadius={0.6} intensity={2.2} distanceFalloff={0.8} color="#4a1830" />
+        <DepthOfField target={[0, 1, -0.7]} worldFocusRange={4.5} bokehScale={2.6} />
+        <Bloom mipmapBlur intensity={0.5} luminanceThreshold={1.1} />
+        <Vignette offset={0.25} darkness={0.5} />
+      </EffectComposer>
+    </Canvas>
+  );
+}

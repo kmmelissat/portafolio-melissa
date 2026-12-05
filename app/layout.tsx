@@ -1,5 +1,4 @@
 import { Geist } from "next/font/google";
-import "lenis/dist/lenis.css";
 import "./globals.css";
 import Providers from "@/components/Providers";
 

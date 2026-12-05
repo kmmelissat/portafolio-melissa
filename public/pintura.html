@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Melissa · estudio de pintura</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&family=Bagel+Fat+One&family=Quicksand:wght@500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:500 15px/1.5 Quicksand,sans-serif;color:#3b1260;background:linear-gradient(160deg,#ffd1f3,#cfe4ff 45%,#e9d4ff 70%,#d4fff3);min-height:100vh;overflow-x:hidden}
+#paint{position:absolute;inset:0;z-index:1;touch-action:none;cursor:crosshair}
+.hero{position:relative;height:100svh;display:grid;place-content:center;text-align:center;padding:1rem}
+h1{font:400 clamp(4rem,17vw,15rem)/.9 'Bagel Fat One',sans-serif;background:linear-gradient(180deg,#fff 5%,#b9c6ff 30%,#6b5bd6 49%,#fff 52%,#ff8ad8 72%,#ffe6fa);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #5a2a9a;filter:drop-shadow(0 8px 0 #ff4fc3) drop-shadow(0 18px 24px #7b3fd055);pointer-events:none}
+.hero p{font:400 clamp(1.3rem,3.4vw,2.4rem) 'Rubik Wet Paint',cursive;color:#e0218a;margin-top:1.2rem;pointer-events:none}
+.bar{position:fixed;z-index:5;left:50%;bottom:12px;translate:-50% 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px);padding:10px 14px;border-radius:30px;background:linear-gradient(#ffffffee,#d9d3f5dd 50%,#fff);border:2px solid #fff;box-shadow:0 0 0 2px #9d86e0,0 14px 30px #6a3fb055}
+button,.btn{font:700 14px Quicksand,sans-serif;color:#3b1260;min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:2px solid #fff;background:linear-gradient(#fff,#e4dbff 48%,#c7b5f7 52%,#efe9ff);box-shadow:0 0 0 1px #9d86e0,0 3px 6px #6a3fb044;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}
+button:active{translate:0 2px}
+.on{box-shadow:0 0 0 3px #ff2fb0,0 0 16px #ff7fd0}
+.c{width:44px;padding:0;background:radial-gradient(circle at 35% 28%,#fff 0 8%,var(--c) 40%)}
+.gal{position:relative;z-index:2;padding:6vh 4vw 160px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:48px 32px;max-width:1200px;margin:auto}
+.gal h2{grid-column:1/-1;text-align:center;font:400 clamp(2.4rem,7vw,5rem) 'Rubik Wet Paint',cursive;color:#7a2ec4}
+.art{display:block;text-decoration:none;color:inherit;rotate:var(--r);transition:.35s cubic-bezier(.3,1.8,.5,1)}
+.art:hover,.art:focus-visible{rotate:0deg;scale:1.05}
+.frame{padding:12px;border-radius:22px;background:linear-gradient(135deg,#fff,#b8b2e8 25%,#fff 45%,#f7a8e0 65%,#fff 80%,#a9d8ff);box-shadow:0 20px 34px #6a3fb050}
+.pic{aspect-ratio:4/3;border-radius:12px;display:grid;place-items:center;font:400 3rem 'Bagel Fat One',sans-serif;color:#fff;text-shadow:0 4px 0 #0003;background:var(--bg);background-size:cover;background-position:top}
+.tag{margin:-14px auto 0;position:relative;width:88%;background:#fff;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 6px 14px #6a3fb033}
+.tag b{display:block;font:400 1.4rem 'Bagel Fat One',sans-serif;color:#e0218a}
+</style></head><body>
+<section class="hero"><canvas id="paint" aria-label="Lienzo para pintar"></canvas><h1>Melissa</h1><p>pintá aquí · desarrolladora fullstack ✦</p></section>
+<main class="gal" id="obras"><h2>mi galería</h2></main>
+<nav class="bar" aria-label="Pinceles">
+<button data-b="chicle" class="on">🫧 chicle</button><button data-b="brillo">✨ brillos</button><button data-b="cromo">🌈 arcoíris</button><button data-b="sello">💖 sellos</button>
+<button class="c" style="--c:#ff2fb0" data-c="325" aria-label="rosa"></button><button class="c" style="--c:#7b4dff" data-c="260" aria-label="morado"></button><button class="c" style="--c:#19b8ff" data-c="198" aria-label="celeste"></button><button class="c" style="--c:#3be8a0" data-c="152" aria-label="menta"></button>
+<button id="clear">borrar</button><button id="save">guardar</button><a class="btn" href="#obras">galería ↓</a>
+</nav>
+<script>
+const cv=document.getElementById('paint'),x=cv.getContext('2d');let brush='chicle',hue=325,last=null,t=0;
+function size(){const old=document.createElement('canvas');old.width=cv.width;old.height=cv.height;if(cv.width)old.getContext('2d').drawImage(cv,0,0);const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);cv.width=r.width*d;cv.height=r.height*d;x.setTransform(d,0,0,d,0,0);if(old.width)x.drawImage(old,0,0,r.width,r.height)}
+size();addEventListener('resize',size);
+function star(px,py,s){x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?s*.25:s;x.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r)}x.fill()}
+function line(a,b,w,col){x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}
+function draw(a,b){t+=3;
+ if(brush==='chicle'){line(a,b,34,`hsl(${hue} 95% 52%)`);line(a,b,26,`hsl(${hue} 100% 66%)`);line({x:a.x-6,y:a.y-7},{x:b.x-6,y:b.y-7},6,'#ffffffcc')}
+ if(brush==='cromo'){line(a,b,30,`hsl(${t%360} 95% 68%)`);line({x:a.x-4,y:a.y-5},{x:b.x-4,y:b.y-5},7,'#ffffffaa')}
+ if(brush==='brillo')for(let i=0;i<5;i++){x.fillStyle=i%2?'#fff':`hsl(${hue+Math.random()*60-30} 100% 65%)`;star(b.x+Math.random()*60-30,b.y+Math.random()*60-30,3+Math.random()*9)}
+ if(brush==='sello'&&t%12===0){x.font=30+Math.random()*30+'px serif';x.textAlign='center';x.fillText(['💖','⭐','🦋','🌸','💿'][Math.random()*5|0],b.x,b.y)}
+}
+const pos=e=>({x:e.offsetX,y:e.offsetY});
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);last=pos(e);if(brush==='sello')t=9;draw(last,{x:last.x+.1,y:last.y})};
+cv.onpointermove=e=>{if(!last)return;const p=pos(e);draw(last,p);last=p};
+cv.onpointerup=cv.onpointercancel=()=>last=null;
+// trazo de bienvenida
+let k=0;(function intro(){const f=i=>({x:cv.clientWidth*(.12+.76*i/90),y:cv.clientHeight*(.2+.05*Math.sin(i/9))});if(k<90){const b=brush,h=hue;brush='cromo';draw(f(k),f(k+1));brush=b;k++;requestAnimationFrame(intro)}})();
+document.querySelectorAll('[data-b],[data-c]').forEach(n=>n.onclick=()=>{const key=n.dataset.b?'data-b':'data-c';document.querySelectorAll(`[${key}]`).forEach(m=>m.classList.remove('on'));n.classList.add('on');if(n.dataset.b)brush=n.dataset.b;else hue=+n.dataset.c});
+document.getElementById('clear').onclick=()=>x.clearRect(0,0,cv.width,cv.height);
+document.getElementById('save').onclick=()=>{const a=document.createElement('a');a.download='mi-obra.png';a.href=cv.toDataURL();a.click()};
+[['propi','Propi','Buscar casa en tres países.',"url('/shots/propi/cover.jpg')"],['vogue','Vogue','Un dashboard para decidir.','linear-gradient(135deg,#2b0a3d,#ff2fb0)'],['punch','Punch','Vender por redes, con cuentas claras.','linear-gradient(135deg,#ffb13b,#ff4f9a)'],['balance','Balance','Tus gastos, sin anotarlos.','linear-gradient(135deg,#ff8ab8,#ffa45c)'],['espino','El Espino','Un sitio para un movimiento.','linear-gradient(135deg,#3be8a0,#19b8ff)']].forEach(([s,n,l,bg],i)=>{
+ document.getElementById('obras').insertAdjacentHTML('beforeend',`<a class="art" href="/proyectos/${s}" style="--r:${[-3,2,-1.5,3,-2][i]}deg"><div class="frame"><div class="pic" style="--bg:${bg}">${s==='propi'?'':n}</div></div><div class="tag"><b>${n}</b>${l}</div></a>`)});
+</script></body></html>
