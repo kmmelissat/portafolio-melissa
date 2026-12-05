@@ -1,8 +1,10 @@
 "use client";
-import { useEffect } from "react";
-import { motion, useMotionValue, useScroll, useSpring, useTransform, MotionValue } from "motion/react";
+import { useEffect, useRef } from "react";
+import { motion, useMotionValue, useSpring, useTransform, MotionValue } from "motion/react";
 import { useLang } from "./Providers";
-import Media from "./Media";
+import DropImage from "./DropImage";
+import DropTitle from "./DropTitle";
+import { gsap } from "@/lib/fx/scroll";
 import { ui } from "@/lib/content";
 import type { Shot } from "@/lib/shots";
 
@@ -20,7 +22,7 @@ function Float({ shot, i, mx, my, scroll }: { shot: Shot; i: number; mx: MotionV
   return (
     <motion.div className={`float f${i}`} style={{ left: `${p.left}%`, top: `${p.top}%`, "--w": `${p.w}vw`, x, y, zIndex: Math.round(p.depth * 10) } as never}>
       <motion.div className="frame" initial={{ opacity: 0, scale: 0.86 }} animate={{ opacity: 0.35 + p.depth * 0.65, scale: 1 }} transition={{ duration: 1.1, delay: 0.15 + i * 0.07, ease: [0.16, 1, 0.3, 1] }}>
-        <Media shot={shot} alt="" />
+        <DropImage shot={shot} alt="" delay={0.5 + i * 0.18} />
       </motion.div>
     </motion.div>
   );
@@ -30,22 +32,21 @@ export default function Hero({ shots }: { shots: Shot[] }) {
   const { lang } = useLang();
   const rawX = useMotionValue(0), rawY = useMotionValue(0);
   const mx = useSpring(rawX, { stiffness: 60, damping: 18 }), my = useSpring(rawY, { stiffness: 60, damping: 18 });
-  const { scrollY } = useScroll();
-  const scroll = useTransform(scrollY, [0, 900], [0, 1]);
   const parallax = useMotionValue(0);
+  const section = useRef<HTMLElement>(null);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const stop = scroll.on("change", (v) => parallax.set(v));
+    const scroll = gsap.to({}, { scrollTrigger: { trigger: section.current, start: "top top", end: "bottom top", onUpdate: (self) => parallax.set(self.progress) } });
     const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; rawX.set(0.5 - e.clientX / innerWidth); rawY.set(0.5 - e.clientY / innerHeight); };
     addEventListener("pointermove", move);
-    return () => { stop(); removeEventListener("pointermove", move); };
-  }, [rawX, rawY, scroll, parallax]);
+    return () => { scroll.scrollTrigger?.kill(); scroll.kill(); removeEventListener("pointermove", move); };
+  }, [rawX, rawY, parallax]);
   return (
-    <section className="hero">
+    <section className="hero" ref={section}>
       <header className="top"><span>Melissa Torres</span><span>{ui.role[lang]} · {ui.place[lang]}</span></header>
       <div className="field" aria-hidden>{shots.map((s, i) => <Float key={s.id} shot={s} i={i} mx={mx} my={my} scroll={parallax} />)}</div>
       <div className="intro">
-        <h1>{ui.headline[lang]}</h1>
+        <DropTitle text={ui.headline[lang]} />
         <p>{ui.subtitle[lang]}</p>
         <a className="pill" href="#proyectos">{ui.seeWork[lang]} <span aria-hidden>↓</span></a>
       </div>

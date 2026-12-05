@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useLang } from "./Providers";
 import Media from "./Media";
-import { shotLabel } from "./ProjectRow";
+import Viewer, { shotLabel } from "./Viewer";
 import { ui, projects, pia, piaUi } from "@/lib/content";
 import type { Shot } from "@/lib/shots";
 
@@ -17,7 +17,7 @@ export default function Case({ slug, shots }: { slug: string; shots: Shot[] }) {
         <h1>{p.line[lang]}</h1>
         {p.url && <div className="extLinks"><a className="pill" href={p.url} target="_blank" rel="noreferrer">{ui.visit[lang]} <span aria-hidden>↗</span></a></div>}
       </header>
-      <figure className="panel big"><Media shot={shots[0]} alt={`${p.name}, ${shotLabel(0, lang)}`} /></figure>
+      <Viewer name={p.name} shots={shots} />
       <section><h2>{ui.context[lang]}</h2><div><p>{p.context[lang]}</p></div></section>
       <section><h2>{ui.myRole[lang]}</h2><div><p>{p.role[lang]}</p>{p.did.length > 0 && <ul>{p.did.map((d) => <li key={d.es}>{d[lang]}</li>)}</ul>}<p className="muted">{ui.stack[lang]}: {p.stack.join(", ")}</p></div></section>
       {p.detail && <section><h2>{ui.detail[lang]}</h2><div><p>{p.detail[lang]}</p></div></section>}

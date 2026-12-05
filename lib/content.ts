@@ -25,6 +25,7 @@ export const ui = {
   contactTitle: t("Escribamos la próxima historia", "Let's write the next story"),
   contactText: t("Estoy abierta a oportunidades como desarrolladora fullstack.", "I'm open to fullstack developer opportunities."),
   email: t("Correo", "Email"), copy: t("Copiar", "Copy"), copied: t("Copiado", "Copied"), soon: t("Próximamente", "Coming soon"),
+  footerHint: t("Tocá la superficie.", "Touch the surface."),
   notFound: t("Esta página no existe.", "This page doesn't exist."),
 };
 

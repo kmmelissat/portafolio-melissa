@@ -4,7 +4,8 @@ import { getShots } from "@/lib/shots";
 
 export default function Page() {
   const all = projects.map((p) => getShots(p.slug));
-  // cinco portadas cerca y tres pantallas más lejos
-  const floating = [...all.map((s) => s[0]), all[2][1], all[3][1], all[4][1]];
+  // primero las capturas que existen; los espacios vacíos completan los ocho lugares
+  const covers = all.map((s) => s[0]), screens = all.flatMap((s) => s.slice(1));
+  const floating = [...covers, ...screens].sort((a, b) => Number(!!b.src) - Number(!!a.src)).slice(0, 8);
   return <Home floating={floating} shots={all} />;
 }

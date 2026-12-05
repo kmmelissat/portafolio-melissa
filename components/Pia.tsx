@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useLang } from "./Providers";
 import Media from "./Media";
 import DemoFrame from "./DemoFrame";
-import { shotLabel } from "./ProjectRow";
+import Viewer, { shotLabel } from "./Viewer";
 import { ui, pia, piaUi } from "@/lib/content";
 import type { Shot } from "@/lib/shots";
 
@@ -13,7 +13,7 @@ export default function Pia({ shots, demo }: { shots: Shot[]; demo: string | nul
     <main className="case">
       <Link className="back" href="/proyectos/propi"><span aria-hidden>←</span> {piaUi.back[lang]}</Link>
       <header><p className="muted">Propi · {pia.name}</p><h1>{pia.line[lang]}</h1></header>
-      <figure className="panel big"><Media shot={shots[0]} alt={`${pia.name}, ${shotLabel(0, lang)}`} /></figure>
+      <Viewer name={pia.name} shots={shots} />
       <section><h2>{ui.context[lang]}</h2><div><p>{pia.context[lang]}</p></div></section>
       {pia.role[lang] && <section><h2>{ui.myRole[lang]}</h2><div><p>{pia.role[lang]}</p></div></section>}
       <section><h2>{piaUi.modules[lang]}</h2><div><ul className="chips">{pia.modules.map((m) => <li key={m.es}>{m[lang]}</li>)}</ul></div></section>

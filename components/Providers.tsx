@@ -5,6 +5,8 @@ import Lenis from "lenis";
 import type { Lang } from "@/lib/content";
 import Dock from "./Dock";
 import Glass from "./Glass";
+import Footer from "./Footer";
+import { gsap, ScrollTrigger } from "@/lib/fx/scroll";
 
 const LangContext = createContext<{ lang: Lang; toggle: () => void }>({ lang: "es", toggle: () => {} });
 export const useLang = () => useContext(LangContext);
@@ -15,13 +17,17 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, anchors: true });
-    return () => lenis.destroy();
+    // Lenis y ScrollTrigger comparten el reloj
+    const lenis = new Lenis({ lerp: 0.1, anchors: true });
+    const raf = (time: number) => lenis.raf(time * 1000);
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(raf);
+    return () => { gsap.ticker.remove(raf); lenis.destroy(); };
   }, []);
   const toggle = () => setLang((l) => { const n = l === "es" ? "en" : "es"; try { localStorage.setItem("lang", n); } catch {} return n; });
   return (
     <LangContext.Provider value={{ lang, toggle }}>
-      <MotionConfig reducedMotion="user"><Glass />{children}<Dock /></MotionConfig>
+      <MotionConfig reducedMotion="user"><Glass />{children}<Footer /><Dock /></MotionConfig>
     </LangContext.Provider>
   );
 }
