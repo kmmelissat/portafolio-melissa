@@ -77,3 +77,20 @@ export const path = [
 ];
 
 export const tools = ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB", "BigQuery", "Cloud Functions", "GCP", "Mixpanel"];
+
+/* Sub-caso destacado dentro de Propi */
+export const pia = {
+  name: "Pia",
+  line: t("Un solo lugar para las desarrolladoras.", "One place for real estate developers."),
+  context: t("App de Propi para desarrolladoras inmobiliarias.", "A Propi app for real estate developers."),
+  modules: [t("Inicio", "Home"), t("Proyectos y unidades", "Projects and units"), same("CRM"), t("Cotizaciones", "Quotes"), t("Cumplimiento", "Compliance"),
+    t("Contratos", "Contracts"), t("Pagos", "Payments"), t("Asesorías", "Advisory sessions"), same("Marketing"), t("Asistente Pia", "Pia assistant")],
+  /* ✏️ Completá tu rol. Mientras esté vacío, la sección no se muestra. */
+  role: t("", ""),
+};
+
+export const piaUi = {
+  featured: t("Sub-caso destacado", "Featured sub-case"), modules: t("Módulos", "Modules"), demo: t("Demo", "Demo"),
+  tryDemo: t("Probar demo", "Try the demo"), fullscreen: t("Pantalla completa", "Full screen"), openTab: t("Abrir demo en pestaña nueva", "Open the demo in a new tab"),
+  sample: t("Demo navegable con datos de ejemplo.", "Clickable demo with sample data."), back: t("Volver a Propi", "Back to Propi"),
+};

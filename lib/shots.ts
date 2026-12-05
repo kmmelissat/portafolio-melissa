@@ -18,3 +18,5 @@ function shot(dir: string, name: string): Shot {
 /* Lee public/shots/<proyecto>/<nombre>.(mp4|jpg|jpeg|png) en el servidor */
 export const getShots = (slug: string) => slots.map((name) => shot(`shots/${slug}`, name));
 export const getPortrait = () => shot("", "melissa");
+
+export const getDemo = (name: string) => (fs.existsSync(path.join(process.cwd(), "public", "demos", `${name}.html`)) ? `/demos/${name}.html` : null);
