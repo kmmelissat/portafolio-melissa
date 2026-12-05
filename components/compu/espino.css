@@ -1,0 +1,35 @@
+.pv.esp{background:#E8FDDB;color:#0b2a19}
+.pv.esp h1,.pv.esp h2{font-family:var(--esp-head),sans-serif;font-weight:400;letter-spacing:0;color:#0F8845}
+.pv.esp h1{font-size:clamp(2rem,7cqw,5.5rem)}
+/* el cielo pasa de gris a azul conforme crece el bosque */
+.espSky{position:relative;height:100cqh;min-height:420px;overflow:hidden;background:#cfd4cd}
+.espSky::before{content:"";position:absolute;inset:0;background:linear-gradient(#8fd6f5,#e8fddb 65%);opacity:var(--grow);transition:opacity .8s}
+.espSun{position:absolute;right:8cqw;top:calc(48% - var(--grow)*38%);width:11cqw;aspect-ratio:1;border-radius:50%;background:#FCD34D;box-shadow:0 0 60px 20px #fcd34d80;transition:top .9s cubic-bezier(.3,1.4,.5,1)}
+.espHead{position:relative;z-index:200;display:grid;gap:.7rem;justify-items:center;padding:5cqh 4cqw 0;text-align:center;pointer-events:none}
+.espHead button,.espHead a{display:inline-flex;align-items:center;pointer-events:auto;min-height:44px;padding:0 1.2rem;border-radius:99px;background:#fff;color:inherit;font-weight:600}
+.pv .espHead a{background:#0F8845;color:#fff;text-decoration:none}
+.espLand{position:absolute;inset:0;width:100%;cursor:crosshair;container-type:inline-size}
+.espLand::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-22%;height:74%;border-radius:50% 50% 0 0/45% 45% 0 0;background:linear-gradient(#b8a67e,#8d7a55)}
+.espLand::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-22%;height:74%;border-radius:50% 50% 0 0/45% 45% 0 0;background:linear-gradient(#8FE8A5,#1BA961);opacity:var(--grow);transition:opacity .8s}
+.espLand svg{position:absolute;translate:-50% -100%;transform-origin:50% 100%;animation:sprout .7s cubic-bezier(.3,2,.5,1) backwards;pointer-events:none}
+@keyframes sprout{from{scale:0;rotate:-14deg}}
+.espBird{position:absolute;z-index:210;right:3cqw;bottom:4cqh;width:min(26cqw,240px);border:6px solid #fff;border-radius:6px;rotate:5deg;box-shadow:0 18px 30px -10px #0007;animation:fly 1s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes fly{from{translate:60cqw -50cqh;rotate:40deg;opacity:0}}
+.pv .espStamp{display:grid;gap:.3rem;width:min(88%,560px);margin:3rem auto 0;padding:1.1rem 1.4rem;border:4px double #c2361f;border-radius:10px;color:#a52c17;text-align:center;rotate:-2deg;background:#fff8f3}
+.espStamp strong{text-transform:uppercase;letter-spacing:.14em;font-size:.8rem}
+.espStory,.espAlbum,.espFoot{display:grid;justify-items:center;gap:1rem;padding:7cqw 5cqw;text-align:center}
+.espStory>p{max-width:620px}.espStory h2 b{display:block;font-size:3.2em;line-height:1}
+.espPlots{display:grid;grid-template-columns:repeat(13,1fr);gap:5px;width:min(100%,520px)}
+.espPlots i{aspect-ratio:1;border-radius:5px;background:#0f884522;transition:background 2.5s,scale 2.5s}
+.espPlots i:hover{background:#22D478;scale:1.25;transition-duration:0s}
+.espAlbum{background:#0F8845;color:#E8FDDB}.pv.esp .espAlbum h2{color:#BEF6AF}
+.espAlbum>div{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6rem;padding-top:1rem}
+.espAlbum button{width:220px;height:260px;perspective:900px;color:#0b2a19;rotate:-4deg;transition:rotate .3s,translate .3s}
+.espAlbum button:nth-child(2){rotate:3deg}.espAlbum button:nth-child(3){rotate:-1deg}.espAlbum button:hover{rotate:0deg;translate:0 -8px}
+.espAlbum button>span{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.35,.5,1)}
+.espAlbum .flip>span{transform:rotateY(180deg)}
+.espAlbum button>span>span{position:absolute;inset:0;display:flex;flex-direction:column;gap:.7rem;padding:10px;border-radius:8px;background:#fff;box-shadow:0 20px 30px -14px #0008;backface-visibility:hidden}
+.espAlbum button>span>span:last-child{transform:rotateY(180deg);justify-content:center;align-items:center;padding:1.2rem;background:#FCD34D;font-weight:600}
+.espAlbum img{width:100%;height:195px;object-fit:cover;border-radius:4px}
+.espFoot img{width:110px}
+@media(prefers-reduced-motion:reduce){.esp *,.esp *::before,.esp *::after{animation:none!important;transition:none!important}}

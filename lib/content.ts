@@ -1,7 +1,7 @@
 // ✏️ EDITA AQUÍ: todos tus textos y links viven en este archivo.
 export const links = {
-  email: "",     // ej. "tucorreo@gmail.com"
-  github: "",    // ej. "https://github.com/tuusuario"
+  email: "kmmelissat@gmail.com",
+  github: "https://github.com/kmmelissat",
   linkedin: "",  // ej. "https://linkedin.com/in/tuusuario"
 };
 
@@ -29,6 +29,22 @@ export const ui = {
   notFound: t("Esta página no existe.", "This page doesn't exist."),
 };
 
+export const mail = {
+  compose: t("Mensaje nuevo", "New message"), send: t("Enviar", "Send"), open: t("Abrir", "Open"),
+  to: t("Para", "To"), from: t("De", "From"), subject: t("Asunto", "Subject"), message: t("Mensaje", "Message"),
+  favorites: t("Favoritos", "Favorites"), elsewhere: t("En la web", "On the web"), inbox: t("Entrada", "Inbox"), drafts: t("Borradores", "Drafts"), sentBox: t("Enviados", "Sent"),
+  today: t("Hoy", "Today"), empty: t("No hay mensajes", "No Messages"), none: t("Ningún mensaje seleccionado", "No Message Selected"), reply: t("Responder", "Reply"), close: t("Cerrar mensaje", "Close message"),
+  copyAddress: t("Copiar dirección", "Copy address"), you: t("ti", "you"), hello: t("Hola,", "Hi,"), invite: t("Si tienes una idea, un puesto o solo quieres saludar, escríbeme.", "If you have an idea, a role or just want to say hi, write to me."),
+  fromHint: t("Tu nombre (opcional)", "Your name (optional)"), bodyHint: t("Hola, Melissa…", "Hi, Melissa…"),
+  note: t("Al enviar se abre tu app de correo con el mensaje listo.", "Sending opens your mail app with the message ready."),
+  sent: t("Revisa tu app de correo para terminar el envío. Si no se abrió, copia la dirección.", "Check your mail app to finish sending. If it didn't open, copy the address."),
+  ideas: [
+    { label: t("Una oportunidad", "An opportunity"), body: t("Hola, Melissa. Tenemos una oportunidad que podría interesarte: ", "Hi, Melissa. We have an opportunity you might like: ") },
+    { label: t("Un proyecto", "A project"), body: t("Hola, Melissa. Tengo un proyecto en mente: ", "Hi, Melissa. I have a project in mind: ") },
+    { label: t("Solo saludar", "Just saying hi"), body: t("Hola, Melissa. Vi tu portafolio y quería saludarte.", "Hi, Melissa. I saw your portfolio and wanted to say hi.") },
+  ],
+};
+
 export const pillars = [
   { title: t("Frontend", "Frontend"), text: t("Interfaces en Next.js, React y TypeScript: componentes, calculadoras, navegación y landing pages.", "Interfaces in Next.js, React and TypeScript: components, calculators, navigation and landing pages.") },
   { title: t("Datos de producto", "Product data"), text: t("Instrumentación de eventos, funnels, retención y dashboards en Mixpanel.", "Event instrumentation, funnels, retention and dashboards in Mixpanel.") },
@@ -37,7 +53,7 @@ export const pillars = [
 
 export type Project = {
   slug: string; name: string; role: T; period: T; line: T; context: T;
-  did: T[]; detail?: T; decisions: T[]; stack: string[]; url?: string;
+  did: T[]; detail?: T; disclaimer?: T; decisions: T[]; stack: string[]; url?: string;
 };
 
 /* El orden de esta lista es el orden en el sitio */
@@ -49,6 +65,19 @@ export const projects: Project[] = [
       t("Navbar y mega menú de Comprar en planos.", "Navbar and the off-plan buying mega menu."), t("Avances de obra.", "Construction progress updates."),
       t("Rediseño de proyectos y de la landing de Panamá.", "Redesign of the projects and the Panama landing page."), t("Analítica en Mixpanel.", "Analytics in Mixpanel.")],
     decisions: [], stack: ["Next.js", "React", "TypeScript", "Tailwind", "NestJS", "PostgreSQL", "MongoDB", "Redis", "GCP", "BigQuery", "Mixpanel"], url: "https://propilatam.com" },
+  { slug: "boxful", name: "Boxful", role: same("Fullstack Developer"), period: t("Abril 2025 a marzo 2026", "April 2025 to March 2026"),
+    line: t("Logística que ya está en producción.", "Logistics, live in production."),
+    context: t("Plataforma tecnológica de logística. Trabajé a tiempo completo en frontend y backend, cada vez más enfocada en frontend y experiencia de usuario.", "A logistics technology platform. I worked full time across frontend and backend, increasingly focused on frontend and user experience."),
+    did: [t("Ship by Link: participé en la funcionalidad para crear envíos por enlace sin entrar al portal, con modales, permisos validados en el servidor (SSR) y disponibilidad por país.", "Ship by Link: I helped build link-based shipment creation without portal access, with modals, server-side (SSR) permission checks and per-country availability."),
+      t("Entrega en agencias: endpoints, selección de agencia en el flujo de envío y nuevo formato de guía para El Salvador.", "Agency delivery: endpoints, agency selection in the shipping flow and a new waybill format for El Salvador."),
+      t("Mapa y Uber Courier: rediseño de la creación de envíos con ubicación en mapa para Costa Rica y Nicaragua, e integración de Uber Courier.", "Maps and Uber Courier: redesigned shipment creation around map location for Costa Rica and Nicaragua, and integrated Uber Courier."),
+      t("Shopify: integración que genera envíos desde las órdenes de la tienda, y webinar para enseñar a los clientes a usarla.", "Shopify: an integration that creates shipments from store orders, plus a webinar teaching clients how to use it."),
+      t("Créditos: colaboré en la plataforma para solicitar líneas de crédito y darles seguimiento.", "Credits: I collaborated on the platform to request credit lines and track them."),
+      t("Collect: modalidad de pago en la que el cliente final paga en efectivo solo el envío, limitada a Express en El Salvador.", "Collect: a payment mode where the recipient pays only shipping in cash, limited to Express in El Salvador."),
+      t("Configuración del cliente: rediseño en secciones, API dividida en endpoints por responsabilidad y datos bancarios para cuatro países.", "Client settings: redesigned into sections, the API split into focused endpoints and bank details for four countries."),
+      t("Back2Basics: módulo administrativo para que el equipo comercial siga las recolecciones de clientes nuevos.", "Back2Basics: an admin module so the sales team can follow pickups from new clients."),
+      t("Además: rediseño de analíticas, backend con NestJS, Prisma y MongoDB, refactorización y corrección de bugs.", "Also: analytics redesign, backend with NestJS, Prisma and MongoDB, refactoring and bug fixes.")],
+    decisions: [], stack: ["Next.js", "React", "TypeScript", "Ant Design", "Tailwind", "Redux", "NextAuth", "NestJS", "Prisma", "MongoDB"] },
   { slug: "vogue", name: "Vogue El Salvador", role: t("Líder de equipo y frontend", "Team lead and frontend"), period: same("2026"),
     line: t("Un dashboard para decidir desde arriba.", "A dashboard for decisions at the top."),
     context: t("Propuesta de dashboard de gestión automatizado para la alta dirección, integrado con su ERP.", "A proposal for an automated management dashboard for senior leadership, integrated with their ERP."),
@@ -69,15 +98,16 @@ export const projects: Project[] = [
     line: t("Un chat conectado a n8n.", "A chat wired to n8n."),
     context: t("Asistente de IA para consultar código, documentación y procesos: interfaz en Next.js y respuestas orquestadas en n8n.", "An AI assistant for code, documentation and processes: a Next.js interface with answers orchestrated in n8n."),
     did: [], decisions: [], stack: ["n8n", "Next.js", "React", "TypeScript", "Tailwind", "GSAP"], url: "https://sourceai-red.vercel.app" },
-  { slug: "espino", name: "Salvemos El Espino", role: t("Diseño, desarrollo y redes", "Design, development and social media"), period: same("2026"),
-    line: t("Un sitio para un movimiento.", "A website for a movement."),
-    context: t("Sitio de concientización ambiental en San Salvador: logo SVG, grid editorial, contenido y redes.", "An environmental awareness website in San Salvador: SVG logo, editorial grid, content and social media."),
+  { slug: "espino", name: "Salvemos El Espino", role: t("Diseño y desarrollo", "Design and development"), period: same("2026"),
+    line: t("Un sitio por una causa.", "A website for a cause."),
+    context: t("Side project por diversión para una causa ambiental en San Salvador: un sitio de concientización con logo SVG, grid editorial y contenido. Nunca fue público.", "A just-for-fun side project for an environmental cause in San Salvador: an awareness website with an SVG logo, editorial grid and content. It was never made public."),
+    disclaimer: t("Aviso: nunca me asocié con el grupo ni con el movimiento. Fue un proyecto personal e independiente.", "Disclaimer: I was never associated with the group or the movement. This was a personal, independent project."),
     did: [], decisions: [], stack: ["Next.js", "SVG", "UI design"], url: "https://salvemoselespino.vercel.app" },
 ];
 
 export const path = [
   { when: t("Abril a diciembre 2026", "April to December 2026"), what: "Propi", detail: t("Fullstack Engineer. Desarrollo frontend y analítica de producto.", "Fullstack Engineer. Frontend development and product analytics.") },
-  { when: t("Abril 2025 a abril 2026", "April 2025 to April 2026"), what: "Boxful", detail: t("Experiencia profesional.", "Professional experience.") },
+  { when: t("Abril 2025 a marzo 2026", "April 2025 to March 2026"), what: "Boxful", detail: t("Fullstack Developer. Plataforma de logística: frontend y backend.", "Fullstack Developer. Logistics platform: frontend and backend.") },
   { when: t("En curso", "Ongoing"), what: "ESEN", detail: t("Ingeniería en Desarrollo de Software y Negocios Digitales. Beca Strachan 2026 y 2027.", "Software Development and Digital Business Engineering. Strachan scholarship 2026 and 2027.") },
 ];
 

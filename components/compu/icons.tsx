@@ -46,6 +46,7 @@ const icons: Record<string, () => React.ReactNode> = {
     <path d="M14 29 44 54c4 3 8 3 12 0l30-25c-2-3-4-4-7-4H21c-3 0-5 1-7 4Z" fill={g("p")} stroke="#b9c9e2" strokeWidth=".8" />
   </>}</Art>,
   propi: () => <Logo src="propi.png" />,
+  boxful: () => <Logo src="boxful.svg" bg={["#ff7a57", "#f4491f"]} pad={17} />,
   vogue: () => <Art colors={{ bg: ["#2b2b2d", "#050505"] }}>{() => <text x="50" y="76" textAnchor="middle" fontFamily="Didot, 'Bodoni 72', 'Times New Roman', serif" fontSize="76" fill="#fff">V</text>}</Art>,
   punch: () => <Art colors={{ bg: ["#ffffff", "#ececee"] }}>{() => <>
     <path d="M30 80V24h24c27 0 27 40 0 40H43v16Zm13-29h10c10 0 10-14 0-14H43Z" fill="#0a0a0a" fillRule="evenodd" />

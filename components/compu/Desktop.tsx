@@ -6,6 +6,8 @@ import Widgets from "./Widgets";
 import { Icon } from "./icons";
 import View, { type Media } from "./Views";
 import { useLang } from "../Providers";
+import Safari from "./Safari";
+import Mail from "./Mail";
 
 type App = { id: string; name: string; url: string; site?: string };
 const short: Record<string, string> = { vogue: "Vogue", espino: "El Espino" };
@@ -30,8 +32,28 @@ export default function Desktop({ on, exit, media }: { on: boolean; exit: () => 
     return () => clearInterval(a);
   }, []);
 
-  const launch = (id: string) => { setOpen((o) => (o.includes(id) ? o : [...o, id])); setActive(id); };
-  const close = (id: string) => { setOpen((o) => o.filter((x) => x !== id)); setActive(null); };
+  /* historial de Safari, y cambio sin animación entre pestañas */
+  const [past, setPast] = useState<{ list: string[]; i: number }>({ list: [], i: -1 });
+  const [instant, setInstant] = useState(false);
+  const isWeb = (id: string | null) => web.some((a) => a.id === id);
+  const show = (id: string) => { setInstant(isWeb(active) && isWeb(id)); setOpen((o) => (o.includes(id) ? o : [...o, id])); setActive(id); };
+  const launch = (id: string) => {
+    show(id);
+    if (isWeb(id)) setPast((p) => (p.list[p.i] === id ? p : { list: [...p.list.slice(0, p.i + 1), id], i: p.i + 1 }));
+  };
+  const travel = (step: number) => {
+    const i = past.i + step, id = past.list[i];
+    if (!id) return undefined;
+    return () => { setPast({ ...past, i }); show(id); };
+  };
+  const close = (id: string) => { setInstant(false); setOpen((o) => o.filter((x) => x !== id)); setActive(null); };
+  const closeTab = (id: string) => {
+    const tabs = open.filter(isWeb), k = tabs.indexOf(id), next = tabs[k + 1] ?? tabs[k - 1];
+    if (id !== active) return setOpen((o) => o.filter((x) => x !== id));
+    if (next) show(next);
+    setOpen((o) => o.filter((x) => x !== id));
+    if (!next) setActive(null);
+  };
   const [full, setFull] = useState(true);
   const finder: App = { id: "finder", name: "Finder", url: "Finder" };
   const apps: App = { id: "apps", name: "Apps", url: "Aplicaciones" };
@@ -72,18 +94,26 @@ export default function Desktop({ on, exit, media }: { on: boolean; exit: () => 
 
       <nav className="icons" aria-label="Proyectos">{web.map(icon)}</nav>
 
-      {all.filter((a) => open.includes(a.id)).map((a) => (
-        <section key={a.id} className={`win ${active === a.id ? "show" : ""} ${big ? "big" : ""}`} inert={active !== a.id} aria-label={a.name}>
-          <header>
-            <div className="lights">
-              <button className="r" onClick={() => close(a.id)} aria-label="Cerrar" /><button className="y" onClick={() => setActive(null)} aria-label="Minimizar" /><button className="g" onClick={() => setBig(!big)} aria-label="Agrandar" />
-            </div>
-            <div className="title">{a.name}</div>
-            {a.site ? <a href={a.site} target="_blank" rel="noreferrer" className="tool" aria-label={`Abrir ${a.url}`}>↗</a> : <span className="tool" />}
-          </header>
-          {["finder", "apps", "trash"].includes(a.id) ? content(a) : <View id={a.id} media={media} />}
-        </section>
-      ))}
+      {all.filter((a) => open.includes(a.id)).map((a) => {
+        const safari = isWeb(a.id);
+        const lights = (
+          <div className="lights">
+            <button className="r" onClick={() => close(a.id)} aria-label="Cerrar" /><button className="y" onClick={() => { setInstant(false); setActive(null); }} aria-label="Minimizar" /><button className="g" onClick={() => { setInstant(false); setBig(!big); }} aria-label="Agrandar" />
+          </div>
+        );
+        return (
+          <section key={a.id} className={`win ${safari ? "safari" : ""} ${a.id === "contact" ? "mailwin" : ""} ${instant && safari ? "instant" : ""} ${active === a.id ? "show" : ""} ${big ? "big" : ""}`} inert={active !== a.id} aria-label={a.name}>
+            {safari ? (
+              <Safari tab={a} tabs={open.flatMap((id) => web.filter((x) => x.id === id))} favorites={web} lights={lights} go={launch} closeTab={closeTab} newTab={() => launch("apps")} back={travel(-1)} forward={travel(1)}>
+                <View id={a.id} media={media} />
+              </Safari>
+            ) : a.id === "contact" ? <Mail lights={lights} /> : <>
+              <header>{lights}<div className="title">{a.name}</div><span className="tool" /></header>
+              {["finder", "apps", "trash"].includes(a.id) ? content(a) : <View id={a.id} media={media} />}
+            </>}
+          </section>
+        );
+      })}
 
       <nav className="osDock" aria-label="Dock">
         {[finder, apps, ...system].map(icon)}

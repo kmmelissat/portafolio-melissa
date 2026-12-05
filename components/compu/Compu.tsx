@@ -2,6 +2,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import Desktop from "./Desktop";
+import SafeScene from "./SafeScene";
+import { useLang } from "../Providers";
 import { frame } from "./frame";
 import type { Media } from "./Views";
 import "./compu.css";
@@ -9,7 +11,7 @@ import "./compu.css";
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
 export default function Compu({ media }: { media: Media }) {
-  const [inside, setInside] = useState(false), [ready, setReady] = useState(false);
+  const [inside, setInside] = useState(false), [ready, setReady] = useState(false), [failed, setFailed] = useState(false);
   const tween = useRef(0);
   const track = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), progress = useRef(0);
 
@@ -24,6 +26,21 @@ export default function Compu({ media }: { media: Media }) {
     update();
     addEventListener("scroll", update, { passive: true }); addEventListener("resize", update);
     return () => { removeEventListener("scroll", update); removeEventListener("resize", update); };
+  }, []);
+
+  const { lang } = useLang();
+  const [canFull, setCanFull] = useState(false), [isFull, setIsFull] = useState(false);
+  const toggleFull = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
+  useEffect(() => {
+    if (!document.fullscreenEnabled) return;
+    setCanFull(true);
+    const key = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "f" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+      toggleFull();
+    };
+    const change = () => setIsFull(!!document.fullscreenElement);
+    addEventListener("keydown", key); document.addEventListener("fullscreenchange", change);
+    return () => { removeEventListener("keydown", key); document.removeEventListener("fullscreenchange", change); };
   }, []);
 
   // scroll propio, con arranque y frenada suaves; cualquier gesto del usuario lo cancela
@@ -44,15 +61,31 @@ export default function Compu({ media }: { media: Media }) {
     tween.current = requestAnimationFrame(step);
   };
 
+  // A abre la compu (y la cierra si ya estás adentro)
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "a" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+      setTimeout(() => go(progress.current < 0.5)); // después de que este mismo keydown cancele un scroll en curso
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, []);
+
   return (
-    <main className="compu" ref={track}>
+    <main className={`compu ${failed ? "flat" : ""}`} ref={track}>
       <div className="cStage" ref={stage}>
-        <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} /></div>
-        <div className="cIntro" inert={inside}>
+        {/* foto del primer cuadro de la escena: se ve al instante mientras carga el 3D */}
+        {!failed && <picture className="cPoster" aria-hidden>
+          <source media="(orientation: portrait)" srcSet="/compu/cuarto-vertical.jpg" />
+          <img src="/compu/cuarto.jpg" alt="" fetchPriority="high" />
+        </picture>}
+        {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} /></SafeScene></div>}
+        <div className="cIntro" inert={inside || failed} hidden={failed}>
           <h1 className="sr">Portafolio de Melissa Torres</h1>
-          <button className="glass" onClick={() => go(true)}>Abrir mi compu ↓</button>
+          <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? "Abrir mi compu" : "Open my laptop"}</button>
+          {canFull && <button onClick={toggleFull} aria-keyshortcuts="f"><kbd>F</kbd>{isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")}</button>}
         </div>
-        <Desktop media={media} on={inside} exit={() => go(false)} />
+        <Desktop media={media} on={inside || failed} exit={() => go(false)} />
       </div>
     </main>
   );

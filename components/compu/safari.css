@@ -1,0 +1,28 @@
+.win.safari{border-radius:12px;background:#fff}.win.safari.big{border-radius:0}.win.instant{transition:none}
+.win header.sfBar{gap:.15rem;height:52px;padding:0 .6rem;background:#f6f5f6;color:#4c4a4f;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--font-geist),sans-serif;letter-spacing:0}
+.sfBar .lights{margin-right:.5rem}.sfBar .lights button{width:20px}.sfBar .lights button::after{width:12px;height:12px;box-shadow:inset 0 0 0 .5px #0003}
+.sfBtn{flex:none;display:grid;place-items:center;width:32px;height:30px;border-radius:7px;color:inherit;font-size:1rem;transition:background .2s}
+button.sfBtn:hover:enabled,a.sfBtn:hover{background:#0000000d}.sfBtn[aria-pressed=true]{background:#00000012}.sfBtn:disabled{opacity:.3;cursor:default}
+.sfBar svg,.sfTabs svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.sfShield{opacity:.6}
+.sfAddress{position:relative;flex:1;min-width:0;max-width:560px;height:32px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:.3rem;padding:0 32px;overflow:hidden;border-radius:9px;background:#e9e7ea;font-size:.8rem;color:#1d1d1f}
+.sfAddress>a,.sfAddress>span:not(.sfLock){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sfLock{display:flex;flex:none;opacity:.55}.sfAddress .sfLock svg{width:13px;height:13px}
+.sfAddress>button{position:absolute;right:2px;display:grid;place-items:center;width:28px;height:28px;color:#4c4a4f}.sfAddress>button svg{width:14px;height:14px}
+.sfAddress>i{position:absolute;left:0;bottom:0;height:2px;background:#0a7cff;animation:sfLoad 1s ease-out forwards;pointer-events:none}
+@keyframes sfLoad{from{width:0}70%{width:85%;opacity:1}to{width:100%;opacity:0}}
+.sfTabs{display:flex;flex:none;gap:2px;height:32px;padding:0 6px 4px;background:#f6f5f6;color:#57545a;font-size:.74rem}
+.sfTab{flex:1;min-width:0;display:flex;align-items:center;border-radius:7px;background:#e6e4e7}
+.sfTab.on{background:#fff;color:#1d1d1f;box-shadow:0 0 0 .5px #0000001f,0 1px 3px #0000001a}
+.sfClose{flex:none;display:grid;place-items:center;width:26px;height:28px;opacity:0;transition:opacity .2s}.sfTabs .sfClose svg{width:12px;height:12px}
+.sfTab:hover .sfClose,.sfClose:focus-visible{opacity:1}
+.sfName{flex:1;min-width:0;height:28px;display:flex;align-items:center;justify-content:center;gap:.35rem;padding-right:26px;color:inherit}
+.sfName i,.sfSide i{flex:none;width:15px;height:15px}.sfName i svg,.sfSide i svg{display:block;width:100%;height:100%}.sfName span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sfBody{flex:1;min-height:0;display:flex;border-top:1px solid #0000001a}
+.sfPage{flex:1;min-width:0;display:flex;flex-direction:column;animation:sfIn .35s ease}
+@keyframes sfIn{from{opacity:0}}
+.sfSide{flex:none;width:190px;display:flex;flex-direction:column;gap:2px;overflow:auto;padding:.8rem .6rem;background:#eeebef;border-right:1px solid #0000001a;color:#1d1d1f;font-size:.8rem;text-align:left}
+.sfSide strong{padding:0 .4rem .3rem;font-size:.7rem;opacity:.5}
+.sfSide button{flex:none;display:flex;align-items:center;gap:.5rem;height:32px;padding:0 .4rem;border-radius:6px;color:inherit;text-align:left}.sfSide button.on{background:#0000001a}
+@media(max-width:700px){.sfWide{display:none}.sfSide{display:none}.win header.sfBar{gap:0;padding:0 .3rem}.sfBar .lights{margin-right:.2rem}.sfBtn{width:36px;height:44px}.sfClose{opacity:1}}
+@media(prefers-reduced-motion:reduce){.sfPage{animation:none}.sfAddress>i{display:none}}

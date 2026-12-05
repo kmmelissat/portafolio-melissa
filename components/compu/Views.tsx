@@ -1,7 +1,7 @@
 "use client";
 /* Contenido de las ventanas: se dibuja dentro de la compu, sin páginas aparte ni animaciones */
 import { useLang } from "../Providers";
-import { ui, pillars, path, tools, links, projects, pia, piaUi } from "@/lib/content";
+import { ui, pillars, path, tools, projects, pia, piaUi } from "@/lib/content";
 import { stories } from "@/lib/stories";
 import { useEffect, useRef } from "react";
 import Tour from "./Tour";
@@ -11,6 +11,8 @@ import CinePropi from "./CinePropi";
 import CinePunch from "./CinePunch";
 import Bloome from "./Bloome";
 import Source from "./Source";
+import Espino from "./Espino";
+import CineBoxful from "./CineBoxful";
 import type { Shot } from "@/lib/shots";
 
 export type Media = { projects: Record<string, { shots: Shot[]; steps: Shot[] }>; pia: Shot[]; portrait: Shot };
@@ -29,7 +31,6 @@ function follow(e: React.PointerEvent<HTMLDivElement>) {
 /* color para los proyectos sin historia */
 const plain: Record<string, { brand: string; ink: string; bg: string; heroBg: string; heroInk: string }> = {
   sourceai: { brand: "#E5FF4A", ink: "#12160A", bg: "#0D1008", heroBg: "#161B0B", heroInk: "#F6FAE8" },
-  espino: { brand: "#4FA866", ink: "#06140A", bg: "#0B160E", heroBg: "#163522", heroInk: "#EFFAF0" },
 };
 
 /* Cada proyecto es una sola página de corrido, con el color de su marca */
@@ -103,23 +104,15 @@ function Experience() {
   </Page>;
 }
 
-function Contact() {
-  const { lang } = useLang();
-  const rows = [[ui.email[lang], links.email && `mailto:${links.email}`, links.email], ["GitHub", links.github, links.github], ["LinkedIn", links.linkedin, links.linkedin]];
-  return <Page>
-    <h1>{ui.contactTitle[lang]}</h1><p>{ui.contactText[lang]}</p>
-    <dl>{rows.map(([label, href, text]) => <div key={label}><dt>{label}</dt><dd>{href ? <a href={href} target="_blank" rel="noreferrer">{text}</a> : ui.soon[lang]}</dd></div>)}</dl>
-  </Page>;
-}
-
 export default function View({ id, media }: { id: string; media: Media }) {
   if (id === "about") return <About portrait={media.portrait} />;
   if (id === "cv") return <Experience />;
-  if (id === "contact") return <Contact />;
   if (id === "vogue") { const m = media.projects.vogue; return <Cine slug="vogue" cover={m.shots[0]} shots={m.steps} />; }
   if (id === "propi") { const m = media.projects.propi; return <CinePropi cover={m.shots[0]} shots={m.steps} piaShots={media.pia} />; }
   if (id === "bloome") return <Bloome video={media.projects.bloome.shots[0]} />;
   if (id === "punch") { const m = media.projects.punch; return <CinePunch cover={m.shots[0]} shots={m.steps} />; }
   if (id === "sourceai") return <Source video={media.projects.sourceai.shots[0]} />;
+  if (id === "boxful") return <CineBoxful />;
+  if (id === "espino") return <Espino />;
   return <Project slug={id} media={media} />;
 }
