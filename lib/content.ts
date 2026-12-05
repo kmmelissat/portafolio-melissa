@@ -100,4 +100,4 @@ export const cases: Record<string, { problem: T; decisions: T[] }> = {
 };
 
 /* Capturas que todavía no se pueden publicar. Quitá el nombre cuando tengas permiso. */
-export const locked: string[] = ["vogue", "propi"];
+export const locked: string[] = [];
