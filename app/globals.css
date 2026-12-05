@@ -45,7 +45,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .dockRow{display:flex;align-items:center;gap:.15rem;font-size:.86rem}
 .dockRow>*{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 .75rem;border-radius:12px;color:var(--muted);white-space:nowrap}
 .dockRow>a:hover,.dockRow>button:hover,.dockRow .on{color:var(--fg);background:#ffffff0f}
-.dockRow .mark{color:#0a0a0a;background:var(--fg);font-weight:600}.dockRow .mark:hover{color:#0a0a0a;background:#fff}
+.dockRow>.mark{padding:0;overflow:hidden;border:1px solid #ffffff1f}.dockRow>.mark:hover{border-color:#ffffff66}.mark svg{display:block}
 .dockRow .menuBtn{display:none}.dockMenu{display:none}
 .meter{display:flex;align-items:center;gap:.6rem;padding:.35rem .5rem 0}
 .meter span{flex:1;height:2px;background:#ffffff1f;border-radius:2px;overflow:hidden}.meter i{display:block;height:100%;background:var(--fg);transform-origin:left}

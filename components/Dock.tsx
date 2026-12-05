@@ -23,7 +23,9 @@ export default function Dock() {
     <nav className="dock" aria-label="Principal">
       {open && <div className="dockMenu" id="dock-menu">{link("/sobre-mi", ui.about[lang])}{link("/experiencia", ui.cv[lang])}</div>}
       <div className="dockRow">
-        <Link href="/" className="mark" aria-label={ui.home[lang]}>MT</Link>
+        <Link href="/" className="mark" aria-label={ui.home[lang]}>
+          <svg viewBox="0 0 4 4" width="44" height="44" shapeRendering="crispEdges" aria-hidden><path fill="#050407" d="M0 0h4v4H0z" /><path fill="#ff3d9a" d="M1 1h1v1H1z" /><path fill="#8b5cf6" d="M2 1h1v1H2z" /><path fill="#ffb48a" d="M1 2h2v1H1z" /></svg>
+        </Link>
         {link("/proyectos", ui.work[lang])}
         {link("/sobre-mi", ui.about[lang], "wide")}
         {link("/experiencia", ui.cv[lang], "wide")}
