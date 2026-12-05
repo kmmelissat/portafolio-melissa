@@ -6,7 +6,7 @@ export const links = {
 };
 
 export type Lang = "es" | "en";
-type T = Record<Lang, string>;
+export type T = Record<Lang, string>;
 const t = (es: string, en: string): T => ({ es, en });
 const same = (s: string): T => t(s, s);
 
