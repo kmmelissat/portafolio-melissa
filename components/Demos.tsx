@@ -77,7 +77,7 @@ function Tree({ lang }: { lang: Lang }) {
         <path d="M145 240 L150 130 L110 90 M150 150 L200 95 M150 130 L155 70" stroke="#14230F" strokeWidth="9" fill="none" strokeLinecap="round" />
         {Array.from({ length: n }, (_, i) => {
           const a = i * 2.4, d = 14 + Math.sqrt(i) * 15;
-          return <motion.ellipse key={i} cx={152 + Math.cos(a) * d * 1.35} cy={90 + Math.sin(a) * d * 0.8} rx="17" ry="10"
+          return <motion.ellipse key={i} cx={+(152 + Math.cos(a) * d * 1.35).toFixed(2)} cy={+(90 + Math.sin(a) * d * 0.8).toFixed(2)} rx="17" ry="10"
             fill={i % 3 ? "#5F7F45" : "#A9C28B"} stroke="#14230F" strokeWidth="2" initial={{ scale: 0 }} animate={{ scale: 1, rotate: (i * 47) % 90 - 45 }} transition={{ type: "spring", delay: i < 14 ? i * 0.04 : 0 }} />;
         })}
       </svg>

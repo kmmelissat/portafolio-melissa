@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useSite, T } from "@/components/Shell";
 import { Rise, Ink, Tilt } from "@/components/Fx";
-import Hero from "@/components/Hero";
-import Cover from "@/components/Cover";
+import Sculpture from "@/components/Sculpture";
+import ParticleCard from "@/components/ParticleCard";
 import { ui, projects, tools, pillars } from "@/lib/content";
 
 /* El scroll vertical mueve las portadas en horizontal */
@@ -25,7 +25,7 @@ function Gallery() {
           <h2>{ui.inside[lang]}</h2>
           {projects.map((p) => (
             <T key={p.slug} href={`/proyectos/${p.slug}`} label={p.name} className="item">
-              <Tilt><Cover p={p} /></Tilt>
+              <Tilt><ParticleCard p={p} /></Tilt>
               <h3>{p.line[lang]}</h3><span>{ui.read[lang]}</span>
             </T>
           ))}
@@ -39,7 +39,7 @@ export default function Home() {
   const { lang } = useSite();
   return (
     <>
-      <Hero />
+      <Sculpture />
       <section className="manifesto"><Ink key={lang} text={ui.manifesto[lang]} /></section>
       <Gallery />
       <div className="ribbon" aria-hidden>{[0, 1].map((r) => <div key={r} className={r ? "rev" : ""}>{[0, 1].map((k) => <span key={k}>{tools.map((t) => <b key={t}>{t} <em>✦</em></b>)}</span>)}</div>)}</div>

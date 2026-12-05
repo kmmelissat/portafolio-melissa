@@ -28,7 +28,7 @@ function Cursor() {
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>("es");
-  const [intro, setIntro] = useState(true);
+  const [ready, setReady] = useState(false);
   const [curtain, setCurtain] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const router = useRouter(), pathname = usePathname();
@@ -37,8 +37,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try { const l = localStorage.getItem("lang"); if (l === "en") setLang("en"); } catch {}
-    const t = setTimeout(() => setIntro(false), 1900);
-    return () => clearTimeout(t);
+    setReady(true);
   }, []);
   useEffect(() => { document.documentElement.lang = lang; try { localStorage.setItem("lang", lang); } catch {} }, [lang]);
   useEffect(() => {
@@ -56,7 +55,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const ease = [0.76, 0, 0.24, 1] as const;
 
   return (
-    <C.Provider value={{ lang, go, ready: !intro }}>
+    <C.Provider value={{ lang, go, ready }}>
       <MotionConfig reducedMotion="user">
         <Cursor />
         <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
@@ -75,12 +74,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           {curtain && (
             <motion.div className="curtain" key="c" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: 0.65, ease }}>
               <motion.span initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}>{curtain}</motion.span>
-            </motion.div>
-          )}
-          {intro && (
-            <motion.div className="curtain intro" key="i" exit={{ clipPath: "inset(0 0 100% 0)" }} transition={{ duration: 1, ease }}>
-              <div className="mask"><motion.span initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.9, ease }}>Melissa Torres</motion.span></div>
-              <motion.i initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.7, ease }} />
             </motion.div>
           )}
         </AnimatePresence>

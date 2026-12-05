@@ -14,7 +14,7 @@ export const ui = {
   build: t("Construyo", "I build"),
   role: t("Desarrolladora fullstack", "Fullstack developer"), place: t("Desde El Salvador", "From El Salvador"),
   issue: t("Edición 2026", "2026 issue"), scroll: t("Deslizá para abrir", "Scroll to open"),
-  inside: t("En esta edición", "In this issue"), read: t("Leer historia", "Read the story"),
+  inside: t("Proyectos", "Projects"), read: t("Leer historia", "Read the story"),
   manifesto: t("Construyo productos web que la gente usa, miro los datos para entender qué pasa y vuelvo al código para mejorarlos.",
                "I build web products people use, read the data to understand what happens, and go back to the code to make them better."),
   next: t("Siguiente historia", "Next story"), visit: t("Visitar sitio", "Visit site"), did: t("Lo que hice", "What I did"), stack: t("Tecnologías", "Stack"), try: t("Probalo", "Try it"),
@@ -78,3 +78,5 @@ export const path = [
 export const tools = ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB", "BigQuery", "Cloud Functions", "GCP", "Mixpanel"];
 
 export const buildWords = [t("productos", "products"), t("interfaces", "interfaces"), t("dashboards", "dashboards"), t("experiencias", "experiences")];
+
+export const process = [t("Entender", "Understand"), t("Construir", "Build"), t("Medir", "Measure"), t("Mejorar", "Improve")];
