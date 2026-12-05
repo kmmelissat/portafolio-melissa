@@ -44,7 +44,7 @@ export default function PunchPhone() {
       </div>
       <div className="scrub">
         <button onClick={() => go(0)}>{u.post[lang]}</button>
-        <input type="range" min={0} max={100} value={Math.round(v * 100)} onChange={(e) => { run.current?.stop(); setV(+e.target.value / 100); }} aria-label={u.momentTitle[lang]} />
+        <input type="range" min={0} max={100} value={Math.round(v * 100)} onChange={(e) => { run.current?.stop(); setV(+e.target.value / 100); }} aria-label={`${u.post[lang]} → ${u.store[lang]}`} />
         <button onClick={() => go(1)}>{u.store[lang]}</button>
       </div>
     </div>

@@ -15,8 +15,9 @@ export default function StoryHero({ project: p, layout, shot, kicker }: { projec
   useEffect(() => {
     const mm = gsap.matchMedia();
     mm.add("(min-width: 821px) and (prefers-reduced-motion: no-preference)", () => {
-      const from = layout === "rise" ? { rotationX: 42, scale: 0.86, y: 30 } : { rotationY: -28, rotationX: 8, scale: 0.92 };
-      gsap.fromTo(plane.current, from, { rotationX: 0, rotationY: 0, scale: 1, y: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "+=65%", scrub: true } });
+      const from = layout === "rise" ? { rotationX: 42, scale: 0.86, y: 30 } : { rotationY: -24, rotationX: 7, scale: 0.97 };
+      gsap.fromTo(plane.current, from, { rotationX: 0, rotationY: 0, scale: 1, y: 0, ease: "none", // de lado el hero se queda quieto mientras la captura se endereza, para alcanzar a verla recta
+        scrollTrigger: { trigger: root.current, start: "top top", end: layout === "side" ? "+=60%" : "+=65%", pin: layout === "side", scrub: true } });
     });
     return () => mm.revert();
   }, [layout]);
@@ -28,6 +29,7 @@ export default function StoryHero({ project: p, layout, shot, kicker }: { projec
         <h1>{p.line[lang]}</h1>
         <p className="meta2">{p.role[lang]} · {p.period[lang]}</p>
         <p className="context">{p.context[lang]}</p>
+        {p.url && <a className="pill" href={p.url} target="_blank" rel="noreferrer">{ui.visit[lang]} <span aria-hidden>↗</span></a>}
       </div>
       <div className="sPlaneWrap"><div className="sPlane" ref={plane}><DropImage shot={shot} alt={p.name} delay={0.2} /></div></div>
     </header>

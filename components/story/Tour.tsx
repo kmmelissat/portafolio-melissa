@@ -54,7 +54,7 @@ export default function Tour({ title, name, steps, shots }: { title: string; nam
         </ol>
         <div className="tourPin">
           <div className="tourStage">
-            <div className="zoomer" ref={zoomer}><DropImage key={shot.src ? "drop" : shot.id} shot={shot} alt={`${name}: ${steps[active].title[lang]}`} /></div>
+            <div className="zoomer" ref={zoomer} data-zoom="2"><DropImage key={shot.src ? "drop" : shot.id} shot={shot} alt={`${name}: ${steps[active].title[lang]}`} /></div>
           </div>
           <div className="dots" aria-hidden>{steps.map((s, i) => <i key={s.id} className={active === i ? "on" : ""} />)}</div>
         </div>

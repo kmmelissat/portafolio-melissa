@@ -70,6 +70,9 @@ export function watch(el: Element, tick: (dt: number) => boolean, onSeen?: () =>
 }
 
 export function sizeCanvas(c: HTMLCanvasElement) {
-  const w = Math.round(c.clientWidth * maxDpr()), h = Math.round(c.clientHeight * maxDpr());
+  // si la vista se amplía con zoom, se pinta con más píxeles (tope: el ancho de las capturas)
+  const zoom = Number(c.closest<HTMLElement>("[data-zoom]")?.dataset.zoom ?? 1);
+  const k = Math.min(maxDpr() * zoom, Math.max(maxDpr(), 2200 / (c.clientWidth || 1)));
+  const w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
 }
