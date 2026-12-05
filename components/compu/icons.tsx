@@ -45,36 +45,24 @@ const icons: Record<string, () => React.ReactNode> = {
     <path d="M15 73 43 48c4-3 10-3 14 0l28 25c-2 2-4 3-6 3H21c-2 0-4-1-6-3Z" fill={g("f")} />
     <path d="M14 29 44 54c4 3 8 3 12 0l30-25c-2-3-4-4-7-4H21c-3 0-5 1-7 4Z" fill={g("p")} stroke="#b9c9e2" strokeWidth=".8" />
   </>}</Art>,
-  propi: () => <Art colors={{ bg: ["#ff93ae", "#ee2f62"], w: ["#ffffff", "#ffe3ea"], r: ["#7c2142", "#4e0f28"], d: ["#ffc15e", "#f08a1d"] }}>{(g) => <>
-    <rect x="64" y="22" width="9" height="20" rx="2" fill={g("r")} />
-    <path d="M23 48h54v31c0 3-2 5-5 5H28c-3 0-5-2-5-5Z" fill={g("w")} />
-    <path d="M12 49 46 19c2-2 6-2 8 0l34 30c3 3 1 8-3 8-2 0-3-1-4-2L50 28 19 55c-1 1-2 2-4 2-4 0-6-5-3-8Z" fill={g("r")} />
-    <path d="M41 84V63c0-12 18-12 18 0v21Z" fill={g("d")} /><circle cx="54" cy="71" r="2" fill="#7c2142" />
+  propi: () => <Logo src="propi.png" />,
+  vogue: () => <Art colors={{ bg: ["#2b2b2d", "#050505"] }}>{() => <text x="50" y="76" textAnchor="middle" fontFamily="Didot, 'Bodoni 72', 'Times New Roman', serif" fontSize="76" fill="#fff">V</text>}</Art>,
+  punch: () => <Art colors={{ bg: ["#ffffff", "#ececee"] }}>{() => <>
+    <path d="M30 80V24h24c27 0 27 40 0 40H43v16Zm13-29h10c10 0 10-14 0-14H43Z" fill="#0a0a0a" fillRule="evenodd" />
+    <circle cx="68" cy="74" r="7" fill="#0a0a0a" />
   </>}</Art>,
-  vogue: () => <Art colors={{ bg: ["#4a4350", "#121014"], m: ["#fff1c9", "#c8973f", true], h: ["#ff8fb4", "#d81e5b"] }}>{(g) => <>
-    <path d="M50 42v-6c10-2 11-18 0-18-6 0-9 4-9 8" fill="none" stroke={g("m")} strokeWidth="5" strokeLinecap="round" />
-    <path d="M50 39 85 65c6 5 3 13-5 13H20c-8 0-11-8-5-13Zm0 11L25 69h50Z" fill={g("m")} fillRule="evenodd" />
-    <path d="M60 68h12l5 18c-6 4-16 4-22 0Z" fill={g("h")} />
-  </>}</Art>,
-  punch: () => <Art colors={{ bg: ["#ffd27a", "#ff8310"], b: ["#ffffff", "#ffe9cf"], s: ["#f3d3ac", "#fff0dd"] }}>{(g) => <>
-    <path d="M36 39V29c0-19 28-19 28 0v10" fill="none" stroke="#8c3f06" strokeWidth="5" strokeLinecap="round" />
-    <path d="M24 36h52l6 43c1 4-2 7-6 7H24c-4 0-7-3-6-7Z" fill={g("b")} /><path d="M65 36h11l6 43c1 4-2 7-6 7h-6Z" fill={g("s")} />
-    <path d="M47 71c-18-11-9-26 0-16 9-10 18 5 0 16Z" fill="#ff7a1a" />
-  </>}</Art>,
-  bloome: () => <Art colors={{ bg: ["#fffaf9", "#ffe2cf"], p: ["#ffb3b0", "#f98583"] }}>{(g) => <>
-    <path d="M32 18h18v16c0 8-6 14-14 14h-4Z M32 52h22c10 0 18 8 18 18v12H46c-8 0-14-6-14-14Z" fill={g("p")} />
-  </>}</Art>,
-  sourceai: () => <Art colors={{ bg: ["#2a3212", "#0d1008"], w: ["#f2ff9a", "#d4f02a"] }}>{(g) => <>
-    <path d="M18 30c0-6 4-10 10-10h44c6 0 10 4 10 10v28c0 6-4 10-10 10H48L30 82V68h-2c-6 0-10-4-10-10Z" fill={g("w")} />
-    <path d="M50 28c2 11 5 14 16 16-11 2-14 5-16 16-2-11-5-14-16-16 11-2 14-5 16-16Z" fill="#161b0b" />
-  </>}</Art>,
-  espino: () => <Art colors={{ bg: ["#d4f4ff", "#7fcdee"], g: ["#9be15d", "#3da23a"], d: ["#4fbf55", "#17703a"], t: ["#b98255", "#6f4426"], h: ["#7ccf5a", "#2f8a3c"] }}>{(g) => <>
-    <path d="M0 75c28-14 66-10 100 3v-1c0 13-10 23-23 23H23C10 100 0 90 0 77Z" fill={g("h")} />
-    <path d="M45 52h10l3 32H42Z" fill={g("t")} />
-    <g fill={g("d")}><circle cx="34" cy="45" r="18" /><circle cx="66" cy="45" r="18" /></g>
-    <g fill={g("g")}><circle cx="50" cy="31" r="20" /><circle cx="41" cy="48" r="14" /><circle cx="60" cy="49" r="13" /></g>
-  </>}</Art>,
+  bloome: () => <Logo src="bloome.svg" bg={["#fffaf9", "#ffe2cf"]} pad={20} />,
+  sourceai: () => <Logo src="sourceai.svg" bg={["#232326", "#0a0a0b"]} pad={18} />,
+  espino: () => <Logo src="espino.png" bg={["#ffffff", "#e6f4e4"]} pad={11} />,
 };
+
+/* logo real de cada app (public/compu/icons). Sin bg, la imagen ya es el ícono completo y solo se redondea */
+function Logo({ src, bg, pad = 0 }: { src: string; bg?: [string, string]; pad?: number }) {
+  const clip = useId().replace(/[^a-z0-9]/gi, "") + "c", size = 100 - pad * 2;
+  const img = <image href={`/compu/icons/${src}`} x={pad} y={pad} width={size} height={size} />;
+  if (bg) return <Art colors={{ bg }}>{() => img}</Art>;
+  return <svg viewBox="0 0 100 100" aria-hidden><clipPath id={clip}><rect width="100" height="100" rx="23" /></clipPath><g clipPath={`url(#${clip})`}>{img}</g></svg>;
+}
 
 /* papelera de malla, sin loseta, como la del dock de macOS */
 function Trash({ full }: { full: boolean }) {

@@ -29,7 +29,7 @@ function Slab({ w, d, t, r, children, position }: { w: number; d: number; t: num
 const font = "-apple-system, 'SF Pro Display', sans-serif";
 
 export function MacBook({ progress }: { progress: React.RefObject<number> }) {
-  const lid = useRef<THREE.Group>(null);
+  const lid = useRef<THREE.Group>(null), placed = useRef(false);
   const screen = useCanvas(1600, 1036, (x) => { x.fillStyle = "#7d6aa8"; x.fillRect(0, 0, 1600, 1036); });
   useEffect(() => {
     const img = new Image(); img.src = wallpaper;
@@ -63,7 +63,7 @@ export function MacBook({ progress }: { progress: React.RefObject<number> }) {
       y += h;
     });
   });
-  useFrame((_, dt) => { const open = THREE.MathUtils.smootherstep(progress.current, 0.03, 0.5); lid.current!.rotation.x = THREE.MathUtils.damp(lid.current!.rotation.x, -open * THREE.MathUtils.degToRad(100), 8, dt); });
+  useFrame((_, dt) => { const open = THREE.MathUtils.smootherstep(progress.current, 0.03, 0.5); const to = -open * THREE.MathUtils.degToRad(100); lid.current!.rotation.x = placed.current ? THREE.MathUtils.damp(lid.current!.rotation.x, to, 8, dt) : to; placed.current = true; });
   const alu = "#e3e4e8";
   return (
     <group>

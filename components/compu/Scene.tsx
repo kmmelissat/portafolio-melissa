@@ -10,18 +10,22 @@ import { IPhone, Lipstick, MacBook, Turntable } from "./Devices";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-type P = { progress: React.RefObject<number> };
+type P = { progress: React.RefObject<number>; onInside: (v: boolean) => void };
 const { lerp, damp, smootherstep } = THREE.MathUtils;
 
 const Gloss = ({ c, r = 0.25, m = 0 }: { c: string; r?: number; m?: number }) => <meshPhysicalMaterial color={c} roughness={r} metalness={m} clearcoat={0.8} clearcoatRoughness={0.15} />;
 
-function Rig({ progress }: P) {
-  const p = useRef(0), look = useMemo(() => new THREE.Vector3(), []), end = useMemo(() => new THREE.Vector3(), []);
+function Rig({ progress, onInside }: P) {
+  const p = useRef<number | null>(null), skip = useRef(false), look = useMemo(() => new THREE.Vector3(), []), end = useMemo(() => new THREE.Vector3(), []);
   const { size } = useThree();
   useFrame((s, dt) => {
+    // al recargar con la laptop ya abierta: arrancar directo ahí, sin repetir la intro ni el zoom
+    if (p.current === null) { p.current = progress.current; skip.current = p.current > 0.01; }
     p.current = damp(p.current, progress.current, 7, dt);
+    // el escritorio aparece cuando la cámara de verdad llegó, no cuando llegó el scroll
+    onInside(p.current > 0.915);
     const k = smootherstep(p.current, 0.22, 0.92), aspect = size.width / size.height;
-    const far = Math.max(1, 1.2 / aspect), intro = Math.pow(1 - Math.min(s.clock.elapsedTime / 2.4, 1), 3);
+    const far = Math.max(1, 1.2 / aspect), intro = skip.current ? 0 : Math.pow(1 - Math.min(s.clock.elapsedTime / 2.4, 1), 3);
     // destino: de frente a la pantalla, llenando la vista
     const { d } = frame(size.width, size.height);
     end.set(0, 1.261 + 0.174 * d, -1.246 + 0.985 * d);
@@ -41,7 +45,14 @@ function Shadows({ children }: { children: React.ReactNode }) {
   return <group ref={g}>{children}</group>;
 }
 
-export default function Scene({ progress }: P) {
+// avisa cuando ya se pintaron un par de cuadros con todo cargado, para hacer el fade de entrada
+function Ready({ onReady }: { onReady: () => void }) {
+  const n = useRef(0);
+  useFrame(() => { if (++n.current === 3) onReady(); });
+  return null;
+}
+
+export default function Scene({ progress, onInside, onReady }: P & { onReady: () => void }) {
   const wood = useCanvas(512, 512, (x) => { x.fillStyle = "#f7b3c8"; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 150; i++) { x.fillStyle = `rgba(${i % 2 ? "255,255,255" : "180,70,110"},.07)`; x.fillRect(0, Math.random() * 512, 512, 1 + Math.random() * 3); } grain(x, 512, 512, 5000, 0.07); });
   return (
     <Canvas flat shadows dpr={[1, 1.5]} camera={{ fov: 32, position: [7, 7, 13] }} eventSource={document.body} eventPrefix="client">
@@ -50,8 +61,8 @@ export default function Scene({ progress }: P) {
       <directionalLight position={[-6, 7, 3.5]} color="#ffe2c4" intensity={1.35} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.025} shadow-radius={5}>
         <orthographicCamera attach="shadow-camera" args={[-9, 9, 9, -9, 0.5, 30]} />
       </directionalLight>
-      <Rig progress={progress} />
-      <Suspense fallback={null}><Shadows>
+      <Rig progress={progress} onInside={onInside} />
+      <Suspense fallback={null}><Ready onReady={onReady} /><Shadows>
         <Room />
         <MacBook progress={progress} />
         <Turntable />

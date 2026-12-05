@@ -2,16 +2,20 @@ body:has(.compu){background:#fff1f6}
 body:has(.compu) .dock,body:has(.compu)>footer{display:none}
 html:has(.compu){color-scheme:light}
 .compu{height:420vh;position:relative;z-index:60;background:#fff1f6;color:#3a1830}
-.cStage{position:sticky;top:0;height:100svh;overflow:hidden;--p:0}
+.cStage{position:sticky;top:0;height:100svh;overflow:hidden;background:#f6cdd6;--p:0}
 .cScene,.cIntro{position:absolute;inset:0}
+.cScene{opacity:0;transition:opacity 1.1s ease}.cScene.ready{opacity:1}
 .os{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--sw,100%);height:var(--sh,100%);container-type:size;border-radius:6px}
 .cIntro{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:6vh 1rem 4vh;pointer-events:none;opacity:calc(1 - var(--p)*6)}
 .cIntro button{pointer-events:auto;min-height:52px;padding:0 1.8rem;font-weight:600;color:#3a1830;animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{translate:0 -7px}}
 .glass{border-radius:99px;background:linear-gradient(160deg,#ffffffd0,#ffffff66 55%,#ffffffa0);border:1px solid #fff;backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 1px #fff,0 14px 34px -12px #a8325f66}
 
-.os{overflow:hidden;background:#7d6aa8;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
-.os.on{opacity:1;visibility:visible}
+.os{overflow:hidden;background:#7d6aa8;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
+.os.on{opacity:1;visibility:visible;transition-duration:.8s}
+.os.on .menubar{animation:drop .7s .15s cubic-bezier(.2,.9,.3,1) backwards}.os.on .osDock{animation:lift .8s .25s cubic-bezier(.2,1.3,.4,1) backwards}
+.os.on .widgets{animation:appear .8s .2s ease backwards}
+@keyframes drop{from{opacity:0;transform:translateY(-100%)}}@keyframes lift{from{opacity:0;transform:translateY(120%)}}@keyframes appear{from{opacity:0;filter:blur(8px)}}
 .menubar{position:relative;display:flex;justify-content:space-between;align-items:center;height:36px;padding:0 1rem;font-size:.83rem;background:#ffffff59;backdrop-filter:blur(20px)}
 .menubar button{height:36px;margin-right:1rem;color:inherit}
 
@@ -40,7 +44,7 @@ html:has(.compu){color-scheme:light}
 .win header .tool{display:grid;place-items:center;width:44px;height:44px;color:inherit;font-size:1.05rem}
 .win iframe{flex:1;width:100%;border:0}
 @media(max-width:700px){.os{border-radius:0}.icons{right:auto;left:0;width:100%;top:52px;display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem}.win{left:4px;right:4px;bottom:80px}.osDock{gap:.25rem;padding-inline:.4rem}}
-@media(prefers-reduced-motion:reduce){.cIntro button{animation:none}}
+@media(prefers-reduced-motion:reduce){.cIntro button,.os.on .menubar,.os.on .osDock,.os.on .widgets{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .paper{position:absolute;inset:0;background:center/cover}
 .icons .app,.osDock .app{color:#fff;text-shadow:0 1px 6px #000a}
