@@ -1,40 +1,53 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { useSite, T } from "@/components/Shell";
-import { useDevice } from "@/hooks/useDevice";
-import { gsap, SplitText, useGSAP } from "@/lib/gsap";
-import { ui, buildWords } from "@/lib/content";
+import { useEffect } from "react";
+import { motion, useMotionValue, useScroll, useSpring, useTransform, MotionValue } from "motion/react";
+import { useLang } from "./Providers";
+import Media from "./Media";
+import { home, ui } from "@/lib/content";
+import type { Shot } from "@/lib/shots";
 
-export default function Hero() {
-  const { lang, ready } = useSite();
-  const { reduced } = useDevice();
-  const [i, setI] = useState(0);
-  const word = useRef<HTMLSpanElement>(null);
+/* left/top en %, ancho en vw, depth: 1 = cerca, 0 = lejos */
+const places = [
+  { left: 3, top: 14, w: 19, depth: 1 }, { left: 74, top: 11, w: 17, depth: 0.8 }, { left: 79, top: 54, w: 20, depth: 1 },
+  { left: 7, top: 65, w: 15, depth: 0.7 }, { left: 55, top: 75, w: 12, depth: 0.45 },
+  { left: 29, top: 7, w: 10, depth: 0.2 }, { left: 27, top: 79, w: 9, depth: 0.15 }, { left: 64, top: 3, w: 8, depth: 0.1 },
+];
 
+function Float({ shot, i, mx, my, scroll }: { shot: Shot; i: number; mx: MotionValue<number>; my: MotionValue<number>; scroll: MotionValue<number> }) {
+  const p = places[i];
+  const x = useTransform(mx, (v) => v * (12 + p.depth * 55));
+  const y = useTransform([my, scroll], ([m, s]: number[]) => m * (8 + p.depth * 40) - s * p.depth * 260);
+  return (
+    <motion.div className={`float f${i}`} style={{ left: `${p.left}%`, top: `${p.top}%`, "--w": `${p.w}vw`, x, y, zIndex: Math.round(p.depth * 10) } as never}>
+      <motion.div className="frame" initial={{ opacity: 0, scale: 0.86 }} animate={{ opacity: 0.35 + p.depth * 0.65, scale: 1 }} transition={{ duration: 1.1, delay: 0.15 + i * 0.07, ease: [0.16, 1, 0.3, 1] }}>
+        <Media shot={shot} alt="" />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export default function Hero({ shots }: { shots: Shot[] }) {
+  const { lang } = useLang();
+  const rawX = useMotionValue(0), rawY = useMotionValue(0);
+  const mx = useSpring(rawX, { stiffness: 60, damping: 18 }), my = useSpring(rawY, { stiffness: 60, damping: 18 });
+  const { scrollY } = useScroll();
+  const scroll = useTransform(scrollY, [0, 900], [0, 1]);
+  const parallax = useMotionValue(0);
   useEffect(() => {
-    if (!ready || reduced) return;
-    const t = setInterval(() => setI((v) => (v + 1) % buildWords.length), 3200);
-    return () => clearInterval(t);
-  }, [ready, reduced]);
-
-  useGSAP(() => {
-    if (!ready || reduced || !word.current) return;
-    const split = new SplitText(word.current, { type: "chars" });
-    gsap.from(split.chars, { yPercent: 110, duration: 0.7, stagger: 0.025, ease: "power4.out" });
-    return () => split.revert();
-  }, { dependencies: [i, lang, ready, reduced], revertOnUpdate: true });
-
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stop = scroll.on("change", (v) => parallax.set(v));
+    const move = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; rawX.set(0.5 - e.clientX / innerWidth); rawY.set(0.5 - e.clientY / innerHeight); };
+    addEventListener("pointermove", move);
+    return () => { stop(); removeEventListener("pointermove", move); };
+  }, [rawX, rawY, scroll, parallax]);
   return (
     <section className="hero">
-      <p className="eyebrow">Melissa Torres · {ui.role[lang]} · {ui.place[lang]}</p>
-      <h1 className="headline" aria-label={`${ui.build[lang]} ${buildWords.map((w) => w[lang]).join(", ")}`}>
-        <span aria-hidden>{ui.build[lang]}</span>
-        <span aria-hidden className="swap"><span key={`${lang}-${i}`} ref={word}>{buildWords[i][lang]}</span></span>
-      </h1>
-      <p className="lede">{ui.contactText[lang]}</p>
-      <div className="actions">
-        <T href="/proyectos" label={ui.work[lang]}>{ui.work[lang]}</T>
-        <T href="/contacto" label={ui.contact[lang]}>{ui.contact[lang]}</T>
+      <header className="top"><span>Melissa Torres</span><span>{ui.role[lang]} · {ui.place[lang]}</span></header>
+      <div className="field" aria-hidden>{shots.map((s, i) => <Float key={s.id} shot={s} i={i} mx={mx} my={my} scroll={parallax} />)}</div>
+      <div className="intro">
+        <h1>{home.headline[lang]}</h1>
+        <p>{ui.contactText[lang]}</p>
+        <a className="pill" href="#proyectos">{home.seeWork[lang]} <span aria-hidden>↓</span></a>
       </div>
     </section>
   );

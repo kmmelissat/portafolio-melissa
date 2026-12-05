@@ -80,3 +80,24 @@ export const tools = ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB
 export const buildWords = [t("productos", "products"), t("interfaces", "interfaces"), t("dashboards", "dashboards"), t("experiencias", "experiences")];
 
 export const process = [t("Entender", "Understand"), t("Construir", "Build"), t("Medir", "Measure"), t("Mejorar", "Improve")];
+
+/* Textos del rediseño */
+export const home = {
+  headline: t("Construyo productos web que la gente usa.", "I build web products people use."),
+  seeWork: t("Ver proyectos", "See the work"),
+  readCase: t("Ver el caso", "Read the case"),
+  back: t("Volver a proyectos", "Back to work"),
+  problem: t("Problema", "Problem"), myRole: t("Mi rol", "My role"), decisions: t("Decisiones", "Decisions"), screens: t("Pantallas", "Screens"),
+  cover: t("Portada", "Cover"), screen: t("Pantalla", "Screen"),
+  pending: t("Pendiente de escribir en lib/content.ts", "Still to be written in lib/content.ts"),
+  permission: t("Pendiente de permiso", "Awaiting permission"),
+  soon: t("Próximamente", "Coming soon"),
+};
+
+/* ✏️ Completá el problema y las decisiones de cada caso. Vacío = se muestra como pendiente. */
+export const cases: Record<string, { problem: T; decisions: T[] }> = {
+  vogue: { problem: t("", ""), decisions: [] },
+};
+
+/* Capturas que todavía no se pueden publicar. Quitá el nombre cuando tengas permiso. */
+export const locked: string[] = ["vogue", "propi"];
