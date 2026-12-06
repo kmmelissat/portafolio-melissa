@@ -18,6 +18,8 @@ const body = Rubik({ subsets: ["latin"], variable: "--src-body" });
 const copy = {
   es: {
     title: ["Un chat en Next.js.", "El cerebro en n8n."],
+    appTag: "La app", appTitle: "Lo que construí",
+    app: [["chat", "un solo foco", "Empieza vacío", "Un chat limpio con un solo foco: preguntar."], ["convo", "markdown + código", "Respuestas con formato", "Listas, negritas y bloques de código dibujados dentro de la burbuja."], ["convo2", "historial", "Conversaciones guardadas", "Cada chat tiene su título y su historial, con datos de demostración de una empresa ficticia."], ["search", "búsqueda rápida", "Buscar sin salir", "Un modal para encontrar conversaciones sin perder la vista actual."], ["apps", "repos por URL", "Apps e integraciones", "Notion, Confluence, GitHub, GitLab, Jira… y repositorios por URL para dar contexto."], ["home", "acceso temprano", "La landing", "Producto, integraciones, precios y acceso temprano."]],
     one: "Arquitectura", oneTitle: "Cómo viaja una pregunta",
     flow: [["Chat", "React · sesión por conversación"], ["/api/chat", "Route Handler de Next.js"], ["n8n", "Webhook que orquesta la respuesta"], ["Respuesta", "Markdown dibujado en el chat"]],
     two: "La conexión", twoTitle: "Un contrato pequeño con n8n", twoText: "El frontend solo conoce esto. El flujo puede cambiar en n8n sin tocar la interfaz.",
@@ -29,6 +31,8 @@ const copy = {
   },
   en: {
     title: ["A Next.js chat.", "The brain lives in n8n."],
+    appTag: "The app", appTitle: "What I built",
+    app: [["chat", "one focus", "It starts empty", "A clean chat with a single focus: ask."], ["convo", "markdown + code", "Formatted answers", "Lists, bold text and code blocks rendered inside the bubble."], ["convo2", "history", "Saved conversations", "Every chat has its title and history, with demo data from a fictional company."], ["search", "quick search", "Search without leaving", "A modal to find conversations without losing the current view."], ["apps", "repos by URL", "Apps and integrations", "Notion, Confluence, GitHub, GitLab, Jira… and repositories by URL for context."], ["home", "early access", "The landing page", "Product, integrations, pricing and early access."]],
     one: "Architecture", oneTitle: "How a question travels",
     flow: [["Chat", "React · one session per conversation"], ["/api/chat", "Next.js Route Handler"], ["n8n", "Webhook that orchestrates the answer"], ["Answer", "Markdown rendered in the chat"]],
     two: "The connection", twoTitle: "A small contract with n8n", twoText: "This is all the frontend knows. The workflow can change in n8n without touching the interface.",
@@ -64,6 +68,21 @@ export default function Source({ video }: { video?: Shot }) {
       gsap.from(q(".sWord i"), { yPercent: 120, rotation: 8, duration: 1, stagger: 0.05, delay: 0.3, ease: "expo.out" });
       gsap.from(q(".sChips li"), { y: 40, scale: 0.4, opacity: 0, duration: 0.7, stagger: 0.08, delay: 0.9, ease: "back.out(2)" });
       scene(".sHero").to(q(".sHeroBody"), { scale: 0.7, opacity: 0, y: -80 }, 0).to(q(".sGrid"), { scale: 1.8, rotation: 6 }, 0);
+
+      /* la app: un marco de navegador, una pantalla nueva por paso, zoom al detalle y stickers */
+      const shots = q(".aShot"), caps = q(".aCap"), tags = q(".aTag2"), frame = q(".aFrame")[0], zoom = q(".aStack")[0];
+      gsap.set(shots.slice(1), { clipPath: "inset(0% 100% 0% 0%)" }); gsap.set(caps, { opacity: 0 }); gsap.set(tags, { scale: 0 });
+      const app = scene(".sApp");
+      caps.forEach((cap, i) => {
+        if (i) app.to(shots[i], { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "power2.inOut" }, i - 0.1).to(caps[i - 1], { y: -36, opacity: 0, duration: 0.3, ease: "power2.in" }, i - 0.25).to(tags[i - 1], { scale: 0, rotation: 40, duration: 0.25, ease: "power2.in" }, i - 0.25);
+        app.to(frame, { rotationY: (i % 2 ? -1 : 1) * 8, rotationX: 4, duration: 0.7, ease: "power2.inOut" }, i ? i - 0.2 : 0)
+          .fromTo(cap, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, i ? i + 0.1 : 0.05)
+          .fromTo(tags[i], { scale: 0, rotation: -40 }, { scale: 1, rotation: i % 2 ? -6 : 6, duration: 0.5, ease: "back.out(3.2)" }, i + 0.3)
+          .to(q(".aBar i"), { scaleX: (i + 1) / caps.length, duration: 0.5 }, i)
+          .to({}, { duration: 0.35 }, i + 0.7);
+      });
+      app.to(zoom, { scale: 1.9, transformOrigin: "62% 64%", duration: 0.35, ease: "power2.inOut" }, 1.2).to(zoom, { scale: 1, duration: 0.3, ease: "power2.inOut" }, 1.62);
+      app.to(frame, { rotationY: 0, rotationX: 0, duration: 0.5 }, caps.length - 0.1).to({}, { duration: 0.4 });
 
       /* flujo: el pulso recorre el cable y enciende cada nodo */
       const flow = scene(".sFlow").fromTo(q(".sWire i"), { scaleX: 0 }, { scaleX: 1, duration: 3 }, 0).fromTo(q(".sPulse"), { left: "0%" }, { left: "100%", duration: 3 }, 0);
@@ -112,6 +131,17 @@ export default function Source({ video }: { video?: Shot }) {
           <h1 aria-label={c.title.join(" ")}><span>{words(c.title[0])}</span><em>{words(c.title[1])}</em></h1>
           <ul className="sChips" aria-label={ui.stack[lang]}>{p.stack.map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
+      </div></section>
+
+      <section className="sApp"><div className="sPin">
+        <p className="sTag">{c.appTag}</p><h2>{c.appTitle}</h2>
+        <div className="aFrame">
+          <div className="aBar2" aria-hidden><i /><i /><i /><span>sourceai</span></div>
+          <div className="aStack">{c.app.map(([shot], i) => <img key={shot} className="aShot" src={`/shots/sourceai/${shot}.jpg`} alt={i === 0 ? c.appTitle : ""} />)}</div>
+          {c.app.map(([, tag], i) => <b key={tag} className={`aTag2 ${i % 2 ? "l" : "r"}`}>{tag}</b>)}
+        </div>
+        <div className="aCaps">{c.app.map(([shot, , title, text]) => <div className="aCap" key={shot}><strong>{title}</strong><small>{text}</small></div>)}</div>
+        <div className="aBar" aria-hidden><i /></div>
       </div></section>
 
       <section className="sFlow"><div className="sPin">

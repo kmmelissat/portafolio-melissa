@@ -12,22 +12,37 @@ gsap.registerPlugin(ScrollTrigger);
 const copy = {
   es: {
     guides: "Lo que viajó conmigo", guide: "Guía",
-    rules: "Probá las reglas", sample: "Demo ilustrativa hecha para este portafolio, no es la interfaz de Boxful.",
-    perm: "El usuario tiene permiso", country: "El país lo permite", open: "Ship by Link disponible", closed: "Ship by Link bloqueado",
-    service: "Servicio", place: "País", collectOn: "Collect disponible", collectOff: "Collect no disponible", other: "Otro",
+    scroll: "Deslizá", up: "Este lado hacia arriba", count: "tecnologías",
     stack: "Dentro de la caja", top: "en commits del equipo", zoom: "Ampliar", close: "Cerrar", commits: "commits, sin contar merges. GitHub, a febrero de 2026.", shotsNote: "Capturas de mi informe de experiencia profesional.",
   },
   en: {
     guides: "What shipped with me", guide: "Waybill",
-    rules: "Try the rules", sample: "Illustrative demo made for this portfolio, not Boxful's interface.",
-    perm: "The user has permission", country: "The country allows it", open: "Ship by Link available", closed: "Ship by Link blocked",
-    service: "Service", place: "Country", collectOn: "Collect available", collectOff: "Collect unavailable", other: "Other",
+    scroll: "Scroll", up: "This side up", count: "technologies",
     stack: "Inside the box", top: "in team commits", zoom: "Enlarge", close: "Close", commits: "commits, excluding merges. GitHub, as of February 2026.", shotsNote: "Screenshots from my professional experience report.",
   },
 };
 
 function Box() {
-  return <svg viewBox="0 0 120 120" aria-hidden><path d="M60 8 110 34 60 60 10 34Z" fill="#ffc9a3" /><path d="M10 34 60 60v54L10 88Z" fill="#e8935f" /><path d="M110 34 60 60v54l50-26Z" fill="#c96f3f" /><path d="M35 21 85 47v20l-10-5V52L25 26Z" fill="#ff6139" /></svg>;
+  return (
+    <svg viewBox="0 0 120 124" aria-hidden>
+      <path d="M60 8 110 34 60 60 10 34Z" fill="#ffd4b3" />
+      <path d="M10 34 60 60v54L10 88Z" fill="#e8935f" />
+      <path d="M110 34 60 60v54l50-26Z" fill="#c96f3f" />
+      <path d="M40 18.4 90 44.4 80 49.6 30 23.6Z" fill="#f6dfbd" />
+      <path d="M80 49.6 90 44.4V98L80 103.3Z" fill="#dcc29b" />
+      <path d="M10 34 60 60 110 34" fill="none" stroke="#fff6" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M60 60v54" stroke="#0002" strokeWidth="1.2" />
+      <g transform="matrix(1 .52 0 1 0 0)">
+        <rect x="18" y="38.8" width="26" height="24" rx="1.5" fill="#fffdfb" />
+        <rect x="21" y="42" width="14" height="2.6" fill="#ff6139" />
+        <rect x="21" y="46.6" width="19" height="1.6" fill="#2b120a99" />
+        <rect x="21" y="49.8" width="12" height="1.6" fill="#2b120a99" />
+        <path d="M21 54.4h1.4v6H21Zm2.6 0h.8v6h-.8Zm2 0h2v6h-2Zm3.2 0h.8v6h-.8Zm1.8 0h1.4v6H30.6Zm2.6 0h.8v6h-.8Zm1.6 0h2v6h-2Z" fill="#2b120a" />
+      </g>
+      <path d="M62 66 78 74.5" stroke="#fff8" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M12 38 58 62" stroke="#fff3" strokeWidth="1" />
+    </svg>
+  );
 }
 
 /* capturas en public/shots/boxful, en el mismo orden que p.did */
@@ -37,14 +52,9 @@ export default function CineBoxful() {
   const { lang } = useLang();
   const c = copy[lang], p = projects.find((x) => x.slug === "boxful")!;
   const root = useRef<HTMLDivElement>(null);
-  const [perm, setPerm] = useState(true);
-  const [allowed, setAllowed] = useState(false);
-  const [express, setExpress] = useState(true);
-  const [sv, setSv] = useState(true);
   const [zoom, setZoom] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (zoom) dialog.current?.showModal(); }, [zoom]);
-  const link = perm && allowed, collect = express && sv;
   const guides = p.did.map((d) => { const [name, ...rest] = d[lang].split(": "); const text = rest.join(": "); return { name: name.split(",")[0], text: text || d[lang] }; });
 
   useEffect(() => {
@@ -60,7 +70,10 @@ export default function CineBoxful() {
       scene(".bHero")
         .to(q(".bBox"), { x: () => scroller.clientWidth * 0.75, rotation: 18, duration: 1, ease: "power2.in" }, 0)
         .fromTo(q(".bRoad"), { backgroundPositionX: 0 }, { backgroundPositionX: -600, duration: 1 }, 0)
-        .to(q(".bLead"), { y: -60, opacity: 0, duration: 0.5 }, 0.4);
+        .to(q(".bLead"), { y: -60, opacity: 0, duration: 0.5 }, 0.4)
+        .to(q(".bScroll"), { opacity: 0, duration: 0.15 }, 0)
+        .fromTo(q(".bSpeed"), { opacity: 0, scaleX: 0.3 }, { opacity: 1, scaleX: 1, duration: 0.4 }, 0.3)
+        .to(q(".bShadow"), { opacity: 0, duration: 0.2 }, 0.1);
 
       /* 2. las guías pasan de lado y la caja avanza por la ruta */
       const rail = q(".bRail")[0];
@@ -77,15 +90,13 @@ export default function CineBoxful() {
     return () => { clearTimeout(later); size.disconnect(); ctx.revert(); };
   }, [lang]);
 
-  const toggle = (label: string, on: boolean, set: (v: boolean) => void) => <button className="bSwitch" role="switch" aria-checked={on} onClick={() => set(!on)}><span>{label}</span><i aria-hidden /></button>;
-  const pick = (label: string, options: [string, string], first: boolean, set: (v: boolean) => void) => <div className="bPick" role="group" aria-label={label}><span>{label}</span>{options.map((o, i) => <button key={o} aria-pressed={first === !i} onClick={() => set(!i)}>{o}</button>)}</div>;
-
   return (
     <div className="pv boxful" ref={root} key={lang}>
       <section className="bHero"><div className="bPin">
         <h1 className="bMark"><img src="/compu/boxful-wordmark.svg" alt={p.name} /></h1>
         <div className="bLead"><p>{p.line[lang]}</p><small>{p.role[lang]} · {p.period[lang]}</small></div>
-        <div className="bBox"><div className="bDrop"><Box /></div></div>
+        <span className="bScroll" aria-hidden>{c.scroll} ↓</span>
+        <div className="bBox"><i className="bSpeed" aria-hidden /><i className="bShadow" aria-hidden /><div className="bDrop"><Box /></div></div>
         <div className="bRoad" aria-hidden />
       </div></section>
 
@@ -103,31 +114,13 @@ export default function CineBoxful() {
         <div className="bRoute" aria-hidden><div className="bTruck"><Box /></div></div>
       </div></section>
 
-      <section className="bRules">
-        <h2>{c.rules}</h2>
-        <div>
-          <div className="bRule">
-            <h3>Ship by Link</h3>
-            {toggle(c.perm, perm, setPerm)}{toggle(c.country, allowed, setAllowed)}
-            <code>country.shipByLinkAllowed = {String(allowed)}</code>
-            <output className={link ? "ok" : ""}>{link ? "✓ " + c.open : "✕ " + c.closed}</output>
-          </div>
-          <div className="bRule">
-            <h3>Collect</h3>
-            {pick(c.service, ["Express", c.other], express, setExpress)}{pick(c.place, ["El Salvador", c.other], sv, setSv)}
-            <output className={collect ? "ok" : ""}>{collect ? "✓ " + c.collectOn : "✕ " + c.collectOff}</output>
-          </div>
-        </div>
-        <small>{c.sample}</small>
-      </section>
-
       <section className="bTop">
         <b>#1</b><h2>{c.top}</h2>
         <p><strong>{lang === "es" ? "1.239" : "1,239"}</strong> {c.commits}</p>
         <small>{c.shotsNote}</small>
       </section>
 
-      <section className="bInside"><h2>{c.stack}</h2><ul className="bChips" aria-label={ui.stack[lang]}>{p.stack.map((s) => <li key={s}>{s}</li>)}</ul></section>
+      <section className="bInside"><h2>{c.stack}</h2><div className="bCarton"><ul className="bChips" aria-label={ui.stack[lang]}>{p.stack.map((s) => <li key={s}>{s}</li>)}</ul><div className="bFront" aria-hidden><span>↑ {c.up}</span><b>{String(p.stack.length).padStart(2, "0")} {c.count}</b></div></div></section>
 
       {zoom && <dialog className="bZoom" ref={dialog} onClose={() => setZoom("")} onClick={() => dialog.current?.close()}><img src={`/shots/boxful/${zoom}.png`} alt="" /><button autoFocus>{c.close}</button></dialog>}
     </div>

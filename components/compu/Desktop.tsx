@@ -6,6 +6,7 @@ import Widgets from "./Widgets";
 import { Icon } from "./icons";
 import View, { type Media } from "./Views";
 import { useLang } from "../Providers";
+import { usePhone } from "./phone";
 import Safari from "./Safari";
 import Mail from "./Mail";
 import MenuBar, { type Menu } from "./MenuBar";
@@ -23,7 +24,7 @@ const system: App[] = [
 const junk = ["📄 portafolio_final_v7.fig", "🐛 bug-que-ya-arreglé.log", "🎨 comic-sans.ttf", "☕ frappe-vacio.png"];
 
 export default function Desktop({ on, exit, media }: { on: boolean; exit: () => void; media: Media }) {
-  const { lang, toggle } = useLang();
+  const { lang, toggle } = useLang(), phone = usePhone();
   const [open, setOpen] = useState<string[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [big, setBig] = useState(false);
@@ -113,7 +114,7 @@ export default function Desktop({ on, exit, media }: { on: boolean; exit: () => 
           </div>
         );
         return (
-          <section key={a.id} className={`win ${safari ? "safari" : ""} ${a.id === "contact" ? "mailwin" : ""} ${instant && safari ? "instant" : ""} ${active === a.id ? "show" : ""} ${big ? "big" : ""}`} inert={active !== a.id} aria-label={a.name}>
+          <section key={a.id} className={`win ${safari ? "safari" : ""} ${a.id === "contact" ? "mailwin" : ""} ${instant && safari ? "instant" : ""} ${active === a.id ? "show" : ""} ${big ? "zoomed" : ""}`} inert={active !== a.id} aria-label={a.name}>
             {safari ? (
               <Safari tab={a} tabs={open.flatMap((id) => web.filter((x) => x.id === id))} favorites={web} lights={lights} go={launch} closeTab={closeTab} newTab={() => launch("apps")} back={travel(-1)} forward={travel(1)}>
                 <View id={a.id} media={media} go={launch} />
@@ -127,12 +128,16 @@ export default function Desktop({ on, exit, media }: { on: boolean; exit: () => 
       })}
 
       <nav className="osDock" aria-label="Dock">
-        {[finder, apps, ...system].map(icon)}
-        {running.length > 0 && <hr />}
-        {running.map(icon)}
-        <hr />
-        {icon(trash)}
+        {phone ? [apps, ...system].map(icon) : <>
+          {[finder, apps, ...system].map(icon)}
+          {running.length > 0 && <hr />}
+          {running.map(icon)}
+          <hr />
+          {icon(trash)}
+        </>}
       </nav>
+      {/* barra de inicio de iOS: dentro de una app vuelve al inicio; en el inicio, bloquea el celular */}
+      {phone && <button className="homebar" onClick={current ? minimize : exit} aria-label={current ? t("Ir al inicio", "Go home") : t("Bloquear celular", "Lock phone")} />}
     </div>
   );
 }

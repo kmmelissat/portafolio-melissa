@@ -105,17 +105,40 @@ export const projects: Project[] = [
     context: t("Side project por diversión para una causa ambiental en San Salvador: un sitio de concientización con logo SVG, grid editorial y contenido. Nunca fue público.", "A just-for-fun side project for an environmental cause in San Salvador: an awareness website with an SVG logo, editorial grid and content. It was never made public."),
     disclaimer: t("Aviso: nunca me asocié con el grupo ni con el movimiento. Fue un proyecto personal e independiente.", "Disclaimer: I was never associated with the group or the movement. This was a personal, independent project."),
     did: [], decisions: [], stack: ["Next.js", "SVG", "UI design"], url: "https://salvemoselespino.vercel.app" },
+  { slug: "rumbo", name: "Rumbo", role: t("Proyecto en equipo", "Team project"), period: same("2026"),
+    line: t("Lo que pasa en El Salvador, en un solo lugar.", "Everything happening in El Salvador, in one place."),
+    context: t("Nació como plan de negocio en ESEN. Además del plan, construimos la app: un prototipo para descubrir eventos locales, armar el fin de semana y comprar boletos.", "It started as a business plan at ESEN. Besides the plan, we built the app: a prototype to discover local events, plan the weekend and buy tickets."),
+    did: [], decisions: [], stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind 4", "Motion", "qrcode.react"] },
+  { slug: "cicd", name: "CI/CD y observabilidad", role: t("Proyecto de equipo (DevOps y Métricas)", "Team project (DevOps and Metrics)"), period: t("Ciclo 3 · 2026", "Term 3 · 2026"),
+    line: t("De un pull request a producción, con evidencia.", "From a pull request to production, with evidence."),
+    context: t("Plataforma de notificaciones multicanal desplegada en K3s sobre una VM de Azure con Terraform, entrega controlada con GitHub Actions y observabilidad con Prometheus, Grafana y OpenTelemetry.", "A multichannel notifications platform deployed on K3s on an Azure VM with Terraform, gated delivery with GitHub Actions and observability with Prometheus, Grafana and OpenTelemetry."),
+    did: [t("Terraform con estado remoto y OIDC de mínimo privilegio, sin contraseñas guardadas.", "Terraform with remote state and least-privilege OIDC, no stored passwords."),
+      t("Pipelines de CI, publicación de imagen, entrega a dev y prod con aprobación, y rollback.", "CI, image publishing, dev and gated prod delivery, and rollback pipelines."),
+      t("Una sola imagen de Docker para API, worker y migraciones; manifiestos con Kustomize.", "One Docker image for API, worker and migrations; Kustomize manifests."),
+      t("Control de costos: apagado programado, alertas de presupuesto y reconstrucción desde cero.", "Cost control: scheduled shutdown, budget alerts and rebuild from scratch.")],
+    decisions: [], stack: ["Terraform", "Docker", "GitHub Actions", "Kubernetes", "Azure", "Prometheus", "Grafana", "OpenTelemetry", "FastAPI", "PostgreSQL"] },
+  { slug: "carlitos", name: "Carlitos Shop", role: t("Diseño y desarrollo fullstack, en solitario", "Solo design and fullstack development"), period: t("Julio 2025", "July 2025"),
+    line: t("Snacks del campus, hasta tu aula.", "Campus snacks, to your classroom."),
+    context: t("Tienda en línea para ESEN: catálogo, carrito, checkout con entrega al aula y un panel de administración para productos, pedidos, clientes y analítica.", "An online shop for ESEN: catalog, cart, checkout with delivery to the classroom and an admin panel for products, orders, customers and analytics."),
+    did: [], decisions: [], stack: ["Next.js 15", "React 19", "TypeScript", "Tailwind", "Ant Design", "Zustand", "Firebase", "Firestore", "Recharts", "Vercel"], url: "https://carlitos-esen.vercel.app" },
+  { slug: "vendly", name: "Vendly", role: t("Toda la app móvil, en Flutter (proyecto en equipo)", "The whole mobile app, in Flutter (team project)"), period: t("Ciclo 3 · 2025", "Term 3 · 2025"),
+    line: t("Tu tienda, en el bolsillo.", "Your store, in your pocket."),
+    context: t("Un “Shopify local” para emprendedores de El Salvador: app móvil para manejar catálogo, pedidos, clientes y finanzas, pensada para pagos y envíos locales.", "A “local Shopify” for entrepreneurs in El Salvador: a mobile app to manage catalog, orders, customers and finances, designed around local payments and shipping."),
+    did: [t("Construí toda la app móvil en Flutter: onboarding, acceso, inicio, pedidos, productos, finanzas, clientes con chat, analítica y perfil.", "I built the whole mobile app in Flutter: onboarding, sign-in, home, orders, products, finances, customers with chat, analytics and profile."),
+      t("Estado con BLoC, rutas con go_router y una capa de datos con Dio.", "State with BLoC, routing with go_router and a data layer with Dio."),
+      t("Tema claro y oscuro, gráficas con fl_chart y chat con WebSocket.", "Light and dark themes, charts with fl_chart and chat over WebSocket."),
+      t("Un adaptador de Dio con datos en memoria para que la app corra sin el API.", "A Dio adapter with in-memory data so the app runs without the API.")],
+    decisions: [], stack: ["Flutter", "Dart", "BLoC", "Riverpod", "go_router", "Dio", "fl_chart", "WebSocket"], url: "https://github.com/kmmelissat/vendly" },
+  { slug: "planify", name: "Planify", role: t("Proyecto de equipo", "Team project"), period: same("2026"),
+    line: t("El agente propone. Tú decides.", "The agent proposes. You decide."),
+    context: t("Aplicación de planificación académica y personal: registras tareas y disponibilidad, un agente de IA propone un plan semanal y tú lo apruebas, editas o rechazas. Cada decisión queda en el historial.", "An academic and personal planning app: you log tasks and availability, an AI agent proposes a weekly plan and you approve, edit or reject it. Every decision is kept in the history."),
+    did: [], decisions: [], stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind 4", "Zustand", "Base UI", "date-fns", "Motion"], url: "https://github.com/kmmelissat/planify" },
 ];
 
 /* Apps que todavía no tienen caso: su ventana solo avisa que se están agregando.
    Cuando una esté lista, pasala a projects. */
 export const pending = [
-  { slug: "carlitos", name: "Carlitos Shop" },
   { slug: "logitrack", name: "LogiTrack" },
-  { slug: "cicd", name: "CI/CD" },
-  { slug: "rumbo", name: "Rumbo" },
-  { slug: "vendly", name: "Vendly" },
-  { slug: "planify", name: "Planify" },
 ];
 export const pendingUi = {
   title: t("Agregando…", "Adding in progress…"),
@@ -156,6 +179,10 @@ export const toolbox: { name: T; items: Tool[] }[] = [
     { name: "PostgreSQL", logo: "postgres", mark: "Pg", bg: "#336791" }, { name: "MongoDB", logo: "mongo", mark: "M", bg: "#023430", ink: "#00ed64" }, { name: "Prisma", logo: "prisma", mark: "Pr", bg: "#0c344b" }, { name: "Redis", logo: "redis", mark: "R", bg: "#d82c20" }, { name: "Supabase", logo: "supabase", mark: "S", bg: "#1c1c1c", ink: "#3ecf8e" }] },
   { name: t("Nube y analítica", "Cloud and analytics"), items: [
     { name: "Google Cloud", logo: "gcloud", mark: "☁", bg: "#4285f4", alias: ["GCP"] }, { name: "BigQuery", logo: "bigquery", mark: "BQ", bg: "#1a73e8" }, { name: "Mixpanel", logo: "mixpanel", mark: "Mx", bg: "#7856ff" }, { name: "Power BI", mark: "BI", bg: "#f2c811", ink: "#1d1d1f" }] },
+  { name: t("Móvil", "Mobile"), items: [
+    { name: "Flutter", mark: "F", bg: "#02569b", ink: "#54c5f8" }, { name: "Dart", mark: "D", bg: "#0175c2", ink: "#7fdcff" }, { name: "BLoC", mark: "Bl", bg: "#1d4ed8" },
+    { name: "Riverpod", mark: "Rv", bg: "#0f766e" }, { name: "go_router", mark: "↪", bg: "#4b5563" }, { name: "Dio", mark: "Di", bg: "#7c3aed" },
+    { name: "fl_chart", mark: "◔", bg: "#e11d48" }, { name: "WebSocket", mark: "⇄", bg: "#0891b2" }, { name: "SharedPreferences", mark: "SP", bg: "#475569" }] },
   { name: t("Diseño, IA y calidad", "Design, AI and quality"), items: [
     { name: "Figma", logo: "figma", mark: "F", bg: "#1e1e1e", ink: "#ff7262" }, { name: "OpenAI", mark: "AI", bg: "#10a37f" }, { name: "n8n", logo: "n8n", mark: "n8n", bg: "#ea4b71" }, { name: "Vitest", logo: "vitest", mark: "V", bg: "#fcc72b", ink: "#1d1d1f" }] },
 ];

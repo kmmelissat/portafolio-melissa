@@ -10,6 +10,11 @@ import Cine from "./Cine";
 import CinePropi from "./CinePropi";
 import CinePunch from "./CinePunch";
 import Bloome from "./Bloome";
+import Rumbo from "./Rumbo";
+import Vendly from "./Vendly";
+import Carlitos from "./Carlitos";
+import CiCd from "./CiCd";
+import Planify from "./Planify";
 import Source from "./Source";
 import Espino from "./Espino";
 import CineBoxful from "./CineBoxful";
@@ -104,6 +109,11 @@ export default function View({ id, media, go }: { id: string; media: Media; go: 
   if (id === "bloome") return <Bloome video={media.projects.bloome.shots[0]} />;
   if (id === "punch") { const m = media.projects.punch; return <CinePunch cover={m.shots[0]} shots={m.steps} />; }
   if (id === "sourceai") return <Source video={media.projects.sourceai.shots[0]} />;
+  if (id === "rumbo") return <Rumbo />;
+  if (id === "vendly") return <Vendly />;
+  if (id === "cicd") return <CiCd />;
+  if (id === "carlitos") return <Carlitos />;
+  if (id === "planify") return <Planify />;
   if (id === "boxful") return <CineBoxful />;
   if (id === "espino") return <Espino />;
   const soon = pending.find((x) => x.slug === id);

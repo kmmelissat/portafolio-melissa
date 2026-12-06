@@ -5,6 +5,7 @@ import Desktop from "./Desktop";
 import SafeScene from "./SafeScene";
 import { useLang } from "../Providers";
 import { frame } from "./frame";
+import { usePhone } from "./phone";
 import type { Media } from "./Views";
 import "./compu.css";
 
@@ -28,7 +29,7 @@ export default function Compu({ media }: { media: Media }) {
     return () => { removeEventListener("scroll", update); removeEventListener("resize", update); };
   }, []);
 
-  const { lang } = useLang();
+  const { lang } = useLang(), phone = usePhone();
   const [canFull, setCanFull] = useState(false), [isFull, setIsFull] = useState(false);
   const toggleFull = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
   useEffect(() => {
@@ -82,7 +83,7 @@ export default function Compu({ media }: { media: Media }) {
         {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} /></SafeScene></div>}
         <div className="cIntro" inert={inside || failed} hidden={failed}>
           <h1 className="sr">Portafolio de Melissa Torres</h1>
-          <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? "Abrir mi compu" : "Open my laptop"}</button>
+          <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? (phone ? "Abrir mi cel" : "Abrir mi compu") : (phone ? "Open my phone" : "Open my laptop")}</button>
           {canFull && <button onClick={toggleFull} aria-keyshortcuts="f"><kbd>F</kbd>{isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")}</button>}
         </div>
         <Desktop media={media} on={inside || failed} exit={() => go(false)} />

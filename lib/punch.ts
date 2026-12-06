@@ -27,3 +27,13 @@ export const road: { state: "done" | "now" | "next"; title: T; text: T }[] = [
   { state: "next", title: t("Validar", "Validate"), text: t("Confirmar que la necesidad existe.", "Confirm the need is real.") },
   { state: "next", title: t("Lanzar y vender", "Launch and sell"), text: t("Sacarlo al mercado.", "Take it to market.") },
 ];
+
+/* Lo que hay debajo: capacidades de ingeniería detrás de las funciones. */
+export const built: { tag: string; title: T; text: T }[] = [
+  { tag: "OpenAI · visión", title: t("IA que lee fotos", "AI that reads photos"), text: t("Un producto nace de una foto y un comprobante de pago se lee solo.", "A product is born from a photo and a payment receipt reads itself.") },
+  { tag: "Código > IA", title: t("Los montos no los inventa la IA", "The AI never invents amounts"), text: t("La IA interpreta lo que escribes; el código calcula el dinero y todo se puede deshacer.", "The AI interprets what you write; code calculates the money and everything can be undone.") },
+  { tag: "Concurrencia", title: t("Apartar sin prometer dos veces", "Reserve without double booking"), text: t("El stock se protege para que dos clientes no se queden con la misma prenda.", "Stock is protected so two customers can't get the same item.") },
+  { tag: "Supabase · Auth", title: t("Entrar sin contraseña", "Passwordless sign in"), text: t("Google o enlace al correo, con equipo de cuatro roles y permisos por rol.", "Google or an email link, with a four-role team and per-role permissions.") },
+  { tag: "WhatsApp Cloud API", title: t("Pedidos que llegan a WhatsApp", "Orders that reach WhatsApp"), text: t("Conectado a donde ya venden: el pedido sale de la tienda directo al chat.", "Wired to where they already sell: the order goes from the store straight to chat.") },
+  { tag: "Next.js 16 · Vitest", title: t("Una tienda por negocio, con pruebas", "A store per business, tested"), text: t("Cada negocio tiene su enlace, su marca y sus datos, y la lógica clave tiene tests.", "Every business gets its own link, brand and data, and the key logic has tests.") },
+];

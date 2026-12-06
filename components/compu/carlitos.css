@@ -1,0 +1,172 @@
+@font-face{font-family:"Carlitos Mona";src:url("/compu/fonts/MonaSans-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Carlitos Mona";src:url("/compu/fonts/MonaSans-SemiBold.otf") format("opentype");font-weight:600;font-display:swap}
+@font-face{font-family:"Carlitos Mona";src:url("/compu/fonts/MonaSans-Bold.otf") format("opentype");font-weight:700 900;font-display:swap}
+
+.pv.cs{--ink:#09112A;--or:#FF5A1F;--cream:#FFF1DC;--sun:#FFD23F;--pink:#FFA6C1;--mint:#8EE3B8;--sky:#3B9DF0;position:relative;overflow:hidden;background:var(--ink);color:var(--ink);font-family:"Carlitos Mona",-apple-system,system-ui,sans-serif;outline:none;--px:0;--py:0}
+.pv.cs h1,.pv.cs h2,.pv.cs h3{font-family:"Carlitos Mona",system-ui,sans-serif;font-weight:800;letter-spacing:-.05em;line-height:.9}
+.pv.cs p,.pv.cs li,.pv.cs span,.pv.cs b,.pv.cs em{font-family:"Carlitos Mona",system-ui,sans-serif}
+.pv.cs button,.pv.cs a{font-family:inherit}
+.pv.cs a.csGo{text-decoration:none}
+.pv.cs ul,.pv.cs ol{padding:0;list-style:none}
+.cs :focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+
+/* escenas y el iris */
+.csScn{position:absolute;inset:0;display:grid;overflow:hidden;padding:5cqh 6cqw 14cqh;--acc:var(--ink)}
+.csScn.in{z-index:2;animation:csIris .95s cubic-bezier(.65,0,.25,1) both}
+.csScn.out{z-index:1;animation:csOut .95s cubic-bezier(.65,0,.25,1) both}
+@keyframes csIris{from{clip-path:circle(0% at var(--ox,50%) var(--oy,93%))}to{clip-path:circle(150% at var(--ox,50%) var(--oy,93%))}}
+@keyframes csOut{to{scale:.94;filter:brightness(.55)}}
+.s-title{background:var(--or)}.s-pick{background:var(--cream);--acc:var(--or)}.s-pay{background:var(--ink);color:#fff;--acc:var(--sun)}
+.s-ship{background:var(--sun)}.s-admin{background:var(--mint)}.s-design{background:var(--pink)}.s-build{background:var(--ink);color:#fff;--acc:var(--sun)}.s-end{background:var(--or)}
+
+/* mascota */
+.csMascot{display:inline-grid;place-items:center;flex:none;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 .06em var(--ink),0 .1em .3em #0005}
+.csMascot img{width:84%;height:84%;object-fit:contain}
+
+/* palabra gigante */
+.pv.cs .csWord{display:flex;font-size:clamp(3.2rem,14cqw,10rem);font-weight:900}
+.csWord span{display:inline-block;animation:csDrop .85s cubic-bezier(.3,1.7,.5,1) backwards;animation-delay:calc(.5s + var(--i)*.055s)}
+.csWord .dot{color:var(--acc)}
+@keyframes csDrop{from{translate:0 -90%;rotate:-14deg;opacity:0}}
+.csSay{display:grid;gap:1.1rem;align-content:center;justify-items:start}
+.csSay p{max-width:22ch;font-size:clamp(1rem,2.1cqw,1.5rem);font-weight:600;line-height:1.3;animation:csUp .7s 1s backwards}
+@keyframes csUp{from{translate:0 22px;opacity:0}}
+.csSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:3cqw;align-items:center}
+.csSplit.flip{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.csSplit.flip .csSay{order:2}
+@container (max-width:760px){.csSplit,.csSplit.flip{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.csSplit.flip .csSay{order:0}.pv.cs .csWord{font-size:clamp(2.6rem,18cqw,6rem)}}
+
+/* marcos de navegador */
+.csStage{position:relative;display:grid;place-items:center;min-height:0;height:100%;perspective:1400px}
+.csFrame{position:relative;width:min(100%,calc(58cqh*var(--r,1.75)));overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 40px 70px -26px #000b,0 0 0 2px #0002}
+.csFrame img{display:block;width:100%;height:auto}
+.csBar{display:flex;align-items:center;gap:6px;padding:.55rem .85rem;background:#EEF0F5;color:var(--ink)}.csBar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.csBar i:nth-child(2){background:#FEBC2E}.csBar i:nth-child(3){background:#28C840}
+.csBar em{margin-left:.6rem;padding:.12rem .8rem;border-radius:99px;background:#fff;font:500 .64rem var(--cs-mono),monospace;font-style:normal}
+.csFrame.tilt{animation:csFlyIn 1s .35s cubic-bezier(.2,1.1,.3,1) backwards;transform:rotateY(calc(var(--px)*-12deg)) rotateX(calc(var(--py)*9deg)) rotateZ(-2.5deg);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes csFlyIn{from{opacity:0;translate:14% 0;scale:.9}}
+.csSticker,.csCoin{position:absolute;z-index:3;padding:.5rem 1.1rem;border-radius:99px;background:var(--c,var(--sun));color:var(--ink);font-weight:800;font-size:clamp(.78rem,1.5cqw,1rem);box-shadow:0 10px 22px -8px #0008;animation:csPop .6s cubic-bezier(.3,1.9,.5,1) calc(.9s + var(--n)*.1s) backwards,csBob 3.6s ease-in-out calc(var(--n)*-.5s) infinite alternate}
+.csSticker{left:calc(var(--n)*11% - 2%);top:-4%}.csSticker:nth-of-type(even){top:auto;bottom:-3%}
+@keyframes csPop{from{scale:0;rotate:-40deg}}@keyframes csBob{50%{translate:0 -10px;rotate:2deg}to{translate:0 4px;rotate:-2deg}}
+.csCoin{background:var(--sun);left:3%;top:-3%}.csCoin:nth-of-type(2){left:34%;top:-6%;background:var(--pink)}.csCoin:nth-of-type(3){left:12%;top:auto;bottom:-4%;background:var(--mint)}
+
+/* título */
+.s-title{place-items:center}
+.csTitle{position:relative;z-index:3;display:grid;gap:1.3rem;justify-items:center;text-align:center;margin-top:-6cqh}
+.csKick{font:500 .76rem var(--cs-mono),monospace;letter-spacing:.14em;text-transform:uppercase;animation:csUp .8s 1.4s backwards}
+.pv.cs .csTitle h1{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:clamp(3.4rem,14.5cqw,10.5rem);line-height:.9;letter-spacing:-.07em;font-weight:900}
+.csTitle h1>span:not(.csMascot),.csTitle h1>em{display:inline-block;animation:csDrop .9s cubic-bezier(.3,1.7,.5,1) backwards;animation-delay:calc(.35s + var(--i)*.07s)}
+.csTitle h1>em{margin-left:.2em;font-style:normal;color:#fff}
+.csO{width:.82em;animation:csSpin 1.2s cubic-bezier(.3,1.5,.5,1) .8s backwards,csWink 5s 3s ease-in-out infinite}
+@keyframes csSpin{from{scale:0;rotate:-420deg}}@keyframes csWink{0%,88%,100%{rotate:0deg}92%{rotate:-14deg;scale:1.06}96%{rotate:10deg}}
+.csTag{font-size:clamp(1.05rem,2.4cqw,1.7rem);font-weight:600;animation:csUp .8s 1.6s backwards}
+.csGo{display:inline-flex;align-items:center;gap:.6rem;min-height:52px;padding:0 1.7rem;border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-size:1rem;box-shadow:0 12px 24px -10px #000a;transition:translate .25s cubic-bezier(.3,1.6,.5,1);animation:csUp .8s 1.8s backwards}
+.csGo:hover{translate:0 -4px}.csGo.dark{background:var(--ink)}
+.csFall{position:absolute;inset:0;pointer-events:none}
+.csFall i{position:absolute;bottom:13cqh;width:clamp(34px,5cqw,56px);aspect-ratio:.82;background:var(--c);border-radius:8px 8px 5px 5px;clip-path:polygon(0 8%,8% 0,16% 8%,24% 0,32% 8%,40% 0,48% 8%,56% 0,64% 8%,72% 0,80% 8%,88% 0,96% 8%,100% 4%,100% 100%,0 100%);box-shadow:inset 0 -6px #0003;animation:csFall 1.3s cubic-bezier(.4,0,.9,.6) calc(.2s + var(--k)*.11s) backwards;rotate:calc(var(--k)*37deg - 120deg)}
+.csFall i::after{content:"";position:absolute;inset:30% 22% 26%;border-radius:50%;background:#fff;opacity:.8}
+@keyframes csFall{from{translate:0 -110cqh}60%{translate:0 0}75%{translate:0 -5cqh}100%{translate:0 0}}
+.csCounter{position:absolute;left:0;right:0;bottom:0;height:13cqh;background:var(--ink);border-top:6px solid #ffffff22}
+
+/* llega */
+.csShip{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1rem;min-height:0}
+.csRoad{position:relative;min-height:0;--hold:7s}
+.csRoad::after{content:"";position:absolute;left:-6cqw;right:-6cqw;bottom:14%;height:6px;background:var(--ink)}
+.csHouse{position:absolute;right:2%;bottom:calc(14% + 6px);width:min(20cqw,190px);aspect-ratio:.85;background:var(--ink);border-radius:12px 12px 0 0}
+.csSign{position:absolute;left:50%;top:9%;translate:-50% 0;padding:.15rem .7rem;border-radius:5px;background:var(--sun);font:700 .7rem var(--cs-mono),monospace;letter-spacing:.1em}
+.csDoor{position:absolute;left:50%;bottom:0;width:44%;height:62%;translate:-50% 0;background:var(--or);border-radius:6px 6px 0 0;transform-origin:left center;animation:csDoor 7s infinite}
+@keyframes csDoor{0%,58%{scale:1 1}64%,92%{scale:.12 1}98%,100%{scale:1 1}}
+.csRunner{position:absolute;bottom:calc(14% + 6px);left:-14%;display:flex;align-items:flex-end;gap:.3rem;animation:csRun 7s cubic-bezier(.35,.5,.4,1) infinite}
+@keyframes csRun{0%{left:-14%;opacity:1}58%{left:calc(100% - min(20cqw,190px) - 12%)}90%{left:calc(100% - min(20cqw,190px) - 12%);opacity:1}96%{opacity:0;left:calc(100% - min(20cqw,190px) - 12%)}100%{left:-14%;opacity:0}}
+.csRoll{width:clamp(54px,8cqw,84px);animation:csRollTo 7s cubic-bezier(.35,.5,.4,1) infinite}
+@keyframes csRollTo{0%{rotate:0deg}58%,100%{rotate:1620deg}}
+.csBag{width:clamp(22px,3cqw,34px);aspect-ratio:.82;background:var(--or);border-radius:5px;clip-path:polygon(0 10%,10% 0,20% 10%,30% 0,40% 10%,50% 0,60% 10%,70% 0,80% 10%,90% 0,100% 10%,100% 100%,0 100%);animation:csBag .35s ease-in-out infinite alternate}
+@keyframes csBag{to{translate:0 -6px;rotate:8deg}}
+.csDust{position:absolute;right:100%;bottom:20%;width:80px;height:34px;background:repeating-linear-gradient(0deg,var(--ink) 0 4px,transparent 4px 12px);opacity:.55;animation:csDust 7s infinite}
+.csRunner{position:absolute}@keyframes csDust{0%,58%{opacity:.55}62%,100%{opacity:0}}
+.csHey{position:absolute;right:calc(2% + min(20cqw,190px)*.2);bottom:calc(14% + min(20cqw,190px)/.85 + 14px);padding:.45rem 1rem;border-radius:99px;background:#fff;font-weight:800;opacity:0;animation:csHey 7s infinite;white-space:nowrap;box-shadow:0 8px 18px -6px #0006}
+@keyframes csHey{0%,62%{opacity:0;scale:0}68%{opacity:1;scale:1.12}72%,90%{opacity:1;scale:1}96%,100%{opacity:0;scale:.6}}
+.csPrint{position:absolute;left:34%;top:-2%;width:min(32cqw,360px);rotate:3deg;clip-path:inset(0 0 100% 0);animation:csPrint 7s infinite}
+.csPrint .csBar{font-size:.8rem}
+@keyframes csPrint{0%,60%{clip-path:inset(0 0 100% 0);translate:0 -10px}72%,90%{clip-path:inset(0 0 0 0);translate:0 0}96%,100%{clip-path:inset(0 0 100% 0);translate:0 8px}}
+
+/* administra */
+.deck{cursor:pointer}
+.csCard{position:absolute;left:50%;top:50%;width:min(100%,calc(54cqh*1.75));transition:transform .75s cubic-bezier(.3,1.3,.5,1),opacity .5s,filter .5s}
+.csCard.r0{transform:translate(-50%,-48%) rotate(-2deg);z-index:3;animation:csFlyIn 1s .35s cubic-bezier(.2,1.1,.3,1) backwards}
+.csCard.r1{transform:translate(-44%,-60%) rotate(4deg) scale(.94);z-index:2;filter:brightness(.88)}
+.csCard.r2{transform:translate(-57%,-70%) rotate(-6deg) scale(.88);z-index:1;filter:brightness(.78)}
+.deck:hover .csCard.r0{transform:translate(-50%,-52%) rotate(-3deg)}
+
+/* la palabra larga cabe en su columna */
+.pv.cs .s-admin .csWord{font-size:clamp(2.2rem,6.6cqw,5.2rem)}.s-admin .csSplit{grid-template-columns:minmax(0,1.15fr) minmax(0,1.4fr)}
+
+/* final */
+.s-end{place-items:center;align-content:center;gap:1rem;text-align:center;justify-items:center}
+.csEnd{display:grid;gap:1.1rem;justify-items:center;align-content:center}
+.csBig{width:clamp(70px,11cqw,120px);animation:csSpin 1.2s cubic-bezier(.3,1.5,.5,1) .3s backwards,csWink 5s 3s ease-in-out infinite}
+.pv.cs .csEnd .csWord{font-size:clamp(2.6rem,10.5cqw,7.6rem);justify-content:center;flex-wrap:wrap}
+.csEndSub{max-width:40ch;font-size:clamp(1rem,2cqw,1.35rem);font-weight:600;animation:csUp .7s 1.2s backwards}
+.csFacts{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center}
+.csFacts button{display:grid;gap:.1rem;min-width:116px;padding:.9rem 1.1rem;border-radius:20px;background:var(--ink);color:#fff;text-align:left;rotate:calc((var(--n) - 1.5)*3deg);transition:rotate .3s,translate .3s cubic-bezier(.3,1.7,.5,1);animation:csPop .6s cubic-bezier(.3,1.9,.5,1) calc(1.3s + var(--n)*.1s) backwards}
+.csFacts button:nth-child(2){background:var(--sun);color:var(--ink)}.csFacts button:nth-child(3){background:var(--pink);color:var(--ink)}.csFacts button:nth-child(4){background:var(--mint);color:var(--ink)}
+.csFacts button:hover{rotate:0deg;translate:0 -5px}.csFacts button.pop{animation:csWiggle .6s}
+@keyframes csWiggle{25%{rotate:-8deg;scale:1.1}60%{rotate:6deg}}
+.csFacts b{font:900 clamp(1.8rem,4cqw,2.8rem)/1 "Carlitos Mona",sans-serif;letter-spacing:-.05em}.csFacts span{font-size:.78rem;font-weight:600}
+.csStack{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;max-width:70ch}.csStack span{padding:.28rem .8rem;border-radius:99px;background:#09112A18;font:500 .7rem var(--cs-mono),monospace}
+.csEnd .csGo{animation:csUp .8s 1.7s backwards}
+
+/* guía: Carlitos con su globo */
+.csGuide{position:absolute;left:3cqw;bottom:2.4cqh;z-index:10;display:flex;align-items:center;gap:.7rem;transition:translate .6s cubic-bezier(.3,1.5,.5,1),opacity .4s}
+.csGuide.hide{translate:-130% 0;opacity:0;pointer-events:none}
+.csGuide .csMascot{width:54px;animation:csHop .6s ease-in-out infinite alternate}
+.csGuide p{position:relative;max-width:30ch;padding:.55rem 1rem;border-radius:16px 16px 16px 4px;background:#fff;color:var(--ink);font-weight:700;font-size:.85rem;box-shadow:0 10px 20px -8px #0007;animation:csBubble .5s .7s cubic-bezier(.3,1.7,.5,1) backwards}
+@keyframes csBubble{from{scale:0;transform-origin:left bottom}}
+@container (max-width:760px){.csGuide p{display:none}}
+
+/* navegación */
+.csNav{position:absolute;left:50%;bottom:2.4cqh;z-index:10;translate:-50% 0;display:flex;align-items:center;gap:.2rem;padding:.2rem .5rem;border-radius:99px;background:var(--ink);color:#fff;box-shadow:0 14px 28px -10px #000a,0 0 0 2px #ffffff30}
+.csNav>button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff;font-size:1rem;transition:background .2s,opacity .2s}.csNav>button:hover:not(:disabled){background:#ffffff22}.csNav>button:disabled{opacity:.3}
+.csNav ol{display:flex;align-items:center}
+.csNav ol button{position:relative;display:grid;place-items:center;min-width:26px;height:44px}
+.csNav ol button::before{content:"";width:8px;height:8px;border-radius:99px;background:#ffffff66;transition:background .3s,scale .3s}
+.csNav ol button:hover::before{scale:1.4;background:#fff}.csNav ol button.past::before{background:var(--or)}.csNav ol button.on::before{display:none}
+.csNav ol i{display:block;width:34px;height:8px;border-radius:99px;overflow:hidden;background:#ffffff40}
+.csNav ol i::after{content:"";display:block;height:100%;background:var(--or)}.csNav ol i.run::after{animation:csFill var(--hold) linear both}
+@keyframes csFill{from{width:0}to{width:100%}}
+.csAuto{font-size:.7rem!important}
+
+/* diseño */
+.csDesign{grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr)}.pv.cs .s-design .csWord{font-size:clamp(2.2rem,7.4cqw,5.6rem)}
+.csBoard{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr auto;gap:.8rem;min-height:0;align-content:center}
+.csCell{padding:.9rem 1rem;border-radius:18px;background:#fff;animation:csPop .6s cubic-bezier(.3,1.7,.5,1) calc(.5s + var(--d,0)*.12s) backwards}
+.csCell:nth-child(2){--d:1}.csCell:nth-child(3){--d:2}.csCell:nth-child(4){--d:3}
+.pv.cs .csCell h3{margin-bottom:.6rem;font:600 .66rem var(--cs-mono),monospace;letter-spacing:.12em;text-transform:uppercase;color:#09112A99}
+.csCell.sw{grid-column:1/3}.csCell.sw div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem}
+.csCell.sw span{display:grid;gap:.1rem;align-content:end;min-height:70px;padding:.6rem;border-radius:12px;background:var(--bg);color:var(--fg);box-shadow:inset 0 0 0 1px #09112A18;animation:csPop .5s cubic-bezier(.3,1.9,.5,1) calc(.8s + var(--n)*.08s) backwards}
+.csCell.sw b{font-size:.8rem}.csCell.sw em{font:500 .66rem var(--cs-mono),monospace;font-style:normal;opacity:.85}
+.csCell.ty{display:grid;gap:.1rem}.csAa{font:900 clamp(3rem,9cqw,6rem)/.9 "Carlitos Mona",sans-serif;letter-spacing:-.06em;color:var(--or)}.csTyName{font:600 .7rem var(--cs-mono),monospace;color:#09112A99;margin-bottom:.3rem}
+.csTyRow{display:flex;align-items:baseline;gap:.6rem;font-size:clamp(.8rem,1.6cqw,1.05rem)}.csTyRow i{width:2rem;font:500 .62rem var(--cs-mono),monospace;font-style:normal;color:#09112A88}
+.csCell.sy div{display:flex;flex-wrap:wrap;gap:.4rem}.csCell.sy span{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .7rem .25rem .3rem;border-radius:99px;background:#09112A0d;font-size:.72rem;font-weight:700;animation:csPop .4s cubic-bezier(.3,1.9,.5,1) calc(1s + var(--n)*.07s) backwards}
+.csCell.sy i{width:16px;height:16px;border-radius:50%;background:var(--c)}
+.csCell.pt{grid-column:1/3}.csParts{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem}
+.pillNav{display:inline-flex;align-items:center;gap:.6rem;padding:.35rem .4rem .35rem .4rem;border-radius:99px;background:#fff;box-shadow:0 8px 20px -8px #09112A55,0 0 0 1px #09112A14}.pillNav .csMascot{width:34px}.pillNav i{width:70px;height:12px;border-radius:99px;background:#09112A12}.pillNav b{padding:.45rem 1rem;border-radius:99px;background:linear-gradient(135deg,#F97316,#EF4444);color:#09112A;font-size:.78rem}
+.gradBtn{padding:.65rem 1.3rem;border-radius:12px;background:linear-gradient(135deg,#F97316,#EF4444);color:#09112A;font-weight:800;font-size:.85rem;box-shadow:0 10px 20px -8px #F9731699}
+.tagP{padding:.2rem .7rem;border-radius:99px;background:#FEF3C7;color:#78350F;font-weight:700;font-size:.74rem;box-shadow:inset 0 0 0 1.5px #FCD34D}
+@container (max-width:860px){.csDesign{grid-template-columns:1fr}.csBoard{grid-template-columns:1fr}.csCell.sw,.csCell.pt{grid-column:auto}.csAa{display:none}}
+
+/* construí: un diagrama que se enciende */
+.csBuild{grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr)}.pv.cs .s-build .csWord{font-size:clamp(2.2rem,6.8cqw,5.2rem)}
+.csArch{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.4rem .9rem;align-content:center}
+.csNode{display:grid;gap:.5rem;align-content:start;padding:.9rem;border-radius:16px;background:#ffffff12;box-shadow:inset 0 0 0 1.5px #ffffff33;animation:csPop .6s cubic-bezier(.3,1.7,.5,1) calc(.6s + var(--k)*.18s) backwards;transition:background .3s,translate .3s cubic-bezier(.3,1.7,.5,1)}
+.csNode:hover{background:#ffffff22;translate:0 -4px}
+.pv.cs .csNode h3{font:600 .66rem var(--cs-mono),monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--sun)}
+.csNode p{display:flex;flex-wrap:wrap;gap:.3rem}.csNode p span{padding:.18rem .55rem;border-radius:99px;background:#fff;color:var(--ink);font-size:.7rem;font-weight:700}
+.csNode em{font-style:normal;font-size:.72rem;color:#ffffffb8}
+.csNode.n-panel{grid-column:1/3}.csNode.n-deploy{grid-column:3/5}
+.csWire{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#ffffff55 0 8px,transparent 8px 14px);border-radius:3px;overflow:visible;animation:csPop .5s 1.4s backwards}
+.csWire::after{content:"";position:absolute;top:-4px;left:0;width:11px;height:11px;border-radius:50%;background:var(--or);box-shadow:0 0 12px var(--or);animation:csFlow 2.4s ease-in-out infinite}
+.csWire.w1{left:calc(25% - 1.4rem);top:calc(25% - 1px);width:1.9rem}.csWire.w2{left:calc(50% - 1.2rem);top:calc(25% - 1px);width:1.9rem}.csWire.w3{left:calc(75% - 1.4rem);top:calc(25% - 1px);width:1.9rem}
+.csWire.w2::after{animation-delay:.5s}.csWire.w3::after{animation-delay:1s}
+@keyframes csFlow{0%{left:0;opacity:0}20%,80%{opacity:1}100%{left:calc(100% - 11px);opacity:0}}
+@container (max-width:860px){.csBuild{grid-template-columns:1fr}.csArch{grid-template-columns:repeat(2,minmax(0,1fr))}.csNode.n-panel,.csNode.n-deploy{grid-column:auto}.csWire{display:none}}
+
+@media (prefers-reduced-motion:reduce){.csCell,.csCell.sw span,.csCell.sy span,.csNode,.csWire,.csWire::after{animation:none}.csScn.in,.csScn.out{animation:none}.csScn.out{display:none}.csWord span,.csTitle h1>span,.csTitle h1>em,.csO,.csFall i,.csSay p,.csKick,.csTag,.csGo,.csFrame.tilt,.csSticker,.csCoin,.csRunner,.csRoll,.csBag,.csDust,.csDoor,.csHey,.csPrint,.csGuide .csMascot,.csGuide p,.csBig,.csEndSub,.csFacts button,.csNav ol i.run::after,.csWalker .csMascot{animation:none}.csPrint{clip-path:none}.csHey{opacity:1}.csRunner{left:50%}}

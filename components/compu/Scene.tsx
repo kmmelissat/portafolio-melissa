@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import { DepthOfField, EffectComposer, N8AO, Vignette, Bloom } from "@react-three/postprocessing";
 import Room, { useCanvas, grain } from "./Room";
-import { frame } from "./frame";
+import { frame, PHONE } from "./frame";
 import Plant from "./Plant";
 import Frappe from "./Frappe";
 import { IPhone, Lipstick, MacBook, Turntable } from "./Devices";
@@ -33,13 +33,17 @@ function Rig({ progress, onInside, start }: P & { start: React.RefObject<number 
     // arranca y frena suave; el puntero entra junto con el acercamiento para no desalinear la foto
     const moved = skip.current ? 1 : smootherstep(since / INTRO, 0, 1), intro = 1 - moved;
     // destino: de frente a la pantalla, llenando la vista
-    const { d } = frame(size.width, size.height);
-    end.set(0, 1.261 + 0.174 * d, -1.246 + 0.985 * d);
+    const { d, phone } = frame(size.width, size.height);
+    // en el celular la cámara baja a mirar el iPhone desde arriba; en pantallas grandes, de frente a la laptop
+    if (phone) end.set(PHONE.x, PHONE.y + d, PHONE.z); else end.set(0, 1.261 + 0.174 * d, -1.246 + 0.985 * d);
     s.camera.position.set(
       lerp((2.6 + s.pointer.x * 1.1 * moved) * far + intro * 5, end.x, k),
       lerp((5 + s.pointer.y * 0.5 * moved) * far + intro * 2, end.y, k),
       lerp(9.6 * far + intro * 3, end.z, k));
-    look.set(0, lerp(aspect < 1 ? 1.1 : 0.95, 1.261, k), lerp(0, -1.246, k));
+    const aim = phone ? PHONE : { x: 0, y: 1.261, z: -1.246 };
+    look.set(lerp(0, aim.x, k), lerp(aspect < 1 ? 1.1 : 0.95, aim.y, k), lerp(0, aim.z, k));
+    // el "arriba" gira hacia el borde superior del iPhone para que la pantalla quede derecha
+    if (phone) s.camera.up.set(lerp(0, PHONE.up[0], k), lerp(1, 0, k), lerp(0, PHONE.up[2], k)); else s.camera.up.set(0, 1, 0);
     s.camera.lookAt(look);
   });
   return null;
@@ -63,6 +67,8 @@ export default function Scene({ progress, onInside, onReady, onFail }: P & { onR
   const [lite] = useState(() => matchMedia("(pointer: coarse)").matches);
   const wood = useCanvas(512, 512, (x) => { x.fillStyle = "#f7b3c8"; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 150; i++) { x.fillStyle = `rgba(${i % 2 ? "255,255,255" : "180,70,110"},.07)`; x.fillRect(0, Math.random() * 512, 512, 1 + Math.random() * 3); } grain(x, 512, 512, 5000, 0.07); });
   const start = useRef<number | null>(null), light = useMemo(modest, []);
+  // en el celular la laptop se queda cerrada: todo pasa en el iPhone
+  const [phone] = useState(() => innerWidth <= 700), shut = useRef(0);
   return (
     <Canvas flat shadows dpr={[1, 1.5]} camera={{ fov: 32, position: [7, 7, 13] }} eventSource={document.body} eventPrefix="client" onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onFail, { once: true })}>
       <color attach="background" args={["#f6cdd6"]} />
@@ -73,7 +79,7 @@ export default function Scene({ progress, onInside, onReady, onFail }: P & { onR
       <Rig progress={progress} onInside={onInside} start={start} />
       <Suspense fallback={null}><Ready onReady={onReady} start={start} /><Shadows>
         <Room />
-        <MacBook progress={progress} />
+        <MacBook progress={phone ? shut : progress} />
         <Turntable />
         <IPhone />
         <Lipstick />

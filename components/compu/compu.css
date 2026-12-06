@@ -58,9 +58,9 @@ html:has(.compu){color-scheme:light}
 .osDock .app b{position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:#3a1830}
 .osDock hr{flex:none;width:1px;align-self:stretch;border:0;background:#3a183033;margin:0 .35rem}
 
-.win{position:absolute;z-index:2;left:12px;right:12px;top:40px;bottom:92px;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#080808;box-shadow:0 0 0 1px #ffffff80,0 40px 80px -24px #4a0f2e;opacity:0;visibility:hidden;scale:.3;translate:0 45cqh;transition:.5s cubic-bezier(.3,1.25,.5,1)}
+.win{position:absolute;z-index:2;left:12px;right:12px;top:40px;bottom:92px;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#080808;box-shadow:0 0 0 1px #ffffff80,0 40px 80px -24px #4a0f2e;opacity:0;visibility:hidden;scale:.3;translate:0 45cqh;transition:.5s cubic-bezier(.3,1.25,.5,1);transition-property:left,right,top,bottom,border-radius,opacity,visibility,scale,translate}
 .win.show{opacity:1;visibility:visible;scale:1;translate:0 0}
-.win.big{left:0;right:0;top:32px;bottom:0;z-index:6;border-radius:0}
+.win.zoomed{left:0;right:0;top:32px;bottom:0;z-index:8;border-radius:0}
 .win header{display:flex;align-items:center;gap:.6rem;height:44px;flex:none;padding:0 .6rem;background:#f7edf1;color:#3a1830}
 .lights{display:flex}.lights button{width:26px;height:44px;display:grid;place-items:center}.lights button::after{content:"";width:13px;height:13px;border-radius:50%}.r::after{background:#ff5f57}.y::after{background:#febc2e}.g::after{background:#28c840}
 .win header .tool{display:grid;place-items:center;width:44px;height:44px;color:inherit;font-size:1.05rem}
@@ -150,3 +150,31 @@ html:has(.compu){color-scheme:light}
 @keyframes run{to{translate:-50% 0}}
 .piaGrid figure{transition:rotate .35s,scale .35s}.piaGrid figure:hover{scale:1.03;rotate:-1deg}
 @media(prefers-reduced-motion:reduce){.pv *{animation:none!important}.plane{rotate:none;translate:none}}
+/* celular: el escritorio se vuelve la pantalla de un iPhone (barra de estado, isla dinámica, dock de 4 apps y barra de inicio) */
+.homebar{display:none}
+@media(max-width:700px){
+.cIntro kbd{display:none}
+.os .menubar{height:54px;padding:0 30px;font-size:16px;font-weight:600}
+.os .menubar>div:first-child{display:none}
+.os .status{width:100%;gap:6px}
+.os .status>span{padding:0}
+.os .status>span.extra{display:flex;order:3}
+.os .status>span:nth-of-type(3),.os .status>button:not(.lang){display:none}
+.os .status .lang{order:-1;margin:0}
+.os .status time{order:-2;margin-right:auto;padding:0;font-size:16px}
+.os .status time .extra{display:none}
+.os .notch{display:block;top:11px;left:50%;translate:-50% 0;width:min(32cqw,120px);height:34px;border-radius:99px}
+.os .home{top:54px;bottom:118px;gap:26px}
+.os .icons{width:calc(100% - 28px);max-width:360px}
+.os .osDock{left:14px;right:14px;translate:none;width:auto;max-width:none;bottom:26px;justify-content:space-around;gap:0;padding:.7rem .5rem;border-radius:32px}
+.os .osDock .app{flex:0 0 60px}
+.os .osDock .app:hover span{opacity:0}
+.os .win,.os .win.safari{left:0;right:0;top:54px;bottom:0;border-radius:0}
+.os:has(.win.show) .menubar{background:#f6f5f6;color:#1c1c1e}
+.os .win .lights .y,.os .win .lights .g{display:none}
+.os .win .lights .r{width:44px}
+.os .win .lights .r::after{content:"‹";display:grid;place-items:center;width:auto;height:auto;border-radius:0;background:none;color:#0a7cff;font:400 2.4rem/1 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:none}
+.os .homebar{position:absolute;z-index:11;left:50%;bottom:0;translate:-50% 0;display:block;width:170px;height:26px;mix-blend-mode:difference}
+.os .homebar::after{content:"";position:absolute;left:18px;right:18px;bottom:8px;height:5px;border-radius:5px;background:#fff}
+}
+@media(max-width:700px){.os .paper{background-image:linear-gradient(154.8deg,#c9b6ff,#ff9fc4 55%,#ffd9a8)!important}}

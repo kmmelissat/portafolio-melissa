@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLang } from "../Providers";
 import { projects, ui } from "@/lib/content";
 import { stories } from "@/lib/stories";
-import { features, chat, road } from "@/lib/punch";
+import { features, chat, road, built } from "@/lib/punch";
 import type { Shot } from "@/lib/shots";
 import "./punch.css";
 
@@ -35,6 +35,9 @@ export default function CinePunch({ cover, shots }: { cover: Shot; shots: Shot[]
         .fromTo(q(".kHole img"), { scale: 1.25 }, { scale: 1, duration: 1 }, 0)
         .to(q(".kWord, .kLead"), { yPercent: -60, opacity: 0, duration: 0.5 }, 0.1)
         .to({}, { duration: 0.25 });
+
+      /* 1b. lo que construí: las tarjetas suben una a una */
+      q(".kBuilt li").forEach((el, i) => gsap.from(el, { y: 70, opacity: 0, ease: "power3.out", scrollTrigger: { trigger: el, scroller, start: "top 95%", end: "top 70%", scrub: 0.5 }, delay: (i % 2) * 0.05 }));
 
       /* 2. el ticket sale impreso, línea por línea */
       scene(".kPrint").fromTo(q(".kTicket"), { y: () => scroller.clientHeight * 0.8 }, { y: () => -(q(".kTicket")[0].offsetHeight - scroller.clientHeight * 0.75) });
@@ -71,6 +74,12 @@ export default function CinePunch({ cover, shots }: { cover: Shot; shots: Shot[]
       </div></section>
 
       <section className="kSay"><p>{p.context[lang]}</p><a href={p.url} target="_blank" rel="noreferrer">{es ? "Probar Punch" : "Try Punch"} ↗</a></section>
+
+      <section className="kBuilt">
+        <small>{es ? "Lo que construí" : "What I built"}</small>
+        <h2>{es ? "Debajo hay ingeniería" : "There's engineering underneath"}</h2>
+        <ul>{built.map((b) => <li key={b.tag}><code>{b.tag}</code><h3>{b.title[lang]}</h3><p>{b.text[lang]}</p></li>)}</ul>
+      </section>
 
       <section className="kPrint"><div className="kPin">
         <h2>{es ? "Todo lo que hace" : "Everything it does"}<b>{total}</b></h2>

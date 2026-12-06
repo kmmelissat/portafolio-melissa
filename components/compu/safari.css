@@ -1,4 +1,4 @@
-.win.safari{border-radius:12px;background:#fff}.win.safari.big{border-radius:0}.win.instant{transition:none}
+.win.safari{border-radius:12px;background:#fff}.win.safari.zoomed{border-radius:0}.win.instant{transition:none}
 .win header.sfBar{gap:.15rem;height:52px;padding:0 .6rem;background:#f6f5f6;color:#4c4a4f;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--font-geist),sans-serif;letter-spacing:0}
 .sfBar .lights{margin-right:.5rem}.sfBar .lights button{width:20px}.sfBar .lights button::after{width:12px;height:12px;box-shadow:inset 0 0 0 .5px #0003}
 .sfBtn{flex:none;display:grid;place-items:center;width:32px;height:30px;border-radius:7px;color:inherit;font-size:1rem;transition:background .2s}

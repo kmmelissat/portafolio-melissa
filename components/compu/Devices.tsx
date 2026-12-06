@@ -2,9 +2,9 @@
 import { RoundedBox, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { wallpaper } from "./wallpaper";
 import * as THREE from "three";
 import { useCanvas } from "./Room";
+import { W, H, SCALE, LW, LH, paint, paintLaptop, loadAssets } from "./PhoneFace";
 
 const Metal = ({ c, r = 0.3, m = 0.7 }: { c: string; r?: number; m?: number }) => <meshPhysicalMaterial color={c} roughness={r} metalness={m} clearcoat={0.3} />;
 
@@ -31,23 +31,15 @@ const font = "-apple-system, 'SF Pro Display', sans-serif";
 export function MacBook({ progress }: { progress: React.RefObject<number> }) {
   const lid = useRef<THREE.Group>(null), placed = useRef(false);
   const screen = useCanvas(1600, 1036, (x) => { x.fillStyle = "#7d6aa8"; x.fillRect(0, 0, 1600, 1036); });
+  // el escritorio de la laptop, igual que el que aparece al abrirla (fondo, widgets, apps y dock)
   useEffect(() => {
-    const img = new Image(); img.src = wallpaper;
-    Promise.all([img.decode(), document.fonts.ready]).then(() => {
+    let alive = true;
+    Promise.all([loadAssets(), document.fonts.ready]).then(([a]) => {
+      if (!alive) return;
       const x = (screen.image as HTMLCanvasElement).getContext("2d")!;
-      // mismo recorte que background-size: cover
-      const k = Math.max(1600 / img.width, 1036 / img.height);
-      x.drawImage(img, (1600 - img.width * k) / 2, (1036 - img.height * k) / 2, img.width * k, img.height * k);
-      // los widgets, en pequeño, igual que en el escritorio
-      [[60, 90, 250, "#a6628f"], [332, 90, 250, "#4686c6"], [604, 90, 250, "#ffffff"]].forEach(([a, b, w, c]) => { x.fillStyle = c as string; x.beginPath(); x.roundRect(a as number, b as number, w as number, 250, 42); x.fill(); });
-      x.fillStyle = "#fff"; x.textAlign = "left"; x.font = `600 42px ${font}`; x.fillText("Lover", 84, 275); x.font = `400 30px ${font}`; x.fillText("Taylor Swift", 84, 315);
-      x.font = `600 30px ${font}`; x.fillText("San Salvador", 356, 145); x.font = `300 100px ${font}`; x.fillText("⛅", 356, 285);
-      x.fillStyle = "#e0447f"; x.font = `700 28px ${font}`; x.fillText(new Date().toLocaleDateString("es", { month: "long" }).toUpperCase(), 630, 140);
-      x.fillStyle = "#444"; for (let i = 0; i < 28; i++) { x.beginPath(); x.arc(638 + (i % 7) * 31, 180 + Math.floor(i / 7) * 40, 6, 0, 7); x.fill(); }
-      const art = new Image(); art.src = "/compu/lover.jpg";
-      art.decode().then(() => { x.drawImage(art, 84, 112, 118, 118); screen.needsUpdate = true; });
-      screen.needsUpdate = true;
+      x.setTransform(1600 / LW, 0, 0, 1036 / LH, 0, 0); paintLaptop(x, a); screen.needsUpdate = true;
     });
+    return () => { alive = false; };
   }, [screen]);
   const logo = useCanvas(256, 256, (x) => {
     x.fillStyle = "#fff"; x.font = `200px ${font}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("", 128, 128);
@@ -83,18 +75,13 @@ export function MacBook({ progress }: { progress: React.RefObject<number> }) {
 }
 
 export function IPhone() {
-  const face = useCanvas(390, 830, (x) => {
-    x.beginPath(); x.roundRect(0, 0, 390, 830, 62); x.clip();
-    const g = x.createLinearGradient(0, 0, 390, 830); g.addColorStop(0, "#c9b6ff"); g.addColorStop(0.55, "#ff9fc4"); g.addColorStop(1, "#ffd9a8");
-    x.fillStyle = g; x.fillRect(0, 0, 390, 830);
-    x.fillStyle = "#000"; x.beginPath(); x.roundRect(133, 20, 124, 36, 18); x.fill();
-    x.fillStyle = "#fff"; x.textAlign = "center"; x.font = `600 26px ${font}`; x.fillText("sábado, 13 de diciembre", 195, 118); x.font = `700 124px ${font}`; x.fillText("13:13", 195, 230);
-    x.fillStyle = "#ffffffd0"; x.beginPath(); x.roundRect(22, 560, 346, 108, 30); x.fill();
-    x.fillStyle = "#34c759"; x.beginPath(); x.roundRect(40, 584, 60, 60, 15); x.fill();
-    x.fillStyle = "#1c1c1e"; x.textAlign = "left"; x.font = `600 25px ${font}`; x.fillText("Melissa ♡", 118, 608); x.font = `400 24px ${font}`; x.fillText("¡abrí la compu!", 118, 642);
-    x.fillStyle = "#00000055"; [70, 320].forEach((a) => { x.beginPath(); x.arc(a, 750, 33, 0, 7); x.fill(); });
-    x.fillStyle = "#fff"; x.beginPath(); x.roundRect(130, 806, 130, 7, 4); x.fill();
-  });
+  const face = useCanvas(W * SCALE, H * SCALE, (x) => { x.scale(SCALE, SCALE); paint(x, { icons: {} }); });
+  // fondo, apps y dock llegan después de dibujar el primer cuadro
+  useEffect(() => {
+    let alive = true;
+    loadAssets().then((a) => { if (!alive) return; const x = (face.image as HTMLCanvasElement).getContext("2d")!; x.setTransform(SCALE, 0, 0, SCALE, 0, 0); x.clearRect(0, 0, W, H); paint(x, a); face.needsUpdate = true; });
+    return () => { alive = false; };
+  }, [face]);
   return (
     <group position={[2.75, 0.055, 0.8]} rotation={[0, -0.28, 0]}>
       <Slab w={0.76} d={1.57} t={0.085} r={0.13}><Metal c="#e7b7c4" r={0.25} m={0.85} /></Slab>
