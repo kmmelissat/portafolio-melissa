@@ -1,7 +1,7 @@
 "use client";
 /* Contenido de las ventanas: se dibuja dentro de la compu, sin páginas aparte ni animaciones */
 import { useLang } from "../Providers";
-import { ui, projects, pia, piaUi } from "@/lib/content";
+import { ui, projects, pia, piaUi, pending, pendingUi } from "@/lib/content";
 import { stories } from "@/lib/stories";
 import { useEffect, useRef } from "react";
 import Tour from "./Tour";
@@ -15,6 +15,7 @@ import Espino from "./Espino";
 import CineBoxful from "./CineBoxful";
 import Sobre from "./Sobre";
 import Experience from "./Experience";
+import { Icon } from "./icons";
 import type { Shot } from "@/lib/shots";
 
 export type Media = { projects: Record<string, { shots: Shot[]; steps: Shot[] }>; pia: Shot[]; portrait: Shot };
@@ -34,6 +35,19 @@ function follow(e: React.PointerEvent<HTMLDivElement>) {
 const plain: Record<string, { brand: string; ink: string; bg: string; heroBg: string; heroInk: string }> = {
   sourceai: { brand: "#E5FF4A", ink: "#12160A", bg: "#0D1008", heroBg: "#161B0B", heroInk: "#F6FAE8" },
 };
+
+function Pending({ id, name }: { id: string; name: string }) {
+  const { lang } = useLang();
+  return (
+    <div className="pv"><div className="soon">
+      <i aria-hidden><Icon id={id} /></i>
+      <h1>{name}</h1>
+      <p role="status">{pendingUi.title[lang]}</p>
+      <div className="bar" aria-hidden><b /></div>
+      <p>{pendingUi.text[lang]}</p>
+    </div></div>
+  );
+}
 
 /* Cada proyecto es una sola página de corrido, con el color de su marca */
 function Project({ slug, media }: { slug: string; media: Media }) {
@@ -92,5 +106,7 @@ export default function View({ id, media, go }: { id: string; media: Media; go: 
   if (id === "sourceai") return <Source video={media.projects.sourceai.shots[0]} />;
   if (id === "boxful") return <CineBoxful />;
   if (id === "espino") return <Espino />;
+  const soon = pending.find((x) => x.slug === id);
+  if (soon) return <Pending id={id} name={soon.name} />;
   return <Project slug={id} media={media} />;
 }

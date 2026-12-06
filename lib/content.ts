@@ -25,7 +25,7 @@ export const ui = {
   contactTitle: t("Escribamos la próxima historia", "Let's write the next story"),
   contactText: t("Estoy abierta a oportunidades como desarrolladora fullstack.", "I'm open to fullstack developer opportunities."),
   email: t("Correo", "Email"), copy: t("Copiar", "Copy"), copied: t("Copiado", "Copied"), soon: t("Próximamente", "Coming soon"),
-  inTotal: t("en total", "total"), openCase: t("Abrir el proyecto", "Open the project"), pickTool: t("Toca una herramienta para ver dónde la he usado.", "Tap a tool to see where I've used it."), usedIn: t("Usada en", "Used in"), inStack: t("parte de mi stack", "part of my stack"),
+  cvHead: t("Casi dos años llevando productos", "Almost two years shipping products"), cvHeadAccent: t("a producción.", "to production."), shake: t("Revolver", "Shake it"), openCase: t("Abrir el proyecto", "Open the project"), pickTool: t("Arrástralas, lánzalas o toca una.", "Drag them, throw them or tap one."), usedIn: t("Usada en", "Used in"), inStack: t("parte de mi stack", "part of my stack"),
   footerHint: t("Tocá la superficie.", "Touch the surface."),
   notFound: t("Esta página no existe.", "This page doesn't exist."),
 };
@@ -107,6 +107,21 @@ export const projects: Project[] = [
     did: [], decisions: [], stack: ["Next.js", "SVG", "UI design"], url: "https://salvemoselespino.vercel.app" },
 ];
 
+/* Apps que todavía no tienen caso: su ventana solo avisa que se están agregando.
+   Cuando una esté lista, pasala a projects. */
+export const pending = [
+  { slug: "carlitos", name: "Carlitos Shop" },
+  { slug: "logitrack", name: "LogiTrack" },
+  { slug: "cicd", name: "CI/CD" },
+  { slug: "rumbo", name: "Rumbo" },
+  { slug: "vendly", name: "Vendly" },
+  { slug: "planify", name: "Planify" },
+];
+export const pendingUi = {
+  title: t("Agregando…", "Adding in progress…"),
+  text: t("Pronto vas a poder ver este proyecto acá.", "This project will be here soon."),
+};
+
 export const path = [
   { id: "propi", what: "Propi", color: "#1fa463", project: "propi", when: t("Abril a diciembre 2026", "April to December 2026"), role: same("Fullstack Engineer"),
     detail: t("Marketplace inmobiliario en El Salvador, Guatemala y Panamá. Desarrollo frontend y analítica de producto.", "Real estate marketplace in El Salvador, Guatemala and Panama. Frontend development and product analytics."),
@@ -131,18 +146,18 @@ export const path = [
     stack: [] },
 ];
 
-type Tool = { name: string; mark: string; bg: string; ink?: string; alias?: string[] };
+type Tool = { name: string; mark: string; logo?: string; bg: string; ink?: string; alias?: string[] };
 export const toolbox: { name: T; items: Tool[] }[] = [
   { name: same("Frontend"), items: [
-    { name: "React", mark: "⚛", bg: "#20232a", ink: "#61dafb" }, { name: "Next.js", mark: "N", bg: "#000" }, { name: "TypeScript", mark: "TS", bg: "#3178c6" },
-    { name: "Tailwind", mark: "≈", bg: "#0ea5e9" }, { name: "Redux", mark: "Rx", bg: "#764abc" }, { name: "GSAP", mark: "G", bg: "#0e100f", ink: "#0ae448" }] },
+    { name: "React", logo: "react", mark: "⚛", bg: "#20232a", ink: "#61dafb" }, { name: "Next.js", logo: "next", mark: "N", bg: "#000" }, { name: "TypeScript", logo: "typescript", mark: "TS", bg: "#3178c6" },
+    { name: "Tailwind", logo: "tailwind", mark: "≈", bg: "#0ea5e9" }, { name: "Redux", logo: "redux", mark: "Rx", bg: "#764abc" }, { name: "GSAP", logo: "gsap", mark: "G", bg: "#0e100f", ink: "#0ae448" }] },
   { name: t("Backend y datos", "Backend and data"), items: [
-    { name: "Node.js", mark: "JS", bg: "#3c873a" }, { name: "NestJS", mark: "Ne", bg: "#e0234e" }, { name: "FastAPI", mark: "⚡", bg: "#009688" }, { name: "SQL", mark: "SQL", bg: "#51606f" },
-    { name: "PostgreSQL", mark: "Pg", bg: "#336791" }, { name: "MongoDB", mark: "M", bg: "#023430", ink: "#00ed64" }, { name: "Prisma", mark: "Pr", bg: "#0c344b" }, { name: "Redis", mark: "R", bg: "#d82c20" }, { name: "Supabase", mark: "S", bg: "#1c1c1c", ink: "#3ecf8e" }] },
+    { name: "Node.js", logo: "node", mark: "JS", bg: "#3c873a" }, { name: "NestJS", logo: "nest", mark: "Ne", bg: "#e0234e" }, { name: "FastAPI", logo: "fastapi", mark: "⚡", bg: "#009688" }, { name: "SQL", mark: "SQL", bg: "#51606f" },
+    { name: "PostgreSQL", logo: "postgres", mark: "Pg", bg: "#336791" }, { name: "MongoDB", logo: "mongo", mark: "M", bg: "#023430", ink: "#00ed64" }, { name: "Prisma", logo: "prisma", mark: "Pr", bg: "#0c344b" }, { name: "Redis", logo: "redis", mark: "R", bg: "#d82c20" }, { name: "Supabase", logo: "supabase", mark: "S", bg: "#1c1c1c", ink: "#3ecf8e" }] },
   { name: t("Nube y analítica", "Cloud and analytics"), items: [
-    { name: "Google Cloud", mark: "☁", bg: "#4285f4", alias: ["GCP"] }, { name: "BigQuery", mark: "BQ", bg: "#1a73e8" }, { name: "Mixpanel", mark: "Mx", bg: "#7856ff" }, { name: "Power BI", mark: "BI", bg: "#f2c811", ink: "#1d1d1f" }] },
+    { name: "Google Cloud", logo: "gcloud", mark: "☁", bg: "#4285f4", alias: ["GCP"] }, { name: "BigQuery", logo: "bigquery", mark: "BQ", bg: "#1a73e8" }, { name: "Mixpanel", logo: "mixpanel", mark: "Mx", bg: "#7856ff" }, { name: "Power BI", mark: "BI", bg: "#f2c811", ink: "#1d1d1f" }] },
   { name: t("Diseño, IA y calidad", "Design, AI and quality"), items: [
-    { name: "Figma", mark: "F", bg: "#1e1e1e", ink: "#ff7262" }, { name: "OpenAI", mark: "AI", bg: "#10a37f" }, { name: "n8n", mark: "n8n", bg: "#ea4b71" }, { name: "Vitest", mark: "V", bg: "#fcc72b", ink: "#1d1d1f" }] },
+    { name: "Figma", logo: "figma", mark: "F", bg: "#1e1e1e", ink: "#ff7262" }, { name: "OpenAI", mark: "AI", bg: "#10a37f" }, { name: "n8n", logo: "n8n", mark: "n8n", bg: "#ea4b71" }, { name: "Vitest", logo: "vitest", mark: "V", bg: "#fcc72b", ink: "#1d1d1f" }] },
 ];
 
 /* Sub-caso destacado dentro de Propi */

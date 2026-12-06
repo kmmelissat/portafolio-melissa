@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { projects } from "@/lib/content";
+import { projects, pending } from "@/lib/content";
 import { wallpaper } from "./wallpaper";
 import Widgets from "./Widgets";
 import { Icon } from "./icons";
@@ -12,7 +12,8 @@ import MenuBar, { type Menu } from "./MenuBar";
 
 type App = { id: string; name: string; url: string; site?: string };
 const short: Record<string, string> = { vogue: "Vogue", espino: "El Espino" };
-const web: App[] = projects.map((p) => ({ id: p.slug, name: short[p.slug] ?? p.name, url: p.url?.replace("https://", "") ?? p.name, site: p.url }));
+const web: App[] = projects.map((p) => ({ id: p.slug, name: short[p.slug] ?? p.name, url: p.url?.replace("https://", "") ?? p.name, site: p.url }))
+  .concat(pending.map((p) => ({ id: p.slug, name: p.name, url: p.name, site: undefined })));
 const system: App[] = [
   { id: "about", name: "Sobre mí", url: "Sobre mí" },
   { id: "cv", name: "Experiencia", url: "Experiencia" },

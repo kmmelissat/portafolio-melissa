@@ -55,6 +55,12 @@ const icons: Record<string, () => React.ReactNode> = {
   bloome: () => <Logo src="bloome.svg" bg={["#fffaf9", "#ffe2cf"]} pad={20} />,
   sourceai: () => <Logo src="sourceai.svg" bg={["#232326", "#0a0a0b"]} pad={18} />,
   espino: () => <Logo src="espino.png" bg={["#ffffff", "#e6f4e4"]} pad={11} />,
+  carlitos: () => <Logo src="carlitos.svg" bg={["#ffffff", "#e8ebf3"]} pad={9} />,
+  logitrack: () => <Logo src="logitrack.svg" />,
+  cicd: () => <Logo src="cicd.svg" />,
+  rumbo: () => <Logo src="rumbo.svg" />,
+  vendly: () => <Logo src="vendly.png" />,
+  planify: () => <Logo src="planify.svg" bg={["#ffffff", "#eceef6"]} pad={0} />,
 };
 
 /* logo real de cada app (public/compu/icons). Sin bg, la imagen ya es el ícono completo y solo se redondea */
