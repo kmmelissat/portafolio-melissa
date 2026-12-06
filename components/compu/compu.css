@@ -169,7 +169,7 @@ html:has(.compu){color-scheme:light}
 .os .osDock{left:14px;right:14px;translate:none;width:auto;max-width:none;bottom:26px;justify-content:space-around;gap:0;padding:.7rem .5rem;border-radius:32px}
 .os .osDock .app{flex:0 0 60px}
 .os .osDock .app:hover span{opacity:0}
-.os .win,.os .win.safari{left:0;right:0;top:54px;bottom:0;border-radius:0}
+.os .win,.os .win.safari{left:0;right:0;top:54px;bottom:0;border-radius:0;z-index:6}
 .os:has(.win.show) .menubar{background:#f6f5f6;color:#1c1c1e}
 .os .win .lights .y,.os .win .lights .g{display:none}
 .os .win .lights .r{width:44px}

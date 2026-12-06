@@ -24,5 +24,22 @@ button.sfBtn:hover:enabled,a.sfBtn:hover{background:#0000000d}.sfBtn[aria-presse
 .sfSide{flex:none;width:190px;display:flex;flex-direction:column;gap:2px;overflow:auto;padding:.8rem .6rem;background:#eeebef;border-right:1px solid #0000001a;color:#1d1d1f;font-size:.8rem;text-align:left}
 .sfSide strong{padding:0 .4rem .3rem;font-size:.7rem;opacity:.5}
 .sfSide button{flex:none;display:flex;align-items:center;gap:.5rem;height:32px;padding:0 .4rem;border-radius:6px;color:inherit;text-align:left}.sfSide button.on{background:#0000001a}
-@media(max-width:700px){.sfWide{display:none}.sfSide{display:none}.win header.sfBar{gap:0;padding:0 .3rem}.sfBar .lights{margin-right:.2rem}.sfBtn{width:36px;height:44px}.sfClose{opacity:1}}
+/* Táctil: sin hover pegado, sin flash gris ni zoom por doble toque */
+.win.safari{-webkit-tap-highlight-color:transparent}.win.safari button,.win.safari a{touch-action:manipulation}
+@media(hover:none){button.sfBtn:hover:enabled,a.sfBtn:hover{background:none}.sfBtn:active:not(:disabled){background:#00000014}}
+/* Móvil: como Safari en iOS, la barra de herramientas va abajo y las pestañas arriba */
+@media(max-width:700px){
+.sfWide,.sfSide,.sfShield{display:none}
+.sfTabs{order:0;height:auto;padding:6px 8px;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.sfTabs::-webkit-scrollbar{display:none}
+.sfTab{flex:0 0 132px;scroll-snap-align:start;border-radius:10px}.sfTab.on{scroll-margin-inline:8px}
+.sfClose{opacity:1;width:36px;height:36px}.sfName{height:36px;padding-right:36px;font-size:.78rem}
+.sfBody{order:1;border-top:0;border-bottom:1px solid #0000001a}
+.sfPage{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.win header.sfBar{order:2;flex:none;height:auto;min-height:56px;gap:2px;padding:6px 6px calc(6px + max(22px,env(safe-area-inset-bottom)));background:#f6f5f6e6;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+.sfBar .lights{margin-right:0}
+.sfBtn{width:40px;height:44px;border-radius:10px}.sfBar svg{width:20px;height:20px}
+.sfAddress{height:44px;max-width:none;border-radius:12px;padding:0 40px;font-size:1rem}
+.sfAddress>button{width:44px;height:44px;right:0}.sfAddress>button svg{width:16px;height:16px}
+}
+@media(max-width:700px) and (orientation:landscape){.win header.sfBar{min-height:48px}.sfAddress,.sfBtn{height:38px}}
 @media(prefers-reduced-motion:reduce){.sfPage{animation:none}.sfAddress>i{display:none}}
