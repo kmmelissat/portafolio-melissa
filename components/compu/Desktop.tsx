@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { projects } from "@/lib/content";
 import { wallpaper } from "./wallpaper";
 import Widgets from "./Widgets";
@@ -8,6 +8,7 @@ import View, { type Media } from "./Views";
 import { useLang } from "../Providers";
 import Safari from "./Safari";
 import Mail from "./Mail";
+import MenuBar, { type Menu } from "./MenuBar";
 
 type App = { id: string; name: string; url: string; site?: string };
 const short: Record<string, string> = { vogue: "Vogue", espino: "El Espino" };
@@ -25,13 +26,6 @@ export default function Desktop({ on, exit, media }: { on: boolean; exit: () => 
   const [open, setOpen] = useState<string[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [big, setBig] = useState(false);
-  const [time, setTime] = useState("");
-  useEffect(() => {
-    const tick = () => setTime(new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" }));
-    tick(); const a = setInterval(tick, 15000);
-    return () => clearInterval(a);
-  }, []);
-
   /* historial de Safari, y cambio sin animación entre pestañas */
   const [past, setPast] = useState<{ list: string[]; i: number }>({ list: [], i: -1 });
   const [instant, setInstant] = useState(false);
@@ -83,22 +77,38 @@ export default function Desktop({ on, exit, media }: { on: boolean; exit: () => 
   };
   const running = web.filter((a) => open.includes(a.id));
 
+  const t = (es: string, en: string) => (lang === "es" ? es : en);
+  const current = all.find((a) => a.id === active);
+  const onWindow = (run: () => void) => (current ? run : undefined);
+  const minimize = () => { setInstant(false); setActive(null); };
+  const zoom = () => { setInstant(false); setBig(!big); };
+  const menus: Menu[] = [
+    { id: "apple", title: "Apple", items: [{ label: t("Sobre Melissa", "About Melissa"), run: () => launch("about") }, "-", { label: t("Switch to English", "Cambiar a español"), run: toggle }, "-", { label: t("Cerrar laptop", "Close laptop"), run: exit, keys: "A" }] },
+    { id: "file", title: t("Archivo", "File"), items: [{ label: t("Nueva ventana de Finder", "New Finder Window"), run: () => launch("finder") }, { label: t("Cerrar ventana", "Close Window"), run: onWindow(() => close(active!)) }] },
+    { id: "edit", title: t("Edición", "Edit"), items: [{ label: t("Deshacer", "Undo") }, "-", { label: t("Cortar", "Cut") }, { label: t("Copiar", "Copy") }, { label: t("Pegar", "Paste") }] },
+    { id: "view", title: t("Visualización", "View"), items: [{ label: big ? t("Reducir ventana", "Shrink Window") : t("Agrandar ventana", "Enlarge Window"), run: onWindow(zoom) }] },
+    { id: "go", title: t("Ir", "Go"), items: [apps, ...web].map((a) => ({ label: a.name, run: () => launch(a.id) })) },
+    { id: "window", title: t("Ventana", "Window"), items: [{ label: t("Minimizar", "Minimize"), run: onWindow(minimize) }, { label: "Zoom", run: onWindow(zoom) }] },
+    { id: "help", title: t("Ayuda", "Help"), items: [{ label: t("Contactar a Melissa", "Contact Melissa"), run: () => launch("contact") }] },
+  ];
+
   return (
     <div className={`os ${on ? "on" : ""}`} inert={!on}>
       <div className="paper" style={{ backgroundImage: `url(${wallpaper})` }} />
       <div className="notch" aria-hidden />
-      <div className="menubar"><span><strong>♡ Melissa</strong></span><span><button onClick={toggle} aria-label="Cambiar idioma">{lang === "es" ? "EN" : "ES"}</button><button onClick={exit}>Cerrar laptop</button> {time}</span></div>
+      <MenuBar app={current?.name ?? "Finder"} menus={menus} search={() => launch("apps")} />
 
       <h2 className="sr">Escritorio de Melissa Torres, desarrolladora fullstack</h2>
-      <Widgets />
-
-      <nav className="icons" aria-label="Proyectos">{web.map(icon)}</nav>
+      <div className="home">
+        <Widgets />
+        <nav className="icons" aria-label="Proyectos">{web.map(icon)}</nav>
+      </div>
 
       {all.filter((a) => open.includes(a.id)).map((a) => {
         const safari = isWeb(a.id);
         const lights = (
           <div className="lights">
-            <button className="r" onClick={() => close(a.id)} aria-label="Cerrar" /><button className="y" onClick={() => { setInstant(false); setActive(null); }} aria-label="Minimizar" /><button className="g" onClick={() => { setInstant(false); setBig(!big); }} aria-label="Agrandar" />
+            <button className="r" onClick={() => close(a.id)} aria-label="Cerrar" /><button className="y" onClick={minimize} aria-label="Minimizar" /><button className="g" onClick={zoom} aria-label="Agrandar" />
           </div>
         );
         return (

@@ -2,7 +2,7 @@
 export const links = {
   email: "kmmelissat@gmail.com",
   github: "https://github.com/kmmelissat",
-  linkedin: "",  // ej. "https://linkedin.com/in/tuusuario"
+  linkedin: "https://www.linkedin.com/in/melissasolorzanot/",
 };
 
 export type Lang = "es" | "en";
@@ -36,8 +36,9 @@ export const mail = {
   today: t("Hoy", "Today"), empty: t("No hay mensajes", "No Messages"), none: t("Ningún mensaje seleccionado", "No Message Selected"), reply: t("Responder", "Reply"), close: t("Cerrar mensaje", "Close message"),
   copyAddress: t("Copiar dirección", "Copy address"), you: t("ti", "you"), hello: t("Hola,", "Hi,"), invite: t("Si tienes una idea, un puesto o solo quieres saludar, escríbeme.", "If you have an idea, a role or just want to say hi, write to me."),
   fromHint: t("Tu nombre (opcional)", "Your name (optional)"), bodyHint: t("Hola, Melissa…", "Hi, Melissa…"),
-  note: t("Al enviar se abre tu app de correo con el mensaje listo.", "Sending opens your mail app with the message ready."),
-  sent: t("Revisa tu app de correo para terminar el envío. Si no se abrió, copia la dirección.", "Check your mail app to finish sending. If it didn't open, copy the address."),
+  note: t("Tu mensaje llega directo a mi correo.", "Your message goes straight to my inbox."),
+  yourEmail: t("Correo", "Email"), emailHint: t("Para poder responderte", "So I can reply"), sending: t("Enviando…", "Sending…"), delivered: t("Enviado. Gracias por escribir.", "Sent. Thanks for writing."),
+  failed: t("No se pudo enviar. Intenta de nuevo o copia la dirección.", "It couldn't be sent. Try again or copy the address."), limit: t("Demasiados envíos. Intenta en unos minutos.", "Too many messages. Try again in a few minutes."),
   ideas: [
     { label: t("Una oportunidad", "An opportunity"), body: t("Hola, Melissa. Tenemos una oportunidad que podría interesarte: ", "Hi, Melissa. We have an opportunity you might like: ") },
     { label: t("Un proyecto", "A project"), body: t("Hola, Melissa. Tengo un proyecto en mente: ", "Hi, Melissa. I have a project in mind: ") },

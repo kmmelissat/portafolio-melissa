@@ -1,5 +1,5 @@
 "use client";
-/* Contacto como Mail en macOS: tres columnas y una ventana para redactar que abre el correo de quien visita */
+/* Contacto como Mail en macOS: tres columnas y una ventana para redactar que envía por /api/contact */
 import { useState } from "react";
 import { useLang } from "../Providers";
 import { ui, mail, links } from "@/lib/content";
@@ -26,24 +26,34 @@ export default function Mail({ lights }: { lights: React.ReactNode }) {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [copied, setCopied] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [email, setEmail] = useState("");
+  const [trap, setTrap] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "error" | "limit">("idle");
+  const [outbox, setOutbox] = useState<{ id: number; subject: string; body: string }[]>([]);
+  const [picked, setPicked] = useState(0);
   const draft = Boolean(subject || body);
 
-  const send = (e: React.FormEvent) => {
+  const send = async (e: React.FormEvent) => {
     e.preventDefault();
-    const text = from.trim() ? `${body}\n\n${from.trim()}` : body;
-    window.location.href = `mailto:${links.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-    setSent(true);
+    if (status === "sending") return;
+    setStatus("sending");
+    const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: from, email, subject, message: body, website: trap }) }).catch(() => null);
+    if (!res?.ok) return setStatus(res?.status === 429 ? "limit" : "error");
+    const id = Date.now();
+    setOutbox((o) => [{ id, subject, body }, ...o]); setPicked(id);
+    setSubject(""); setBody(""); setStatus("idle"); setWriting(false); setBox("sent");
   };
   const copy = async () => {
     try { await navigator.clipboard.writeText(links.email); } catch { return; }
     setCopied(true); setTimeout(() => setCopied(false), 1800);
   };
   const social = [["GitHub", links.github], ["LinkedIn", links.linkedin]].filter(([, href]) => href);
-  const boxes = [["inbox", "inbox", mail.inbox[lang], 1], ["drafts", "draft", mail.drafts[lang], draft ? 1 : 0], ["sent", "sent", mail.sentBox[lang], 0]] as const;
+  const boxes = [["inbox", "inbox", mail.inbox[lang], 1], ["drafts", "draft", mail.drafts[lang], draft ? 1 : 0], ["sent", "sent", mail.sentBox[lang], outbox.length]] as const;
   const title = boxes.find((b) => b[0] === box)![2];
   const row = box === "inbox" ? { who: "Melissa Torres", subject: ui.contactTitle[lang], preview: ui.contactText[lang] }
     : box === "drafts" && draft ? { who: "Melissa Torres", subject: subject || mail.compose[lang], preview: body } : null;
+
+  const message = outbox.find((m) => m.id === picked);
 
   return (
     <div className="mail">
@@ -56,7 +66,8 @@ export default function Mail({ lights }: { lights: React.ReactNode }) {
 
       <section className="mList">
         <div className="mBar"><span className="mLights">{lights}</span><strong>{title}</strong></div>
-        {row ? <button type="button" className="mRow" onClick={() => box === "drafts" && setWriting(true)}><b>{row.who}<time>{mail.today[lang]}</time></b><span>{row.subject}</span><small>{row.preview}</small></button> : <p className="mEmpty">{mail.empty[lang]}</p>}
+        {box === "sent" && outbox.length > 0 ? outbox.map((m) => <button key={m.id} type="button" className={`mRow ${m.id === picked ? "" : "off"}`} onClick={() => setPicked(m.id)}><b>Melissa Torres<time>{mail.today[lang]}</time></b><span>{m.subject}</span><small>{m.body}</small></button>)
+          : row ? <button type="button" className="mRow" onClick={() => box === "drafts" && setWriting(true)}><b>{row.who}<time>{mail.today[lang]}</time></b><span>{row.subject}</span><small>{row.preview}</small></button> : <p className="mEmpty">{mail.empty[lang]}</p>}
       </section>
 
       <section className="mRead">
@@ -66,7 +77,10 @@ export default function Mail({ lights }: { lights: React.ReactNode }) {
           <button type="button" onClick={() => { setSubject(`Re: ${ui.contactTitle[lang]}`); setWriting(true); }} aria-label={mail.reply[lang]} title={mail.reply[lang]}><G d="reply" /></button>
           <button type="button" className="wide" onClick={copy}><G d="copy" /><span aria-live="polite">{copied ? ui.copied[lang] : mail.copyAddress[lang]}</span></button>
         </div>
-        {box === "inbox" ? <article>
+        {box === "sent" && message ? <article>
+          <header><i aria-hidden>✓</i><div><b>{message.subject}</b><span>{mail.delivered[lang]}</span><small>{mail.to[lang]}: Melissa Torres</small></div><time>{mail.today[lang]}</time></header>
+          <p className="mText">{message.body}</p>
+        </article> : box === "inbox" ? <article>
           <header><i aria-hidden>MT</i><div><b>Melissa Torres</b><span>{ui.contactTitle[lang]}</span><small>{mail.to[lang]}: {mail.you[lang]}</small></div><time>{mail.today[lang]}</time></header>
           <p>{mail.hello[lang]}</p><p>{ui.contactText[lang]} {mail.invite[lang]}</p>
           <p>{ui.email[lang]}: <a href={`mailto:${links.email}`}>{links.email}</a>{social.map(([name, href]) => <span key={name}><br />{name}: <a href={href} target="_blank" rel="noreferrer">{href.replace(/^https:\/\/(www\.)?/, "")}</a></span>)}</p>
@@ -74,18 +88,20 @@ export default function Mail({ lights }: { lights: React.ReactNode }) {
         </article> : <p className="mEmpty">{mail.none[lang]}</p>}
       </section>
 
-      {writing && <form className="mCompose" onSubmit={send} onChange={() => setSent(false)} aria-label={mail.compose[lang]}>
+      {writing && <form className="mCompose" onSubmit={send} onChange={() => status !== "sending" && setStatus("idle")} aria-label={mail.compose[lang]}>
         <div className="mBar">
           <div className="lights"><button type="button" className="r" onClick={() => setWriting(false)} aria-label={mail.close[lang]} /><button type="button" className="y" onClick={() => setWriting(false)} aria-label={mail.close[lang]} /><span className="g" /></div>
-          <button type="submit" aria-label={mail.send[lang]} title={mail.send[lang]}><G d="sent" /></button>
+          <button type="submit" disabled={status === "sending"} aria-label={mail.send[lang]} title={mail.send[lang]}><G d="sent" /></button>
           <strong>{subject || mail.compose[lang]}</strong>
         </div>
         <p className="mField"><span>{mail.to[lang]}:</span><b>Melissa Torres</b></p>
-        <label className="mField"><span>{mail.subject[lang]}:</span><input required value={subject} onChange={(e) => setSubject(e.target.value)} /></label>
-        <label className="mField"><span>{mail.from[lang]}:</span><input value={from} onChange={(e) => setFrom(e.target.value)} placeholder={mail.fromHint[lang]} autoComplete="name" /></label>
-        <textarea required value={body} onChange={(e) => setBody(e.target.value)} placeholder={mail.bodyHint[lang]} aria-label={mail.message[lang]} />
-        <div className="mIdeas">{mail.ideas.map((x) => <button key={x.label.es} type="button" onClick={() => { setSubject(x.label[lang]); setBody(x.body[lang]); setSent(false); }}>{x.label[lang]}</button>)}</div>
-        <div className="mFoot"><p role="status">{sent ? mail.sent[lang] : mail.note[lang]}</p><button type="submit">{mail.send[lang]}</button></div>
+        <label className="mField"><span>{mail.subject[lang]}:</span><input required maxLength={150} value={subject} onChange={(e) => setSubject(e.target.value)} /></label>
+        <label className="mField"><span>{mail.from[lang]}:</span><input value={from} maxLength={80} onChange={(e) => setFrom(e.target.value)} placeholder={mail.fromHint[lang]} autoComplete="name" /></label>
+        <label className="mField"><span>{mail.yourEmail[lang]}:</span><input type="email" required value={email} maxLength={200} onChange={(e) => setEmail(e.target.value)} placeholder={mail.emailHint[lang]} autoComplete="email" /></label>
+        <input className="mTrap" name="website" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden />
+        <textarea required maxLength={5000} value={body} onChange={(e) => setBody(e.target.value)} placeholder={mail.bodyHint[lang]} aria-label={mail.message[lang]} />
+        <div className="mIdeas">{mail.ideas.map((x) => <button key={x.label.es} type="button" onClick={() => { setSubject(x.label[lang]); setBody(x.body[lang]); setStatus("idle"); }}>{x.label[lang]}</button>)}</div>
+        <div className="mFoot"><p role="status">{status === "error" ? mail.failed[lang] : status === "limit" ? mail.limit[lang] : mail.note[lang]}</p><button type="submit" disabled={status === "sending"}>{status === "sending" ? mail.sending[lang] : mail.send[lang]}</button></div>
       </form>}
     </div>
   );

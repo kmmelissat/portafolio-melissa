@@ -1,7 +1,7 @@
 "use client";
 /* Contenido de las ventanas: se dibuja dentro de la compu, sin páginas aparte ni animaciones */
 import { useLang } from "../Providers";
-import { ui, pillars, path, tools, projects, pia, piaUi } from "@/lib/content";
+import { ui, path, tools, projects, pia, piaUi } from "@/lib/content";
 import { stories } from "@/lib/stories";
 import { useEffect, useRef } from "react";
 import Tour from "./Tour";
@@ -13,6 +13,7 @@ import Bloome from "./Bloome";
 import Source from "./Source";
 import Espino from "./Espino";
 import CineBoxful from "./CineBoxful";
+import Sobre from "./Sobre";
 import type { Shot } from "@/lib/shots";
 
 export type Media = { projects: Record<string, { shots: Shot[]; steps: Shot[] }>; pia: Shot[]; portrait: Shot };
@@ -86,15 +87,6 @@ function Page({ children }: { children: React.ReactNode }) {
   return <div className="pv" ref={root}><article>{children}</article></div>;
 }
 
-function About({ portrait }: { portrait: Shot }) {
-  const { lang } = useLang();
-  return <Page>
-    <h1>{ui.aboutTitle[lang]}</h1><p>{ui.aboutText[lang]}</p>
-    <Pic shot={portrait} alt="Melissa Torres" />
-    <dl>{pillars.map((x) => <div key={x.title.es}><dt>{x.title[lang]}</dt><dd>{x.text[lang]}</dd></div>)}</dl>
-  </Page>;
-}
-
 function Experience() {
   const { lang } = useLang();
   return <Page>
@@ -105,7 +97,7 @@ function Experience() {
 }
 
 export default function View({ id, media }: { id: string; media: Media }) {
-  if (id === "about") return <About portrait={media.portrait} />;
+  if (id === "about") return <Sobre portrait={media.portrait} />;
   if (id === "cv") return <Experience />;
   if (id === "vogue") { const m = media.projects.vogue; return <Cine slug="vogue" cover={m.shots[0]} shots={m.steps} />; }
   if (id === "propi") { const m = media.projects.propi; return <CinePropi cover={m.shots[0]} shots={m.steps} piaShots={media.pia} />; }

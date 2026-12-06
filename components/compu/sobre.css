@@ -1,0 +1,36 @@
+.pv.imsg{position:relative;display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;background:#fff;color:#1c1c1e;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--font-geist),sans-serif}
+.imsg aside{display:flex;flex-direction:column;gap:2px;min-height:0;padding:10px 8px;overflow:hidden;background:#f2f0f2;border-right:1px solid #0000001a}
+.iSearch{margin-bottom:6px;padding:6px 10px;border-radius:8px;background:#0000000d;color:#8e8e93;font-size:12.5px}
+.iRow{display:flex;flex:none;align-items:center;gap:10px;padding:9px 10px;border-radius:10px}.iRow.on{background:#0a7cff;color:#fff}
+.iRow>span:last-child{display:grid;flex:1;min-width:0}.iRow strong{display:flex;justify-content:space-between;gap:6px;font-size:13px}.iRow em{font-style:normal;font-weight:400;font-size:11px;opacity:.55}.iRow small{overflow:hidden;font-size:12px;white-space:nowrap;text-overflow:ellipsis;opacity:.65}
+.iRow:not(.on) .iFace:not(:has(img)){display:grid;place-items:center;color:#fff;font-size:17px;font-weight:600}
+.iFace{display:block;flex:none;width:42px;height:42px;overflow:hidden;border-radius:50%;background:#e6e4e7}.iFace img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform:scale(1.5);transform-origin:50% 32%}
+.iMain{display:flex;flex-direction:column;min-width:0;min-height:0}
+.iTop{display:grid;justify-items:center;gap:3px;padding:8px;background:#f9f8f9;border-bottom:1px solid #0000001a;color:inherit;font-size:11px}
+.iFeed{flex:1;display:flex;flex-direction:column;gap:3px;min-height:0;overflow:auto;padding:12px 18px}
+.iFeed>:first-child{margin-top:auto}.iFeed>small{align-self:center;margin-bottom:8px;font-size:11px;color:#8e8e93}
+.pv.imsg .iFeed p{position:relative;align-self:flex-start;max-width:min(70%,440px);margin:0;padding:8px 13px;border-radius:18px;background:#e9e9eb;font-size:14.5px;line-height:1.35;transform-origin:0 100%;animation:iPop .4s cubic-bezier(.25,1.5,.5,1) backwards}
+.pv.imsg .iFeed p.me{align-self:flex-end;background:linear-gradient(#2e96ff,#0a7cff);color:#fff;transform-origin:100% 100%}
+.pv.imsg .iFeed p.tail{margin-bottom:7px}
+.iFeed p.tail::after{content:"";position:absolute;bottom:0;left:-6px;width:16px;height:14px;background:#e9e9eb;clip-path:path("M16 0C14 8 9 13 0 14c6 1 12-1 16-4Z")}
+.iFeed p.me.tail::after{left:auto;right:-6px;background:#0a7cff;scale:-1 1}
+@keyframes iPop{from{opacity:0;scale:.5;translate:0 14px}}
+.iPhoto{flex:none;align-self:flex-start;width:min(40%,120px);aspect-ratio:4/5;margin:3px 0 7px;overflow:hidden;border-radius:18px;animation:iPop .55s cubic-bezier(.25,1.4,.5,1) backwards;cursor:zoom-in}.iPhoto img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;transition:scale .6s}.iPhoto:hover img{scale:1.04}
+.pv.imsg .iFeed p.iDots{display:flex;gap:4px;padding:13px}.iDots i{width:7px;height:7px;border-radius:50%;background:#8e8e93;animation:iDot 1.2s infinite}.iDots i:nth-child(2){animation-delay:.2s}.iDots i:nth-child(3){animation-delay:.4s}
+@keyframes iDot{30%{opacity:.35;translate:0 -3px}}
+.iBar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;padding:8px 14px 12px}
+.iBar button{min-height:36px;padding:0 14px;border:1px solid #0a7cff66;border-radius:99px;color:#0a6ae0;font-size:13px;animation:iPop .35s cubic-bezier(.25,1.5,.5,1) backwards;transition:background .2s}.iBar button:hover{background:#0a7cff14}
+.iTabs{display:flex;flex:1 0 100%;gap:6px;overflow-x:auto;scrollbar-width:none}.iBar .iTabs button{flex:none;min-height:32px;border:0;background:#0000000a;color:#3c3c43;font-weight:600;font-size:12px;animation:none}.iBar .iTabs button[aria-pressed=true]{background:#1c1c1e;color:#fff}
+.iFeed p a{color:#0a6ae0;text-decoration:underline}
+.iBar>span{flex:1 0 100%;padding:7px 14px;border:1px solid #00000022;border-radius:99px;color:#b0afb4;font-size:13px}
+.iCard{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#fff;animation:iIn .5s cubic-bezier(.25,1.2,.4,1)}
+@keyframes iIn{from{opacity:0;scale:.94}}
+.iCard figure{margin:0;overflow:hidden;background:#f1f1f2}.iCard figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%;animation:iZoom 9s ease-out forwards}
+@keyframes iZoom{from{scale:1.12}to{scale:1}}
+.iCard>div{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:5cqw;overflow:auto}
+.pv.imsg .iCard h2{margin:0;font-size:clamp(1.6rem,4cqw,2.8rem);font-weight:700;letter-spacing:-.03em}.pv.imsg .iCard p{margin:0;color:#6e6e73}
+.pv.imsg .iCard ul{margin:8px 0;padding:0 16px;border-radius:14px;background:#f4f3f5;list-style:none}.iCard li{display:grid;padding:10px 0;font-size:14px}.iCard li+li{border-top:1px solid #00000012}.iCard li small{font-size:11px;color:#0a6ae0}
+.iCard button{align-self:flex-start;min-height:44px;padding:0 22px;border-radius:99px;background:#0a7cff;color:#fff;font-weight:600}
+@container (max-width:640px){.pv.imsg{grid-template-columns:minmax(0,1fr)}.imsg aside{display:none}.iCard{grid-template-columns:1fr;grid-template-rows:45% minmax(0,1fr)}}
+@container (max-width:640px){.iBar{gap:6px;padding:8px 10px 10px}.iBar>button{min-height:44px;text-align:right;line-height:1.2;padding-block:6px}.iBar .iTabs button{min-height:40px}.iBar>span{display:none}.iTop{padding:5px}.pv.imsg .iFeed p{max-width:86%}.iFeed{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.imsg *{animation:none!important}}
