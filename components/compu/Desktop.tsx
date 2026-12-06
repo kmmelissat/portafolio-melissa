@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { projects, pending } from "@/lib/content";
 import { wallpaper } from "./wallpaper";
 import Widgets from "./Widgets";
@@ -23,7 +23,7 @@ const system: App[] = [
 
 const junk = ["📄 portafolio_final_v7.fig", "🐛 bug-que-ya-arreglé.log", "🎨 comic-sans.ttf", "☕ frappe-vacio.png"];
 
-export default function Desktop({ on, exit, media }: { on: boolean; exit: () => void; media: Media }) {
+export default function Desktop({ on, exit, media, initial }: { on: boolean; exit: () => void; media: Media; initial?: string }) {
   const { lang, toggle } = useLang(), phone = usePhone();
   const [open, setOpen] = useState<string[]>([]);
   const [active, setActive] = useState<string | null>(null);
@@ -50,6 +50,16 @@ export default function Desktop({ on, exit, media }: { on: boolean; exit: () => 
     setOpen((o) => o.filter((x) => x !== id));
     if (!next) setActive(null);
   };
+  /* abre el proyecto de la URL una sola vez, y mantiene la URL al día para poder compartirla */
+  const opened = useRef(false);
+  useEffect(() => { if (on && initial && !opened.current) { opened.current = true; launch(initial); } });
+  const seen = useRef(!initial);
+  useEffect(() => {
+    if (active) seen.current = true;
+    if (!on || !seen.current) return;
+    const path = active && projects.some((p) => p.slug === active) ? `/proyectos/${active}` : "/";
+    if (location.pathname !== path) history.replaceState(null, "", path);
+  }, [on, active, initial]);
   const [full, setFull] = useState(true);
   const finder: App = { id: "finder", name: "Finder", url: "Finder" };
   const apps: App = { id: "apps", name: "Apps", url: "Aplicaciones" };

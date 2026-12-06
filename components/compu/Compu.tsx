@@ -11,7 +11,7 @@ import "./compu.css";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
-export default function Compu({ media }: { media: Media }) {
+export default function Compu({ media, initial }: { media: Media; initial?: string }) {
   const [inside, setInside] = useState(false), [ready, setReady] = useState(false), [failed, setFailed] = useState(false);
   const tween = useRef(0);
   const track = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), progress = useRef(0);
@@ -62,6 +62,9 @@ export default function Compu({ media }: { media: Media }) {
     tween.current = requestAnimationFrame(step);
   };
 
+  // Con /proyectos/<slug> entra solo a la compu en cuanto la escena está lista
+  useEffect(() => { if (initial && ready) go(true); }, [initial, ready]);
+
   // A abre la compu (y la cierra si ya estás adentro)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -86,7 +89,7 @@ export default function Compu({ media }: { media: Media }) {
           <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? (phone ? "Abrir mi cel" : "Abrir mi compu") : (phone ? "Open my phone" : "Open my laptop")}</button>
           {canFull && <button onClick={toggleFull} aria-keyshortcuts="f"><kbd>F</kbd>{isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")}</button>}
         </div>
-        <Desktop media={media} on={inside || failed} exit={() => go(false)} />
+        <Desktop media={media} initial={initial} on={inside || failed} exit={() => go(false)} />
       </div>
     </main>
   );

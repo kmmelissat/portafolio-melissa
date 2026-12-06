@@ -86,3 +86,15 @@
 .pShot{--w:min(54cqw,120cqh);left:60%;top:52%;width:var(--w);margin:calc(var(--w)*-.31) 0 0 calc(var(--w)/-2)}
 .pCap{left:5cqw;bottom:9cqh;width:25cqw;min-width:200px;max-width:none;text-shadow:0 2px 14px #06170f}
 @container (max-width:700px){.pShot{--w:84cqw;left:50%;top:40%}.pCap{width:90cqw;bottom:6cqh}}
+/* Móvil: el título gigante se parte en líneas, el carrusel aprovecha el alto y el texto respira */
+@container (max-width:700px){
+.pBig{display:none}
+.pShot{--w:92cqw;top:44%;border-radius:14px}
+.pTower .pCap{bottom:max(4cqh,14px)}
+.pTower .pCap h3{font-size:clamp(1.25rem,6cqw,1.7rem)}
+.pCap p{font-size:.95rem;line-height:1.4}
+.pIntro{left:6cqw;right:6cqw;top:3cqh}.pIntro p{font-size:1.35rem;max-width:18ch}
+.pName{padding:3cqh 5cqw;border-radius:28px;max-width:88cqw}.pv.propi .pName h2{font-size:22cqw}
+.pv.propi .pTile{padding:1.2rem}
+}
+@media (hover:none){.pv.propi button:hover{translate:none}}

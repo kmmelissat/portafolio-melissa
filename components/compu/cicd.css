@@ -27,7 +27,7 @@
 .gateRow button,.kill{min-height:34px;padding:0 .9rem;border-radius:6px;background:var(--am);color:#1a1209;font-weight:700;box-shadow:0 3px 0 #0008;transition:translate .12s,box-shadow .12s}
 .gateRow button{animation:cdNudge .8s ease-in-out infinite alternate}@keyframes cdNudge{to{translate:0 -2px}}
 .gateRow button:active,.kill:active{translate:0 2px;box-shadow:0 1px 0 #0008}
-.win{margin-top:.5rem;animation:cdIn .5s}
+.ln.win{margin-top:.5rem;animation:cdIn .5s}
 @container (max-width:640px){.stg{grid-template-columns:1.2rem 4.2rem minmax(0,1fr) 2.6rem}.stg .file{display:none}.stg .note{grid-column:2/4}}
 
 /* tablas */
