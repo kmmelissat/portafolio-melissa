@@ -62,7 +62,7 @@ export const reel = [
 export const copy = {
   es: {
     kicker: "Proyecto de equipo · 2026", hero1: "Diez tareas.", hero2: "Siete días.", hero3: "Cero idea por dónde empezar.",
-    heroHint: "Arrastra las notas. Así empieza cualquier semana de entregas.", scroll: "Baja",
+    heroHint: "Arrastra las notas. Así empieza cualquier semana de entregas.", scroll: "Baja", sort: "Que el agente ordene", unsort: "Volver al caos", badge: "Semana de entregas",
     s2k: "El agente propone", s2: ["Ordena por fecha y prioridad", "Parte lo largo en sesiones de 2 h", "Respeta tu tiempo libre real"], viable: "Viable con ajustes",
     s3k: "Tú decides", s3: "La propuesta nunca se aplica sola.", s3p: "El agente argumenta y avisa de los riesgos. La decisión es tuya.", just: "Justificación",
     approve: "Aprobar", edit: "Editar", reject: "Rechazar", again: "Pedir otra versión", version: "Versión", stamps: { aprobado: "APROBADO", editado: "EDITADO", rechazado: "RECHAZADO" } as Record<string, string>,
@@ -73,7 +73,7 @@ export const copy = {
   },
   en: {
     kicker: "Team project · 2026", hero1: "Ten tasks.", hero2: "Seven days.", hero3: "No idea where to start.",
-    heroHint: "Drag the notes around. This is how every deadline week begins.", scroll: "Scroll",
+    heroHint: "Drag the notes around. This is how every deadline week begins.", scroll: "Scroll", sort: "Let the agent sort it", unsort: "Back to chaos", badge: "Deadline week",
     s2k: "The agent proposes", s2: ["Orders by deadline and priority", "Splits long work into 2 h sessions", "Respects your real free time"], viable: "Viable with adjustments",
     s3k: "You decide", s3: "The proposal is never applied on its own.", s3p: "The agent explains itself and flags the risks. The decision is yours.", just: "Rationale",
     approve: "Approve", edit: "Edit", reject: "Reject", again: "Ask for another version", version: "Version", stamps: { aprobado: "APPROVED", editado: "EDITED", rechazado: "REJECTED" } as Record<string, string>,

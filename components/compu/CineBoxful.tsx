@@ -107,7 +107,7 @@ export default function CineBoxful() {
         <div className="bRail">{guides.map((g, i) => (
           <div className={`bLabel ${pics[i]?.length ? "wide" : ""}`} key={g.name}>
             <div className="bCode"><span>{c.guide}</span><b>{String(i + 1).padStart(2, "0")}/{String(guides.length).padStart(2, "0")}</b></div>
-            <div className="bText"><h3>{g.name}</h3><p>{g.text[0].toUpperCase() + g.text.slice(1)}</p></div>
+            <div className="bxText"><h3>{g.name}</h3><p>{g.text[0].toUpperCase() + g.text.slice(1)}</p></div>
             {pics[i]?.length > 0 && <figure className={pics[i].length > 1 ? "two" : ""}>{pics[i].map((f) => <button key={f} onClick={() => setZoom(f)} aria-label={`${c.zoom}: ${g.name}`}><img src={`/shots/boxful/${f}.png`} alt={g.name} /></button>)}</figure>}<i aria-hidden />
           </div>
         ))}</div>

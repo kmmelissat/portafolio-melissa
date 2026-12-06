@@ -7,6 +7,7 @@ export type Step = {
   id: string;
   title: T;
   text?: T;
+  tags?: T[];                                   // qué hice en esta pantalla, en etiquetas cortas
   pending?: T;                                  // lo que falta confirmar: se ve marcado en la página
   shot: string;                                 // public/shots/<proyecto>/<shot>.jpg
   fallback?: string;                            // captura que se usa mientras falta la propia
@@ -105,26 +106,37 @@ export const stories: Record<string, Story> = {
     tourTitle: t("Lo que construí, pantalla por pantalla", "What I built, screen by screen"),
     steps: [
       { id: "detalle", title: t("Rediseño del detalle de propiedad", "Property page redesign"), shot: "detalle", zoom: { x: 50, y: 50, scale: 1 },
+        tags: [t("Rediseño", "Redesign"), t("Venta y renta", "Sale and rent"), t("Mapa", "Map")],
         text: t("Venta y renta: ubicación y lugares cercanos, características y ventajas.", "Sale and rent: location and nearby places, features and advantages.") },
       { id: "estimado", title: t("Estimado de precio y chat de Rumi", "Price estimate and Rumi chat"), shot: "estimado", zoom: { x: 42, y: 38, scale: 1.45 },
+        tags: [t("Backend", "Backend"), t("Generación masiva", "Bulk generation"), t("Chat Rumi", "Rumi chat")],
         text: t("El estimado de venta y renta se calcula y guarda desde el backend, con generación masiva. En la misma página, el chat de Rumi.", "Sale and rent estimates are computed and stored by the backend, with bulk generation. The Rumi chat lives on the same page.") },
       { id: "galeria", title: t("Galería de fotos", "Photo gallery"), shot: "galeria", zoom: { x: 50, y: 35, scale: 1.3 },
+        tags: [t("Escritorio y móvil", "Desktop and mobile"), t("Pinch zoom", "Pinch zoom"), t("Compartir", "Share")],
         text: t("Una galería unificada para escritorio y móvil, con zoom con los dedos y opción de compartir.", "One gallery for desktop and mobile, with pinch to zoom and sharing.") },
       { id: "favoritos", title: t("Favoritos y listas compartidas", "Favorites and shared lists"), shot: "favoritos", zoom: { x: 50, y: 50, scale: 1.4 },
+        tags: [t("Listas", "Lists"), t("Invitaciones por correo", "Email invites"), t("Favoritos", "Favorites")],
         text: t("Guardar propiedades, organizarlas en listas e invitar por correo.", "Save properties, organize them into lists and invite people by email.") },
       { id: "busquedas", title: t("Búsquedas recientes y guardadas", "Recent and saved searches"), shot: "busquedas", zoom: { x: 50, y: 50, scale: 1.4 },
+        tags: [t("Búsquedas guardadas", "Saved searches"), t("Muro de login", "Login wall")],
         text: t("Incluye el muro de inicio de sesión para guardar una búsqueda.", "Including the sign-in wall for saving a search.") },
       { id: "capacidad", title: t("Calculadoras", "Calculators"), shot: "01", zoom: { x: 16, y: 30, scale: 1.8 },
+        tags: [t("Hipoteca", "Mortgage"), t("Capacidad de compra", "Purchase capacity"), t("SEO", "SEO")],
         text: t("Calculadoras de crédito hipotecario y capacidad de compra.", "Mortgage and purchase capacity calculators.") },
       { id: "comparador", title: t("Comparador", "Comparison tool"), shot: "comparador", zoom: { x: 50, y: 35, scale: 1.3 },
+        tags: [t("Lado a lado", "Side by side"), t("Favoritos", "Favorites")],
         text: t("Comparar unidades lado a lado, conectado con favoritos.", "Compare units side by side, connected to favorites.") },
       { id: "asesoria", title: t("Asesorías", "Advisory sessions"), shot: "asesoria", zoom: { x: 50, y: 35, scale: 1.3 },
+        tags: [t("Formulario por pasos", "Multi-step form"), t("Zod", "Zod"), t("A/B", "A/B tests"), t("Backend", "Backend")],
         text: t("Formulario por pasos y modal para pedir asesoría, con validación, dos idiomas, medición y pruebas A/B. También el servicio en el backend.", "Multi-step form and modal to request advice, with validation, two languages, tracking and A/B tests. Also the backend service.") },
       { id: "megamenu", title: t("Navbar y mega menú de Comprar en planos", "Navbar and off-plan mega menu"), shot: "megamenu", zoom: { x: 25, y: 5, scale: 1.4 },
+        tags: [t("Navbar global", "Global navbar"), t("Mega menú", "Mega menu")],
         text: t("La navegación global del sitio y el menú para comprar en planos.", "The global site navigation and the menu for buying off-plan.") },
       { id: "panama", title: t("Proyectos y landing de Panamá", "Projects and Panama landing"), shot: "panama", zoom: { x: 50, y: 50, scale: 1 },
+        tags: [t("Rediseño", "Redesign"), t("Avance de obra", "Construction progress")],
         text: t("Rediseño de la sección de proyectos y de la landing de Panamá, además de avance de obra.", "Redesign of the projects section and the Panama landing, plus construction progress.") },
       { id: "referidos", title: t("Referidos", "Referrals"), shot: "referidos", zoom: { x: 50, y: 35, scale: 1.3 },
+        tags: [t("Programa de referidos", "Referral program"), t("Banners", "Banners")],
         text: t("Página y banners del programa de referidos.", "Referral program page and banners.") },
     ],
     feature: "pia",

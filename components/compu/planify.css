@@ -13,10 +13,10 @@
 .pfHeroTxt{display:grid;gap:1.2rem;align-content:center;z-index:2}
 .pv.pf .pfHero h1{display:grid;gap:.1em;font-size:clamp(2.6rem,7cqw,6rem)}
 .pfHero h1 b{display:block;overflow:hidden;padding-bottom:.08em}.pfHero h1 b span{display:block}
-.pfHero h1 .hl span{display:inline;background:linear-gradient(transparent 62%,#FFE27A 62% 92%,transparent 92%);padding-inline:.05em}
-.pfHint{font:700 1.5rem var(--pf-hand),cursive;color:#0E1B3Dcc;rotate:-1.5deg;max-width:22ch;line-height:1}
+.pfHero h1 .hl span{display:inline;background:linear-gradient(transparent 62%,#FFE27A 62% 92%,transparent 92%);padding-inline:.05em;background-repeat:no-repeat;background-size:0 100%;animation:pfMark .9s cubic-bezier(.6,0,.2,1) 1.1s forwards}
+.pfHint{font:700 1.5rem var(--pf-hand),cursive;color:#0E1B3Dcc;rotate:-1.5deg;max-width:22ch;line-height:1;position:relative}
 .pfPile{position:relative;height:82cqh;min-height:420px}
-.pfNote{position:absolute;display:grid;gap:.35rem;align-content:start;width:clamp(138px,17cqw,200px);aspect-ratio:1;padding:1.1rem .95rem .8rem;background:var(--c);border-radius:3px 3px 26px 3px;box-shadow:0 14px 22px -12px #0E1B3D88,0 2px 0 #0E1B3D14;cursor:grab;touch-action:none;user-select:none;transition:box-shadow .2s,scale .2s}
+.pfNote{rotate:var(--r);position:absolute;display:grid;gap:.35rem;align-content:start;width:clamp(138px,17cqw,200px);aspect-ratio:1;padding:1.1rem .95rem .8rem;background:var(--c);border-radius:3px 3px 26px 3px;box-shadow:0 14px 22px -12px #0E1B3D88,0 2px 0 #0E1B3D14;cursor:grab;touch-action:none;user-select:none;transition:box-shadow .2s,scale .2s;will-change:transform}
 .pfNote:hover{scale:1.04}.pfNote.held{cursor:grabbing;scale:1.1;box-shadow:0 28px 34px -14px #0E1B3Daa}
 .pfNote .tape{position:absolute;left:50%;top:-10px;width:56px;height:20px;translate:-50% 0;rotate:-3deg;background:#ffffffaa;box-shadow:0 1px 3px #0E1B3D22}
 .pfNote strong{font:700 clamp(1.05rem,1.9cqw,1.4rem)/1.02 var(--pf-hand),cursive;letter-spacing:0}
@@ -119,4 +119,36 @@
 .pfFacts b{font:800 clamp(1.8rem,4cqw,2.6rem)/1 var(--pf-sans),sans-serif;letter-spacing:-.05em}.pfFacts em{font-style:normal;font-size:.78rem;font-weight:700}
 .pfGo{display:inline-flex;align-items:center;gap:.6rem;min-height:52px;padding:0 1.6rem;border-radius:14px;background:#fff;color:var(--ink);font-weight:800;text-decoration:none;box-shadow:0 8px 0 -2px #0E1B3D;transition:translate .25s cubic-bezier(.3,1.6,.5,1)}.pfGo:hover{translate:0 -4px}
 
+/* carácter */
+@keyframes pfMark{to{background-size:100% 100%}}
+.pfArrow{position:absolute;left:60%;top:70%;width:92px;overflow:visible;fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.pfArrow path{stroke-dasharray:1;stroke-dashoffset:1;animation:pfDraw .9s ease-out 1.6s forwards}.pfArrow path+path{animation-delay:2.3s;animation-duration:.4s}
+@keyframes pfDraw{to{stroke-dashoffset:0}}
+.pfSort{justify-self:start;display:inline-flex;align-items:center;gap:.6rem;min-height:48px;margin-top:.6rem;padding:0 1.3rem;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:.92rem;box-shadow:0 7px 0 -1px var(--blue);transition:translate .25s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background .2s}
+.pfSort span{display:inline-block;color:#FFE27A;transition:rotate .5s cubic-bezier(.3,1.6,.5,1)}
+.pfSort:hover{translate:0 -3px;box-shadow:0 10px 0 -1px var(--blue)}.pfSort:hover span{rotate:180deg}.pfSort:active{translate:0 3px;box-shadow:0 3px 0 -1px var(--blue)}.pfSort.on{background:var(--blue);box-shadow:0 7px 0 -1px var(--ink)}
+.pfBadge{position:absolute;right:4cqw;top:5cqh;z-index:3;display:grid;place-items:center;width:clamp(86px,10cqw,126px);aspect-ratio:1;border-radius:50%;background:#FFE27A;box-shadow:0 0 0 3px var(--ink),5px 6px 0 var(--ink);rotate:12deg;pointer-events:none;animation:pfBadge .9s cubic-bezier(.3,2,.5,1) 1.4s backwards,pfSway 4s ease-in-out 2.3s infinite alternate}
+.pfBadge span{max-width:7ch;text-align:center;font:700 clamp(1rem,1.7cqw,1.4rem)/.95 var(--pf-hand),cursive;text-transform:uppercase;color:var(--ink)}
+@keyframes pfBadge{from{scale:0;rotate:-90deg}}@keyframes pfSway{to{rotate:4deg}}
+.pf .pfHero::before,.pf .pfTrail::before{content:"";position:absolute;left:3.2cqw;top:0;bottom:0;width:2px;background:#FF8FA355}
+.pfNote:nth-child(3n) .tape{background:#FFE27Acc}.pfNote:nth-child(3n+1) .tape{background:#8EC5FFaa}
+.pfNote::after{content:"";position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:0 0 26px 0;background:linear-gradient(135deg,transparent 50%,#0E1B3D1f 50%)}
+
+.pfTicker{position:relative;z-index:4;overflow:hidden;margin:-1.2rem 0;padding:.7rem 0;background:#FFE27A;color:var(--ink);rotate:-1.6deg;box-shadow:0 0 0 2px var(--ink)}
+.pfTicker.rev{background:var(--ink);color:#fff;rotate:1.4deg;margin-block:-1.2rem 1rem}
+.pfTicker>div{display:flex;width:max-content;animation:pfTick 38s linear infinite}.pfTicker.rev>div{animation-direction:reverse;animation-duration:30s}
+.pfTicker span{display:flex;align-items:center;gap:1.4rem;padding-right:1.4rem;font:700 clamp(1.3rem,2.6cqw,2rem) var(--pf-hand),cursive;white-space:nowrap}
+.pfTicker i{font-style:normal;font-size:.8em;color:var(--blue);animation:pfSpin 6s linear infinite}.pfTicker.rev i{color:#FFE27A}
+@keyframes pfTick{to{translate:-50% 0}}@keyframes pfSpin{to{rotate:360deg}}
+
+.pfScan{position:absolute;z-index:4;top:-.5rem;bottom:0;width:3px;margin-left:-1px;background:#E5334B;box-shadow:0 0 14px 2px #E5334B88;pointer-events:none}
+.pfScan::before{content:"";position:absolute;left:50%;top:-4px;translate:-50% 0;width:12px;height:12px;border-radius:50%;background:#E5334B}
+.pfConf{position:absolute;inset:0;z-index:7;pointer-events:none}
+.pfConf i{position:absolute;left:50%;top:48%;width:10px;height:16px;border-radius:2px;background:var(--c);animation:pfConf 1.1s cubic-bezier(.15,.8,.3,1) var(--t) forwards}
+@keyframes pfConf{from{transform:rotate(var(--a)) translateY(0) scale(1)}to{transform:rotate(calc(var(--a) + 200deg)) translateY(calc(var(--d)*-1)) scale(.5);opacity:0}}
+.pfFacts span{transition:rotate .3s cubic-bezier(.3,1.6,.5,1),translate .3s cubic-bezier(.3,1.6,.5,1)}.pfFacts span:hover{rotate:0deg;translate:0 -6px}
+.pfGo:hover{rotate:-2deg}.pfGo span{display:inline-block;transition:translate .25s}.pfGo:hover span{translate:3px -3px}
+.pfTrail li .node{transition:scale .3s cubic-bezier(.3,2,.5,1)}.pfTrail li:hover .node{scale:1.15;rotate:-6deg}
+.pfBelt figure{transition:translate .35s cubic-bezier(.3,1.4,.5,1),rotate .35s}.pfBelt figure:hover{rotate:-1.5deg;scale:1.02}
+@media (prefers-reduced-motion:reduce){.pfTicker>div,.pfTicker i,.pfBadge{animation:none}.pfArrow path{animation:none;stroke-dashoffset:0}.pfHero h1 .hl span{animation:none;background-size:100% 100%}.pfConf{display:none}}
 @media (prefers-reduced-motion:reduce){.pfNote strong,.pfScroll,.pfBelt>div,.pfTape li,.pfStamp,.pfBlk u{animation:none}.pfPlan{height:auto}.pfStick{position:static;height:auto;min-height:100cqh}.pfDone li i::after{scale:1}.pfDone li span::after{width:100%}}
