@@ -46,3 +46,4 @@
 .mail .mTrap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .mail .mRow{flex:none;margin-bottom:2px}.mail .mRow.off{background:none;color:#1d1d1f}
 .mText{white-space:pre-wrap}.mail button:disabled{opacity:.5}
+.mReal{display:flex;align-items:center;gap:.6rem;flex:none;padding:.6rem 1rem;background:#007aff14;color:#0058bd;font-size:12.5px}.mReal span{min-width:0;overflow-wrap:anywhere}

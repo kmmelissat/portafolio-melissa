@@ -94,6 +94,7 @@ export default function Mail({ lights }: { lights: React.ReactNode }) {
           <button type="submit" disabled={status === "sending"} aria-label={mail.send[lang]} title={mail.send[lang]}><G d="sent" /></button>
           <strong>{subject || mail.compose[lang]}</strong>
         </div>
+        <p className="mReal"><G d="inbox" /><span>{mail.real[lang]} <b>{links.email}</b></span></p>
         <p className="mField"><span>{mail.to[lang]}:</span><b>Melissa Torres</b></p>
         <label className="mField"><span>{mail.subject[lang]}:</span><input required maxLength={150} value={subject} onChange={(e) => setSubject(e.target.value)} /></label>
         <label className="mField"><span>{mail.from[lang]}:</span><input value={from} maxLength={80} onChange={(e) => setFrom(e.target.value)} placeholder={mail.fromHint[lang]} autoComplete="name" /></label>

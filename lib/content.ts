@@ -25,6 +25,7 @@ export const ui = {
   contactTitle: t("Escribamos la próxima historia", "Let's write the next story"),
   contactText: t("Estoy abierta a oportunidades como desarrolladora fullstack.", "I'm open to fullstack developer opportunities."),
   email: t("Correo", "Email"), copy: t("Copiar", "Copy"), copied: t("Copiado", "Copied"), soon: t("Próximamente", "Coming soon"),
+  inTotal: t("en total", "total"), openCase: t("Abrir el proyecto", "Open the project"), pickTool: t("Toca una herramienta para ver dónde la he usado.", "Tap a tool to see where I've used it."), usedIn: t("Usada en", "Used in"), inStack: t("parte de mi stack", "part of my stack"),
   footerHint: t("Tocá la superficie.", "Touch the surface."),
   notFound: t("Esta página no existe.", "This page doesn't exist."),
 };
@@ -36,8 +37,8 @@ export const mail = {
   today: t("Hoy", "Today"), empty: t("No hay mensajes", "No Messages"), none: t("Ningún mensaje seleccionado", "No Message Selected"), reply: t("Responder", "Reply"), close: t("Cerrar mensaje", "Close message"),
   copyAddress: t("Copiar dirección", "Copy address"), you: t("ti", "you"), hello: t("Hola,", "Hi,"), invite: t("Si tienes una idea, un puesto o solo quieres saludar, escríbeme.", "If you have an idea, a role or just want to say hi, write to me."),
   fromHint: t("Tu nombre (opcional)", "Your name (optional)"), bodyHint: t("Hola, Melissa…", "Hi, Melissa…"),
-  note: t("Tu mensaje llega directo a mi correo.", "Your message goes straight to my inbox."),
-  yourEmail: t("Correo", "Email"), emailHint: t("Para poder responderte", "So I can reply"), sending: t("Enviando…", "Sending…"), delivered: t("Enviado. Gracias por escribir.", "Sent. Thanks for writing."),
+  note: t("Se envía desde esta página.", "Sent right from this page."), real: t("Este formulario es real: tu mensaje llega a mi correo,", "This form is real: your message reaches my inbox,"),
+  yourEmail: t("Correo", "Email"), emailHint: t("Para poder responderte", "So I can reply"), sending: t("Enviando…", "Sending…"), delivered: t("Enviado a mi correo. Gracias por escribir.", "Sent to my inbox. Thanks for writing."),
   failed: t("No se pudo enviar. Intenta de nuevo o copia la dirección.", "It couldn't be sent. Try again or copy the address."), limit: t("Demasiados envíos. Intenta en unos minutos.", "Too many messages. Try again in a few minutes."),
   ideas: [
     { label: t("Una oportunidad", "An opportunity"), body: t("Hola, Melissa. Tenemos una oportunidad que podría interesarte: ", "Hi, Melissa. We have an opportunity you might like: ") },
@@ -107,12 +108,42 @@ export const projects: Project[] = [
 ];
 
 export const path = [
-  { when: t("Abril a diciembre 2026", "April to December 2026"), what: "Propi", detail: t("Fullstack Engineer. Desarrollo frontend y analítica de producto.", "Fullstack Engineer. Frontend development and product analytics.") },
-  { when: t("Abril 2025 a marzo 2026", "April 2025 to March 2026"), what: "Boxful", detail: t("Fullstack Developer. Plataforma de logística: frontend y backend.", "Fullstack Developer. Logistics platform: frontend and backend.") },
-  { when: t("En curso", "Ongoing"), what: "ESEN", detail: t("Ingeniería en Desarrollo de Software y Negocios Digitales. Beca Strachan 2026 y 2027.", "Software Development and Digital Business Engineering. Strachan scholarship 2026 and 2027.") },
+  { id: "propi", what: "Propi", color: "#1fa463", project: "propi", when: t("Abril a diciembre 2026", "April to December 2026"), role: same("Fullstack Engineer"),
+    detail: t("Marketplace inmobiliario en El Salvador, Guatemala y Panamá. Desarrollo frontend y analítica de producto.", "Real estate marketplace in El Salvador, Guatemala and Panama. Frontend development and product analytics."),
+    stats: [
+      { value: t("30 mil+", "30k+"), label: t("visitantes mensuales en el marketplace", "monthly visitors on the marketplace") },
+      { value: t("10→32%", "10→32%"), label: t("interacción con el mapa, contribuyendo con el rediseño del detalle de propiedad", "map interaction, helped by the property page redesign") },
+      { value: t("6,500+", "6,500+"), label: t("personas usaron el simulador financiero en cuatro meses", "people used the financial simulator in four months") },
+    ],
+    did: [t("Rediseño de la página de detalle de propiedades.", "Redesigned the property detail page."), t("Búsquedas guardadas y recientes, favoritos y listas compartidas, de punta a punta.", "Saved and recent searches, favorites and shared lists, end to end."),
+      t("Calculadoras de crédito hipotecario y capacidad de compra.", "Mortgage and purchase capacity calculators."), t("Mega menú de Comprar en planos, avances de obra y landing de Panamá.", "Off-plan mega menu, construction updates and the Panama landing page."), t("Analítica de producto en Mixpanel.", "Product analytics in Mixpanel.")],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind", "NestJS", "PostgreSQL", "MongoDB", "Redis", "GCP", "BigQuery", "Mixpanel"] },
+  { id: "boxful", what: "Boxful", color: "#f4491f", project: "boxful", when: t("Abril 2025 a marzo 2026", "April 2025 to March 2026"), role: same("Fullstack Developer"),
+    detail: t("Plataforma de logística en producción: panel administrativo, aplicación web y API.", "A logistics platform in production: admin panel, web app and API."),
+    stats: [{ value: t("1 año", "1 year"), label: t("a tiempo completo en frontend y backend", "full time across frontend and backend") }, { value: same("4"), label: t("países con datos bancarios en la nueva configuración de clientes", "countries with bank details in the new client settings") }],
+    did: [t("Ship by Link: envíos creados por enlace sin entrar al portal.", "Ship by Link: shipments created from a link, without portal access."), t("Entrega en agencias, mapa de ubicación e integración de Uber Courier.", "Agency delivery, location maps and the Uber Courier integration."),
+      t("Integración con Shopify y webinar para clientes.", "Shopify integration and a webinar for clients."), t("Créditos, Collect y módulo comercial Back2Basics.", "Credits, Collect and the Back2Basics sales module.")],
+    stack: ["Next.js", "React", "TypeScript", "Ant Design", "Tailwind", "Redux", "NextAuth", "NestJS", "Prisma", "MongoDB"] },
+  { id: "esen", what: "ESEN", color: "#2456a6", project: null, when: t("En curso", "Ongoing"), role: t("Ingeniería en Desarrollo de Software y Negocios Digitales", "Software Development and Digital Business Engineering"),
+    detail: t("Último año de la carrera, con beca Strachan 2026 y 2027.", "Final year, on a Strachan scholarship for 2026 and 2027."),
+    stats: [{ value: same("9.1"), label: t("CUM", "GPA (CUM)") }, { value: same("2023→"), label: t("en el Cuadro de Honor en todos los ciclos", "on the Honor Roll every term") }, { value: same("C2"), label: t("español e inglés", "Spanish and English") }],
+    did: [t("Modelo de Naciones Unidas.", "Model United Nations."), t("Sociedad de Alumnos Emprendedores.", "Student Entrepreneurs Society.")],
+    stack: [] },
 ];
 
-export const tools = ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB", "BigQuery", "Cloud Functions", "GCP", "Mixpanel"];
+type Tool = { name: string; mark: string; bg: string; ink?: string; alias?: string[] };
+export const toolbox: { name: T; items: Tool[] }[] = [
+  { name: same("Frontend"), items: [
+    { name: "React", mark: "⚛", bg: "#20232a", ink: "#61dafb" }, { name: "Next.js", mark: "N", bg: "#000" }, { name: "TypeScript", mark: "TS", bg: "#3178c6" },
+    { name: "Tailwind", mark: "≈", bg: "#0ea5e9" }, { name: "Redux", mark: "Rx", bg: "#764abc" }, { name: "GSAP", mark: "G", bg: "#0e100f", ink: "#0ae448" }] },
+  { name: t("Backend y datos", "Backend and data"), items: [
+    { name: "Node.js", mark: "JS", bg: "#3c873a" }, { name: "NestJS", mark: "Ne", bg: "#e0234e" }, { name: "FastAPI", mark: "⚡", bg: "#009688" }, { name: "SQL", mark: "SQL", bg: "#51606f" },
+    { name: "PostgreSQL", mark: "Pg", bg: "#336791" }, { name: "MongoDB", mark: "M", bg: "#023430", ink: "#00ed64" }, { name: "Prisma", mark: "Pr", bg: "#0c344b" }, { name: "Redis", mark: "R", bg: "#d82c20" }, { name: "Supabase", mark: "S", bg: "#1c1c1c", ink: "#3ecf8e" }] },
+  { name: t("Nube y analítica", "Cloud and analytics"), items: [
+    { name: "Google Cloud", mark: "☁", bg: "#4285f4", alias: ["GCP"] }, { name: "BigQuery", mark: "BQ", bg: "#1a73e8" }, { name: "Mixpanel", mark: "Mx", bg: "#7856ff" }, { name: "Power BI", mark: "BI", bg: "#f2c811", ink: "#1d1d1f" }] },
+  { name: t("Diseño, IA y calidad", "Design, AI and quality"), items: [
+    { name: "Figma", mark: "F", bg: "#1e1e1e", ink: "#ff7262" }, { name: "OpenAI", mark: "AI", bg: "#10a37f" }, { name: "n8n", mark: "n8n", bg: "#ea4b71" }, { name: "Vitest", mark: "V", bg: "#fcc72b", ink: "#1d1d1f" }] },
+];
 
 /* Sub-caso destacado dentro de Propi */
 export const pia = {

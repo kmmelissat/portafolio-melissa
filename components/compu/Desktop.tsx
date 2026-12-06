@@ -115,11 +115,11 @@ export default function Desktop({ on, exit, media }: { on: boolean; exit: () => 
           <section key={a.id} className={`win ${safari ? "safari" : ""} ${a.id === "contact" ? "mailwin" : ""} ${instant && safari ? "instant" : ""} ${active === a.id ? "show" : ""} ${big ? "big" : ""}`} inert={active !== a.id} aria-label={a.name}>
             {safari ? (
               <Safari tab={a} tabs={open.flatMap((id) => web.filter((x) => x.id === id))} favorites={web} lights={lights} go={launch} closeTab={closeTab} newTab={() => launch("apps")} back={travel(-1)} forward={travel(1)}>
-                <View id={a.id} media={media} />
+                <View id={a.id} media={media} go={launch} />
               </Safari>
             ) : a.id === "contact" ? <Mail lights={lights} /> : <>
               <header>{lights}<div className="title">{a.name}</div><span className="tool" /></header>
-              {["finder", "apps", "trash"].includes(a.id) ? content(a) : <View id={a.id} media={media} />}
+              {["finder", "apps", "trash"].includes(a.id) ? content(a) : <View id={a.id} media={media} go={launch} />}
             </>}
           </section>
         );
