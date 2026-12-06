@@ -35,28 +35,30 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
       const q = (x: string) => self.selector!(x) as HTMLElement[];
       const scene = (name: string, extra: ScrollTrigger.Vars = {}) => gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: q(name)[0], scroller, start: "top top", end: "bottom bottom", scrub: 0.7, invalidateOnRefresh: true, ...extra } });
 
-      /* 1. la ventana con forma de casa se abre hasta ser la pantalla completa */
-      gsap.from(q(".pWord i"), { yPercent: -120, rotation: -12, duration: 1, stagger: 0.08, delay: 0.35, ease: "bounce.out" });
-      gsap.from(q(".pHouse"), { yPercent: 100, duration: 1.2, delay: 0.5, ease: "expo.out" });
+      /* 1. la cámara entra por la "o" de propi y aparece la pantalla */
+      gsap.from(q(".pIn"), { scale: 0.7, opacity: 0, duration: 1.4, ease: "expo.out", delay: 0.2 });
+      gsap.from(q(".pIntro > *"), { y: 30, opacity: 0, stagger: 0.12, duration: 0.9, delay: 0.7, ease: "power3.out" });
+      const mv = (e: PointerEvent) => { const r = scroller.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        gsap.to(q(".pPic")[0], { xPercent: x * -14, yPercent: y * -14, duration: 1, ease: "power3.out" });
+        gsap.to(q(".pGlow")[0], { x: x * r.width, y: y * r.height, duration: 0.8, ease: "power3.out" }); };
+      scroller.addEventListener("pointermove", mv);
       scene(".pOpen")
-        .fromTo(q(".pHouse"), { clipPath: "polygon(50% 38%, 68% 58%, 68% 100%, 32% 100%, 32% 58%)" }, { clipPath: "polygon(50% -45%, 140% 0%, 100% 100%, 0% 100%, -40% 0%)", duration: 1 }, 0)
-        .fromTo(q(".pHouse img"), { scale: 0.36, yPercent: -2 }, { scale: 1, yPercent: 0, duration: 1 }, 0)
-        .to(q(".pWord"), { yPercent: -80, opacity: 0, duration: 0.6 }, 0)
-        .to(q(".pIntro"), { opacity: 0, duration: 0.25 }, 0)
-        .to({}, { duration: 0.2 });
+        .fromTo(q(".pZoom"), { scale: 1 }, { scale: 34, duration: 1, ease: "power3.in" }, 0)
+        .fromTo(q(".pHouse"), { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power2.out" }, 0.55)
+        .to(q(".pZoom"), { opacity: 0, duration: 0.15 }, 0.85)
+        .to(q(".pIntro"), { opacity: 0, y: -50, duration: 0.2 }, 0)
+        .to({}, { duration: 0.25 });
 
       /* 2. los países cruzan en sentidos opuestos */
       q(".pLane").forEach((el, i) => gsap.fromTo(el, { xPercent: i % 2 ? -45 : 5 }, { xPercent: i % 2 ? 5 : -45, ease: "none", scrollTrigger: { trigger: q(".pLands")[0], scroller, start: "top bottom", end: "bottom top", scrub: 0.5 } }));
 
-      /* 3. cada piso sube y se apoya sobre el anterior */
-      const cards = q(".pFloor");
-      const tl = scene(".pTower", { onUpdate: (t) => setFloor(Math.min(n - 1, Math.round(t.progress * (n - 1)))) });
-      cards.forEach((c, i) => {
-        if (!i) return;
-        tl.fromTo(c, { yPercent: 115, rotation: i % 2 ? 5 : -5 }, { yPercent: 0, rotation: 0, duration: 1, ease: "power2.out" }, i - 1);
-        tl.to(cards[i - 1], { scale: 0.88, yPercent: -7, filter: "brightness(.78)", duration: 1 }, i - 1);
-        if (i > 1) tl.to(cards[i - 2], { autoAlpha: 0, duration: 0.5 }, i - 1);
-      });
+      /* 3. carrusel 3D: las pantallas giran y se acercan al centro */
+      const shotsEl = q(".pShot");
+      const place = (p: number) => { const pos = p * (n - 1); shotsEl.forEach((el, i) => { const d = i - pos, a = Math.min(Math.abs(d), 2.2);
+        gsap.set(el, { xPercent: d * 104, rotationY: Math.max(-62, Math.min(62, -d * 40)), scale: 1 - a * 0.14, z: -a * 220, opacity: 1 - a * 0.32, zIndex: 100 - Math.round(a * 10) }); }); };
+      place(0);
+      ScrollTrigger.create({ trigger: q(".pTower")[0], scroller, start: "top top", end: "bottom bottom", scrub: true, onUpdate: (t) => { place(t.progress); setFloor(Math.min(n - 1, Math.round(t.progress * (n - 1)))); } });
+      gsap.fromTo(q(".pBar2 i"), { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: q(".pTower")[0], scroller, start: "top top", end: "bottom bottom", scrub: 0.3 } });
 
       /* 4. el muro de Pia se endereza y sus columnas se cruzan */
       scene(".pPia")
@@ -67,6 +69,7 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
 
       /* 5. las piezas del plano llegan desde afuera y encajan */
       q(".pTile").forEach((el, i) => gsap.from(el, { x: i % 2 ? 240 : -240, y: 90, rotation: i % 2 ? 14 : -14, opacity: 0, ease: "power2.out", scrollTrigger: { trigger: el, scroller, start: "top bottom", end: "top 68%", scrub: 0.6 } }));
+      return () => scroller.removeEventListener("pointermove", mv);
     }, scroller);
     const size = new ResizeObserver(() => ScrollTrigger.refresh());
     size.observe(scroller);
@@ -77,9 +80,14 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
   return (
     <div className="pv propi" ref={root} key={lang}>
       <section className="pOpen"><div className="pPin">
-        <h1 className="pWord" aria-label={p.name}>{"propi".split("").map((c, i) => <i key={i} aria-hidden>{c}</i>)}</h1>
-        <div className="pIntro"><p>{p.line[lang]}</p><small>{p.role[lang]} · {p.period[lang]}</small></div>
+        <div className="pGlow" aria-hidden />
+        <h1 className="sr">{p.name}</h1>
+        <div className="pIn"><div className="pZoom" aria-hidden>
+          <div className="pPic" />
+          <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"><defs><mask id="pMask"><rect width="1000" height="500" fill="#fff" /><text x="500" y="340" textAnchor="middle" fill="#000">propi</text></mask></defs><rect width="1000" height="500" fill="#06170f" mask="url(#pMask)" /></svg>
+        </div></div>
         <div className="pHouse"><Screen shot={cover} alt={p.name} /></div>
+        <div className="pIntro"><p>{p.line[lang]}</p><small>{p.role[lang]} · {p.period[lang]}</small><span className="pScroll">{es ? "Baja para entrar ↓" : "Scroll to enter ↓"}</span></div>
       </div></section>
 
       <section className="pLands" aria-label={p.context[lang]}>
@@ -88,15 +96,17 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
         {p.url && <a href={p.url} target="_blank" rel="noreferrer">{ui.visit[lang]} ↗</a>}
       </section>
 
-      <section className="pTower" style={{ height: `${n * 85 + 40}cqh` }}><div className="pPin">
-        <div className="pHead"><h2>{s.tourTitle[lang]}</h2><b>{es ? "Piso" : "Floor"} {String(floor + 1).padStart(2, "0")}<em>/{n}</em></b></div>
-        <div className="pLift" aria-hidden>{s.steps.map((x, i) => <i key={x.id} className={i <= floor ? "on" : ""} />)}</div>
-        <div className="pDeck">{s.steps.map((step, i) => (
-          <article className={`pFloor tone${i % 4}`} key={step.id}>
-            <div><span>{String(i + 1).padStart(2, "0")}</span><h3>{step.title[lang]}</h3><p>{step.text?.[lang]}</p></div>
-            <figure><Screen shot={shots[i]} alt={step.title[lang]} play={floor === i} /></figure>
-          </article>
+      <section className="pTower" style={{ height: `${n * 70 + 100}cqh` }}><div className="pPin">
+        <div className="pBig" aria-hidden key={"b" + floor}>{s.steps[floor].title[lang]}</div>
+        <div className="pHead"><h2>{s.tourTitle[lang]}</h2><b className="pCount" key={floor}>{String(floor + 1).padStart(2, "0")}<em>/{n}</em></b></div>
+        <div className="pStage">{s.steps.map((step, i) => (
+          <figure className="pShot" key={step.id}><div className="pChrome" aria-hidden><i /><i /><i /></div><Screen shot={shots[i]} alt={step.title[lang]} play={floor === i} /></figure>
         ))}</div>
+        <div className="pCap" key={"c" + floor}>
+          <h3>{s.steps[floor].title[lang]}</h3><p>{s.steps[floor].text?.[lang]}</p>
+          {!!s.steps[floor].tags?.length && <ul className="pTags">{s.steps[floor].tags!.map((g) => <li key={g.es}>{g[lang]}</li>)}</ul>}
+        </div>
+        <div className="pBar2" aria-hidden><i /></div>
       </div></section>
 
       <section className="pPia"><div className="pPin">
