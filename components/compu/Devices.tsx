@@ -1,12 +1,14 @@
 "use client";
 import { RoundedBox, useTexture } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three-stdlib";
 import { useCanvas } from "./Room";
+import { ALBUMS, paintCover, usePlayer } from "./music";
 import { W, H, SCALE, LW, LH, paint, paintLaptop, loadAssets } from "./PhoneFace";
 
-const Metal = ({ c, r = 0.3, m = 0.7 }: { c: string; r?: number; m?: number }) => <meshPhysicalMaterial color={c} roughness={r} metalness={m} clearcoat={0.3} />;
+const Metal = ({ c, r = 0.3, m = 0.7, rm }: { c: string; r?: number; m?: number; rm?: THREE.Texture }) => <meshPhysicalMaterial color={c} roughness={r} metalness={m} clearcoat={0.3} roughnessMap={rm ?? null} />;
 
 function rounded(w: number, h: number, r: number) {
   const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
@@ -44,29 +46,75 @@ export function MacBook({ progress }: { progress: React.RefObject<number> }) {
   const logo = useCanvas(256, 256, (x) => {
     x.fillStyle = "#fff"; x.font = `200px ${font}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("", 128, 128);
   });
-  const keyboard = useCanvas(1300, 520, (x) => {
-    x.fillStyle = "#141416"; x.beginPath(); x.roundRect(0, 0, 1300, 520, 18); x.fill();
+  /* distribución de teclas en px del canvas (1300x520); se usa para las teclas 3D y para sus letras */
+  const keys = useMemo(() => {
     const rows = [["esc", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "⏻"], ["º", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "'", "¡", "⌫"], ["⇥", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "`", "+", "ç"], ["⇪", "A", "S", "D", "F", "G", "H", "J", "K", "L", "Ñ", "´", "⏎"], ["⇧", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "-", "⇧"], ["fn", "⌃", "⌥", "⌘", "", "⌘", "⌥", "◀", "▼", "▶"]];
     const widths = (r: number, i: number, n: number) => (r === 5 && i === 4 ? 5 : (r === 3 || r === 4) && (i === 0 || i === n - 1) ? (r === 4 ? 2.1 : 1.55) : r === 5 && (i === 3 || i === 5) ? 1.25 : 1);
+    const out: { k: string; x: number; y: number; w: number; h: number; small: boolean }[] = [];
     let y = 10;
     rows.forEach((row, r) => {
       const total = row.reduce((a, _, i) => a + widths(r, i, row.length), 0), h = r === 0 ? 55 : 87; let px = 10;
-      row.forEach((k, i) => { const w = (1280 * widths(r, i, row.length)) / total; x.fillStyle = "#26262a"; x.beginPath(); x.roundRect(px + 4, y + 3, w - 8, h - 7, 10); x.fill(); x.fillStyle = "#e8e8ec"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `${r === 0 ? 17 : 27}px ${font}`; x.fillText(k, px + w / 2, y + h / 2); px += w; });
+      row.forEach((k, i) => { const w = (1280 * widths(r, i, row.length)) / total; out.push({ k, x: px + 4, y: y + 3, w: w - 8, h: h - 7, small: r === 0 }); px += w; });
       y += h;
     });
+    return out;
+  }, []);
+  const keyboard = useCanvas(1300, 520, (x) => {
+    x.fillStyle = "#0b0b0d"; x.beginPath(); x.roundRect(0, 0, 1300, 520, 18); x.fill();
   });
+  const legends = useCanvas(1300, 520, (x) => {
+    x.fillStyle = "#e8e8ec"; x.textAlign = "center"; x.textBaseline = "middle";
+    keys.forEach((k) => { x.font = `${k.small ? 17 : 27}px ${font}`; x.fillText(k.k, k.x + k.w / 2, k.y + k.h / 2); });
+  });
+  const KW = 2.85, KD = 1.14, KZ = -0.37, KEY_H = 0.012;
+  const keyMesh = useRef<THREE.InstancedMesh>(null);
+  const keyGeo = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 2, 0.18), []);
+  useEffect(() => {
+    const m = new THREE.Matrix4();
+    keys.forEach((k, i) => {
+      const cx = ((k.x + k.w / 2) / 1300 - 0.5) * KW, cz = KZ + ((k.y + k.h / 2) / 520 - 0.5) * KD;
+      m.compose(new THREE.Vector3(cx, 0.123 + KEY_H / 2, cz), new THREE.Quaternion(), new THREE.Vector3((k.w / 1300) * KW, KEY_H, (k.h / 520) * KD));
+      keyMesh.current!.setMatrixAt(i, m);
+    });
+    keyMesh.current!.instanceMatrix.needsUpdate = true;
+  }, [keys]);
   useFrame((_, dt) => { const open = THREE.MathUtils.smootherstep(progress.current, 0.03, 0.5); const to = -open * THREE.MathUtils.degToRad(100); lid.current!.rotation.x = placed.current ? THREE.MathUtils.damp(lid.current!.rotation.x, to, 8, dt) : to; placed.current = true; });
   const alu = "#e3e4e8";
+  /* aluminio cepillado: rayitas horizontales en el mapa de rugosidad */
+  const brushed = useCanvas(512, 512, (x) => {
+    x.fillStyle = "#b4b4b4"; x.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2600; i++) { const v = 140 + ((i * 7919) % 90); x.fillStyle = `rgb(${v},${v},${v})`; x.globalAlpha = 0.35; x.fillRect(((i * 104729) % 512) - 60, (i * 31) % 512, 80 + ((i * 13) % 260), 1); }
+  }, [2, 2]);
+  useEffect(() => { brushed.colorSpace = THREE.NoColorSpace; brushed.needsUpdate = true; }, [brushed]);
+  /* rejilla de bocina: puntitos en una tira oscura */
+  const grille = useCanvas(32, 512, (x) => {
+    x.fillStyle = "#c9cacf"; x.fillRect(0, 0, 32, 512); x.fillStyle = "#3a3a3e";
+    for (let y = 4; y < 512; y += 9) for (let c = 0; c < 3; c++) { x.beginPath(); x.arc(6 + c * 10 + ((y / 9) % 2) * 4, y, 2.2, 0, 7); x.fill(); }
+  });
+  const dark = <meshStandardMaterial color="#1c1c1f" roughness={0.6} />;
   return (
     <group>
-      <Slab w={3.2} d={2.2} t={0.11} r={0.13} position={[0, 0.066, 0]}><Metal c={alu} /></Slab>
-      <mesh position={[0, 0.123, -0.37]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[2.85, 1.14]} /><meshStandardMaterial map={keyboard} roughness={0.55} /></mesh>
-      {[-1.51, 1.51].map((a) => <mesh key={a} position={[a, 0.123, -0.37]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.085, 1.05]} /><meshStandardMaterial color="#8d8e93" roughness={0.8} /></mesh>)}
+      <Slab w={3.2} d={2.2} t={0.11} r={0.13} position={[0, 0.066, 0]}><Metal c={alu} rm={brushed} r={1} /></Slab>
+      {/* patitas de goma */}
+      {[[-1.35, -0.85], [1.35, -0.85], [-1.35, 0.85], [1.35, 0.85]].map(([a, b]) => <mesh key={`${a}${b}`} position={[a, 0.006, b]}><cylinderGeometry args={[0.07, 0.07, 0.012, 24]} />{dark}</mesh>)}
+      {/* puertos: MagSafe + 2 USB-C a la izquierda, audífonos a la derecha */}
+      {[-0.75, -0.42, -0.25].map((z, i) => <RoundedBox key={z} args={[0.012, 0.032, i === 0 ? 0.15 : 0.1]} radius={0.005} position={[-1.597, 0.066, z]}>{dark}</RoundedBox>)}
+      <mesh position={[1.597, 0.066, -0.7]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.018, 0.018, 0.012, 20]} />{dark}</mesh>
+      {/* hueco para abrir la tapa */}
+      <mesh position={[0, 0.1215, 1.075]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.45, 0.04]} /><meshStandardMaterial color="#c4c5ca" roughness={0.5} metalness={0.6} /></mesh>
+      {/* bisagra */}
+      <mesh position={[0, 0.135, -1.06]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.05, 0.05, 2.6, 32]} /><Metal c="#2b2b2f" r={0.45} m={0.6} /></mesh>
+      <mesh position={[0, 0.123, -0.37]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[2.85, 1.14]} /><meshStandardMaterial map={keyboard} roughness={0.8} /></mesh>
+      <instancedMesh ref={keyMesh} args={[keyGeo, undefined, keys.length]}><meshStandardMaterial color="#232327" roughness={0.6} /></instancedMesh>
+      <mesh position={[0, 0.123 + KEY_H + 0.0005, KZ]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[KW, KD]} /><meshBasicMaterial map={legends} transparent toneMapped={false} depthWrite={false} /></mesh>
+      {[-1.51, 1.51].map((a) => <mesh key={a} position={[a, 0.123, -0.37]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.085, 1.05]} /><meshStandardMaterial map={grille} roughness={0.7} /></mesh>)}
       <Slab w={1.34} d={0.76} t={0.006} r={0.05} position={[0, 0.123, 0.65]}><Metal c="#d3d4d9" r={0.18} /></Slab>
-      <group ref={lid} position={[0, 0.17, -1.1]}>
-        <Slab w={3.2} d={2.2} t={0.07} r={0.13} position={[0, 0, 1.1]}><Metal c={alu} /></Slab>
+      <group ref={lid} position={[0, 0.185, -1.1]}>
+        <Slab w={3.2} d={2.2} t={0.07} r={0.13} position={[0, 0, 1.1]}><Metal c={alu} rm={brushed} r={1} /></Slab>
         <Slab w={3.13} d={2.13} t={0.006} r={0.11} position={[0, -0.036, 1.1]}><meshBasicMaterial color="#050506" /></Slab>
         <mesh position={[0, -0.046, 1.1]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[3, 1.94]} /><meshBasicMaterial map={screen} toneMapped={false} /></mesh>
+        {/* vidrio: refleja el entorno encima de la imagen */}
+        <mesh position={[0, -0.0465, 1.1]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[3, 1.94]} /><meshPhysicalMaterial color="#000" transparent opacity={0.12} roughness={0.04} clearcoat={1} envMapIntensity={3} depthWrite={false} /></mesh>
         <mesh position={[0, -0.048, 2.035]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[0.3, 0.07]} /><meshBasicMaterial color="#050506" /></mesh>
         <mesh position={[0, 0.037, 1.1]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.55, 0.55]} /><meshBasicMaterial map={logo} transparent toneMapped={false} /></mesh>
       </group>
@@ -92,41 +140,119 @@ export function IPhone() {
   );
 }
 
-export function Turntable() {
-  const cover = useTexture("/compu/lover.jpg", (t) => { const x = t as THREE.Texture; x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; });
-  const disc = useRef<THREE.Group>(null);
-  const grooves = useCanvas(1024, 1024, (x) => {
-    x.fillStyle = "#f58ab8"; x.fillRect(0, 0, 1024, 1024);
-    for (let i = 0; i < 70; i++) { x.strokeStyle = i % 2 ? "rgba(255,255,255,.22)" : "rgba(150,30,90,.2)"; x.lineWidth = 2; x.beginPath(); x.arc(512, 512, 200 + i * 4.3, 0, 7); x.stroke(); }
-    for (let i = 0; i < 26; i++) { x.strokeStyle = "rgba(255,255,255,.13)"; x.lineWidth = 12 + Math.random() * 25; x.beginPath(); const a = Math.random() * 6.3; x.arc(512, 512, 220 + Math.random() * 270, a, a + 0.3 + Math.random()); x.stroke(); }
+/* icono dibujado para la tapa de un botón */
+function iconTex(kind: "prev" | "next" | "play" | "stop") {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d")!;
+  x.fillStyle = "#5a3b30"; x.beginPath();
+  if (kind === "play") { x.moveTo(48, 34); x.lineTo(98, 64); x.lineTo(48, 94); }
+  else if (kind === "stop") x.roundRect(42, 42, 44, 44, 6);
+  else { const s = kind === "next" ? 1 : -1; x.save(); x.translate(64, 64); x.scale(s, 1); x.moveTo(-34, -28); x.lineTo(6, 0); x.lineTo(-34, 28); x.moveTo(0, -28); x.lineTo(28, 0); x.lineTo(0, 28); x.restore(); }
+  x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/* notitas que salen flotando del disco mientras suena */
+function Notes() {
+  const g = useRef<THREE.Group>(null);
+  const tex = useMemo(() => ["♪", "♫", "♬"].map((n) => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d")!; x.fillStyle = "#ff5c9d"; x.font = "100px Georgia, serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(n, 64, 70); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }), []);
+  useFrame((s) => {
+    g.current!.children.forEach((o, i) => {
+      const t = (s.clock.elapsedTime * 0.35 + i / 5) % 1, sp = o as THREE.Sprite;
+      sp.position.set(-0.24 + Math.sin(t * 6 + i * 2) * 0.25 + (i - 2) * 0.12, 0.6 + t * 1.4, Math.cos(i * 1.7) * 0.3);
+      (sp.material as THREE.SpriteMaterial).opacity = Math.sin(t * Math.PI);
+      sp.scale.setScalar(0.16 + t * 0.1);
+    });
   });
-  const arm = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.78, 0.68, -0.62), new THREE.Vector3(0.78, 0.68, -0.52), new THREE.Vector3(0.79, 0.67, -0.05), new THREE.Vector3(0.68, 0.63, 0.2), new THREE.Vector3(0.45, 0.55, 0.36)]), 64, 0.022, 12), []);
-  useFrame((_, dt) => { disc.current!.rotation.y -= dt * 2.4; });
-  const gold = <Metal c="#e8c58a" r={0.18} m={0.95} />;
+  return <group ref={g}>{Array.from({ length: 5 }, (_, i) => <sprite key={i}><spriteMaterial map={tex[i % 3]} transparent depthWrite={false} /></sprite>)}</group>;
+}
+
+/* botón físico: se hunde al hacer clic y brilla al pasar el puntero */
+function Press({ position, icon, onPress, r = 0.095, tip, onTip, pulse }: { position: [number, number, number]; icon: THREE.Texture; onPress: () => void; r?: number; tip: string; onTip: (t: string | null) => void; pulse?: boolean }) {
+  const cap = useRef<THREE.Group>(null), mat = useRef<THREE.MeshPhysicalMaterial>(null), down = useRef(0), [hover, setHover] = useState(false);
+  useFrame((s, dt) => {
+    down.current = THREE.MathUtils.damp(down.current, 0, 10, dt); cap.current!.position.y = -down.current * 0.03;
+    // late suave para invitar a tocarlo
+    mat.current!.emissiveIntensity = hover ? 0.45 : pulse ? 0.25 + Math.sin(s.clock.elapsedTime * 3) * 0.25 : 0;
+  });
   return (
-    <group position={[-3, 0, -0.1]} rotation={[0, 0.3, 0]}>
-      {/* funda */}
-      <mesh position={[0.05, 0.95, -1.12]} rotation={[-0.14, 0, 0]}><boxGeometry args={[1.85, 1.85, 0.055]} />{[0, 1, 2, 3, 5].map((i) => <meshStandardMaterial key={i} attach={`material-${i}`} color="#f3d9e6" />)}<meshBasicMaterial attach="material-4" map={cover} color="#e6e0e2" /></mesh>
+    <group position={position}
+      onClick={(e) => { e.stopPropagation(); down.current = 1; onPress(); }}
+      onPointerOver={(e) => { e.stopPropagation(); setHover(true); onTip(tip); document.body.style.cursor = "pointer"; }}
+      onPointerOut={() => { setHover(false); onTip(null); document.body.style.cursor = ""; }}>
+      <mesh><cylinderGeometry args={[r * 1.18, r * 1.25, 0.03, 40]} /><Metal c="#e8c58a" r={0.18} m={0.95} /></mesh>
+      <group ref={cap}>
+        <mesh position={[0, 0.045, 0]}><cylinderGeometry args={[r, r * 1.04, 0.07, 40]} /><meshPhysicalMaterial ref={mat} color={hover ? "#fff6f0" : "#f7e3dc"} emissive="#ff6fa8" roughness={0.3} clearcoat={1} /></mesh>
+        <mesh position={[0, 0.081, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[r * 0.8, 32]} /><meshBasicMaterial map={icon} transparent /></mesh>
+      </group>
+    </group>
+  );
+}
+
+export function Turntable({ playing, album, onToggle, onNext, onPrev }: { playing: boolean; album: number; onToggle: () => void; onNext: () => void; onPrev: () => void }) {
+  const icons = useMemo(() => ({ prev: iconTex("prev"), next: iconTex("next"), play: iconTex("play"), stop: iconTex("stop") }), []);
+  const setTip = usePlayer((s) => s.setTip);
+  /* el globito es HTML fuera del canvas: aquí solo se calcula dónde cae en pantalla */
+  const root = useRef<THREE.Group>(null), anchor = useMemo(() => new THREE.Vector3(), []), { camera, size } = useThree();
+  const photos = useTexture(ALBUMS.flatMap((a) => (a.img ? [a.img] : [])), (t) => { (t as THREE.Texture[]).forEach((x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; }); });
+  const covers = useMemo(() => { let n = 0; return ALBUMS.map((a) => {
+    if (a.img) return photos[n++];
+    const c = document.createElement("canvas"); c.width = c.height = 512; paintCover(c.getContext("2d")!, a);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  }); }, [photos]);
+  const al = ALBUMS[album], cover = covers[album];
+  const disc = useRef<THREE.Group>(null), arm = useRef<THREE.Group>(null), speed = useRef(0);
+  const grooves = useMemo(() => {
+    const c = document.createElement("canvas"); c.width = c.height = 1024; const x = c.getContext("2d")!;
+    x.fillStyle = "#fff"; x.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 70; i++) { x.strokeStyle = i % 2 ? "rgba(255,255,255,.5)" : "rgba(60,60,60,.25)"; x.lineWidth = 2; x.beginPath(); x.arc(512, 512, 200 + i * 4.3, 0, 7); x.stroke(); }
+    for (let i = 0; i < 26; i++) { x.strokeStyle = "rgba(255,255,255,.3)"; x.lineWidth = 12 + ((i * 37) % 25); x.beginPath(); const a = (i * 2.4) % 6.3; x.arc(512, 512, 220 + ((i * 97) % 270), a, a + 0.3 + ((i * 13) % 10) / 10); x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }, []);
+  const tube = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.78, 0.68, -0.62), new THREE.Vector3(0.78, 0.68, -0.52), new THREE.Vector3(0.79, 0.67, -0.05), new THREE.Vector3(0.68, 0.63, 0.2), new THREE.Vector3(0.45, 0.55, 0.36)]), 64, 0.022, 12), []);
+  useFrame((_, dt) => {
+    speed.current = THREE.MathUtils.damp(speed.current, playing ? 2.4 : 0, 2.5, dt);
+    disc.current!.rotation.y -= dt * speed.current;
+    arm.current!.rotation.y = THREE.MathUtils.damp(arm.current!.rotation.y, playing ? 0 : 0.45, 4, dt);
+    const el = document.getElementById("ttTip");
+    if (el) { anchor.set(0, 1.15, 0.5); root.current!.localToWorld(anchor).project(camera); el.style.transform = `translate(${((anchor.x + 1) / 2) * size.width}px, ${((1 - anchor.y) / 2) * size.height}px)`; }
+  });
+  const gold = <Metal c="#e8c58a" r={0.18} m={0.95} />;
+  const hint = (t: string) => ({ onPointerOver: (e: { stopPropagation: () => void }) => { e.stopPropagation(); setTip(t); document.body.style.cursor = "pointer"; }, onPointerOut: () => { setTip(null); document.body.style.cursor = ""; } });
+  const click = (f: () => void) => (e: { stopPropagation: () => void }) => { e.stopPropagation(); f(); };
+  return (
+    <group ref={root} position={[-3, 0, -0.1]} rotation={[0, 0.3, 0]}>
+      {/* funda: clic = siguiente álbum */}
+      <mesh position={[0.05, 0.95, -1.12]} rotation={[-0.14, 0, 0]} onClick={click(onNext)} {...hint("⏭  Cambiar de álbum")}><boxGeometry args={[1.85, 1.85, 0.055]} />{[0, 1, 2, 3, 5].map((i) => <meshStandardMaterial key={i} attach={`material-${i}`} color="#f3d9e6" />)}<meshBasicMaterial attach="material-4" map={cover} color="#e6e0e2" /></mesh>
       {/* patas, base de madera y tapa superior */}
       {[[-0.95, -0.7], [0.95, -0.7], [-0.95, 0.7], [0.95, 0.7]].map(([a, b]) => <mesh key={`${a}${b}`} position={[a, 0.045, b]}><cylinderGeometry args={[0.11, 0.09, 0.09, 32]} />{gold}</mesh>)}
       <Slab w={2.26} d={1.76} t={0.27} r={0.14} position={[0, 0.22, 0]}><meshPhysicalMaterial color="#b97855" roughness={0.45} clearcoat={0.6} /></Slab>
       <Slab w={2.2} d={1.7} t={0.05} r={0.12} position={[0, 0.375, 0]}><meshPhysicalMaterial color="#fdf1ee" roughness={0.28} clearcoat={0.8} /></Slab>
-      {/* plato de aluminio y vinilo */}
-      <mesh position={[-0.24, 0.435, 0]}><cylinderGeometry args={[0.79, 0.79, 0.075, 96]} /><Metal c="#cfd0d5" r={0.28} m={0.95} /></mesh>
-      <group ref={disc} position={[-0.24, 0.488, 0]}>
-        <mesh><cylinderGeometry args={[0.755, 0.755, 0.024, 96]} /><meshPhysicalMaterial color="#d9729d" roughness={0.3} clearcoat={1} /></mesh>
-        <mesh position={[0, 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.752, 96]} /><meshPhysicalMaterial map={grooves} roughness={0.22} metalness={0.2} clearcoat={1} /></mesh>
-        <mesh position={[0, 0.017, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.27, 64]} /><meshBasicMaterial map={cover} color="#e6e0e2" /></mesh>
-        <mesh position={[0, 0.06, 0]}><cylinderGeometry args={[0.018, 0.022, 0.1, 16]} /><Metal c="#eee" m={1} r={0.15} /></mesh>
+      {/* botonera: anterior, play/stop y siguiente, con luz de encendido */}
+      <Press position={[0.2, 0.4, 0.6]} icon={icons.prev} onPress={onPrev} r={0.075} tip="⏮  Álbum anterior" onTip={setTip} />
+      <Press position={[0.52, 0.4, 0.6]} icon={playing ? icons.stop : icons.play} onPress={onToggle} r={0.1} tip={playing ? "■  Detener" : "▶  Reproducir"} onTip={setTip} pulse={!playing} />
+      <Press position={[0.84, 0.4, 0.6]} icon={icons.next} onPress={onNext} r={0.075} tip="⏭  Siguiente álbum" onTip={setTip} />
+      <mesh position={[0.52, 0.402, 0.78]}><sphereGeometry args={[0.02, 12, 12]} /><meshBasicMaterial color={playing ? [3, 0.6, 1.2] : "#7a5a60"} toneMapped={false} /></mesh>
+      {playing && <Notes />}
+      {/* plato y vinilo: clic = play / pausa */}
+      <group onClick={click(onToggle)} {...hint(playing ? "■  Detener" : "▶  Reproducir")}>
+        <mesh position={[-0.24, 0.435, 0]}><cylinderGeometry args={[0.79, 0.79, 0.075, 96]} /><Metal c="#cfd0d5" r={0.28} m={0.95} /></mesh>
+        <group ref={disc} position={[-0.24, 0.488, 0]}>
+          <mesh><cylinderGeometry args={[0.755, 0.755, 0.024, 96]} /><meshPhysicalMaterial color={al.disc} roughness={0.3} clearcoat={1} /></mesh>
+          <mesh position={[0, 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.752, 96]} /><meshPhysicalMaterial map={grooves} color={al.vinyl} roughness={0.22} metalness={0.2} clearcoat={1} /></mesh>
+          <mesh position={[0, 0.017, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.27, 64]} /><meshBasicMaterial map={cover} color="#e6e0e2" /></mesh>
+          <mesh position={[0, 0.06, 0]}><cylinderGeometry args={[0.018, 0.022, 0.1, 16]} /><Metal c="#eee" m={1} r={0.15} /></mesh>
+        </group>
       </group>
-      {/* brazo: pivote, contrapeso, tubo y cápsula */}
+      {/* brazo: pivote, contrapeso, tubo y cápsula; gira sobre el disco cuando suena */}
       <mesh position={[0.78, 0.47, -0.5]}><cylinderGeometry args={[0.17, 0.19, 0.14, 48]} />{gold}</mesh>
       <mesh position={[0.78, 0.6, -0.5]}><cylinderGeometry args={[0.065, 0.065, 0.19, 32]} />{gold}</mesh>
-      <mesh position={[0.78, 0.68, -0.7]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.085, 0.085, 0.16, 32]} />{gold}</mesh>
-      <mesh geometry={arm}><Metal c="#eceef2" m={1} r={0.15} /></mesh>
-      <RoundedBox args={[0.12, 0.07, 0.2]} radius={0.025} position={[0.41, 0.54, 0.4]} rotation={[0, -0.95, 0]}><Metal c="#2a2a2e" r={0.4} /></RoundedBox>
-      {/* perillas */}
-      {[0.52, 0.82].map((a) => <group key={a} position={[a, 0.44, 0.6]}><mesh><cylinderGeometry args={[0.095, 0.105, 0.085, 40]} />{gold}</mesh><mesh position={[0, 0.045, -0.055]}><boxGeometry args={[0.016, 0.006, 0.065]} /><meshBasicMaterial color="#5a3b30" /></mesh></group>)}
+      <group ref={arm} position={[0.78, 0, -0.5]} rotation={[0, 0.45, 0]}>
+        <group position={[-0.78, 0, 0.5]}>
+          <mesh position={[0.78, 0.68, -0.7]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.085, 0.085, 0.16, 32]} />{gold}</mesh>
+          <mesh geometry={tube}><Metal c="#eceef2" m={1} r={0.15} /></mesh>
+          <RoundedBox args={[0.12, 0.07, 0.2]} radius={0.025} position={[0.41, 0.54, 0.4]} rotation={[0, -0.95, 0]}><Metal c="#2a2a2e" r={0.4} /></RoundedBox>
+        </group>
+      </group>
     </group>
   );
 }

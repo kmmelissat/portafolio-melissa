@@ -3,6 +3,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import Desktop from "./Desktop";
 import SafeScene from "./SafeScene";
+import { bootMusic } from "./music";
+import { TurntableTip } from "./Player";
 import { useLang } from "../Providers";
 import { frame } from "./frame";
 import { usePhone } from "./phone";
@@ -62,6 +64,9 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
     tween.current = requestAnimationFrame(step);
   };
 
+  // la música arranca encendida cuando la escena ya terminó de cargar (o si el 3D falló), para que no se trabe
+  useEffect(() => { if (ready || failed) bootMusic(); }, [ready, failed]);
+
   // Con /proyectos/<slug> entra solo a la compu en cuanto la escena está lista
   useEffect(() => { if (initial && ready) go(true); }, [initial, ready]);
 
@@ -83,8 +88,11 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
           <source media="(orientation: portrait)" srcSet="/compu/cuarto-vertical.jpg" />
           <img src="/compu/cuarto.jpg" alt="" fetchPriority="high" />
         </picture>}
+        {/* tres puntitos mientras carga el 3D, encima de la foto */}
+        {!failed && <div className={`cLoad ${ready ? "done" : ""}`} role="status" aria-live="polite"><span /><span /><span /><b className="sr">{lang === "es" ? "Cargando" : "Loading"}</b></div>}
         {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} /></SafeScene></div>}
-        <div className="cIntro" inert={inside || failed} hidden={failed}>
+        {!failed && <TurntableTip show={ready && !inside} />}
+        <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready} hidden={failed}>
           <h1 className="sr">Portafolio de Melissa Torres</h1>
           <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? (phone ? "Abrir mi cel" : "Abrir mi compu") : (phone ? "Open my phone" : "Open my laptop")}</button>
           {canFull && <button onClick={toggleFull} aria-keyshortcuts="f"><kbd>F</kbd>{isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")}</button>}
