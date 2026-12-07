@@ -19,17 +19,17 @@ type App = { id: string; name: string; url: string; site?: string };
 const short: Record<string, string> = { vogue: "Vogue", espino: "El Espino" };
 const web: App[] = projects.map((p) => ({ id: p.slug, name: short[p.slug] ?? p.name, url: p.url?.replace("https://", "") ?? p.name, site: p.url }))
   .concat(pending.map((p) => ({ id: p.slug, name: p.name, url: p.name, site: undefined })));
-const system: App[] = [
-  { id: "about", name: "Sobre mí", url: "Sobre mí" },
-  { id: "cv", name: "Experiencia", url: "Experiencia" },
-  { id: "lab", name: "Fotos", url: "Fotos" },
-  { id: "contact", name: "Contacto", url: "Contacto" },
-];
 
 /* rutas de las ventanas del sistema (los proyectos van en /proyectos/[slug]) */
 export const systemRoutes: Record<string, string> = { about: "/sobre-mi", cv: "/experiencia", contact: "/contacto" };
 
-const junk = ["📄 portafolio_final_v7.fig", "🐛 bug-que-ya-arreglé.log", "🎨 comic-sans.ttf", "☕ frappe-vacio.png"];
+/* CV en PDF (public/): en español el CV, en inglés el resume */
+const resume = { es: "/Melissa Solorzano - CV.pdf", en: "/Melissa Solorzano - Resume.pdf" };
+
+const junk = {
+  es: ["📄 portafolio_final_v7.fig", "🐛 bug-que-ya-arreglé.log", "🎨 comic-sans.ttf", "☕ frappe-vacio.png"],
+  en: ["📄 portfolio_final_v7.fig", "🐛 bug-i-already-fixed.log", "🎨 comic-sans.ttf", "☕ empty-frappe.png"],
+};
 
 export default function Desktop({ on, exit, media, initial, photo }: { on: boolean; exit: () => void; media: Media; initial?: string; photo?: string }) {
   const { lang, toggle } = useLang(), phone = usePhone();
@@ -70,41 +70,49 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
     if (location.pathname !== url) history.replaceState(null, "", url);
   }, [on, active, initial, lang]);
   const [full, setFull] = useState(true);
+  const t = (es: string, en: string) => (lang === "es" ? es : en);
+  const named = (id: string, es: string, en: string): App => ({ id, name: t(es, en), url: t(es, en) });
+  const system: App[] = [named("about", "Sobre mí", "About me"), named("cv", "Experiencia", "Experience"), named("lab", "Fotos", "Photos"), named("contact", "Contacto", "Contact")];
   const finder: App = { id: "finder", name: "Finder", url: "Finder" };
-  const apps: App = { id: "apps", name: "Apps", url: "Aplicaciones" };
-  const trash: App = { id: "trash", name: "Papelera", url: "Papelera" };
+  const apps: App = { id: "apps", name: "Apps", url: t("Aplicaciones", "Applications") };
+  const trash: App = named("trash", "Papelera", "Trash");
   const all = [finder, apps, ...web, ...system, trash];
+  const pdf = encodeURI(resume[lang]);
+  const resumeFile = (
+    <a key="resume" className="app" href={pdf} target="_blank" rel="noopener" aria-label={t("Ver mi CV (PDF)", "View my resume (PDF)")}>
+      <i aria-hidden><Icon id="pdf" /></i><span>{t("CV.pdf", "Resume.pdf")}</span>
+    </a>
+  );
   const icon = (a: App) => (
     <button key={a.id} className="app" onClick={() => launch(a.id)}>
-      <i aria-hidden><Icon id={a.id === "trash" && !full ? "empty" : a.id} /></i><span>{a.name}</span>{open.includes(a.id) && <b aria-label="abierta" />}
+      <i aria-hidden><Icon id={a.id === "trash" && !full ? "empty" : a.id} /></i><span>{a.name}</span>{open.includes(a.id) && <b aria-label={t("abierta", "open")} />}
     </button>
   );
   const content = (a: App) => {
-    if (a.id === "apps") return <div className="folder launch">{[...web, ...system].map(icon)}</div>;
+    if (a.id === "apps") return <div className="folder launch">{[...web, ...system].map(icon)}{resumeFile}</div>;
     if (a.id === "finder") return (
       <div className="finder">
-        <aside><strong>Favoritos</strong>{[apps, trash].map((x) => <button key={x.id} onClick={() => launch(x.id)}>{x.name}</button>)}</aside>
+        <aside><strong>{t("Favoritos", "Favorites")}</strong>{[apps, trash].map((x) => <button key={x.id} onClick={() => launch(x.id)}>{x.name}</button>)}</aside>
         <div>
-          <h2>Proyectos</h2><div className="folder">{web.map(icon)}</div>
-          <h2>Sobre Melissa</h2><div className="folder">{system.map(icon)}</div>
+          <h2>{t("Proyectos", "Projects")}</h2><div className="folder">{web.map(icon)}</div>
+          <h2>{t("Sobre Melissa", "About Melissa")}</h2><div className="folder">{system.map(icon)}{resumeFile}</div>
         </div>
       </div>
     );
     return (
       <div className="bin">
-        {full ? <><ul>{junk.map((j) => <li key={j}>{j}</li>)}</ul><button onClick={() => setFull(false)}>Vaciar papelera</button></> : <p>La papelera está vacía ✨</p>}
+        {full ? <><ul>{junk[lang].map((j) => <li key={j}>{j}</li>)}</ul><button onClick={() => setFull(false)}>{t("Vaciar papelera", "Empty Trash")}</button></> : <p>{t("La papelera está vacía ✨", "The trash is empty ✨")}</p>}
       </div>
     );
   };
   const running = web.filter((a) => open.includes(a.id));
 
-  const t = (es: string, en: string) => (lang === "es" ? es : en);
   const current = all.find((a) => a.id === active);
   const onWindow = (run: () => void) => (current ? run : undefined);
   const minimize = () => { setInstant(false); setActive(null); };
   const zoom = () => { setInstant(false); setBig(!big); };
   const menus: Menu[] = [
-    { id: "apple", title: "Apple", items: [{ label: t("Sobre Melissa", "About Melissa"), run: () => launch("about") }, "-", { label: t("Switch to English", "Cambiar a español"), run: toggle }, "-", { label: t("Cerrar laptop", "Close laptop"), run: exit, keys: "A" }] },
+    { id: "apple", title: "Apple", items: [{ label: t("Sobre Melissa", "About Melissa"), run: () => launch("about") }, "-", { label: t("Ver CV", "View Resume"), run: () => window.open(pdf, "_blank", "noopener") }, { label: t("Descargar CV", "Download Resume"), run: () => { const a = document.createElement("a"); a.href = pdf; a.download = ""; a.click(); } }, "-", { label: t("Switch to English", "Cambiar a español"), run: toggle }, "-", { label: t("Cerrar laptop", "Close laptop"), run: exit, keys: "A" }] },
     { id: "file", title: t("Archivo", "File"), items: [{ label: t("Nueva ventana de Finder", "New Finder Window"), run: () => launch("finder") }, { label: t("Cerrar ventana", "Close Window"), run: onWindow(() => close(active!)) }] },
     { id: "edit", title: t("Edición", "Edit"), items: [{ label: t("Deshacer", "Undo") }, "-", { label: t("Cortar", "Cut") }, { label: t("Copiar", "Copy") }, { label: t("Pegar", "Paste") }] },
     { id: "view", title: t("Visualización", "View"), items: [{ label: big ? t("Reducir ventana", "Shrink Window") : t("Agrandar ventana", "Enlarge Window"), run: onWindow(zoom) }] },

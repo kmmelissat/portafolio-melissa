@@ -48,6 +48,13 @@ const icons: Record<string, () => React.ReactNode> = {
     <path d="M15 73 43 48c4-3 10-3 14 0l28 25c-2 2-4 3-6 3H21c-2 0-4-1-6-3Z" fill={g("f")} />
     <path d="M14 29 44 54c4 3 8 3 12 0l30-25c-2-3-4-4-7-4H21c-3 0-5 1-7 4Z" fill={g("p")} stroke="#b9c9e2" strokeWidth=".8" />
   </>}</Art>,
+  pdf: () => <Art tile={false} colors={{ p: ["#ffffff", "#e9ebf0"], f: ["#f1f2f5", "#c9cdd6"], r: ["#ff6b62", "#e0251b"] }}>{(g) => <>
+    <path d="M22 4h40l20 20v68c0 2-2 4-4 4H22c-2 0-4-2-4-4V8c0-2 2-4 4-4Z" fill={g("p")} />
+    <path d="M62 4v16c0 2 2 4 4 4h16Z" fill={g("f")} />
+    {[34, 42, 50].map((y) => <rect key={y} x="28" y={y} width={y === 50 ? 26 : 44} height="3.5" rx="1.75" fill="#c3c8d2" />)}
+    <rect x="24" y="62" width="52" height="22" rx="5" fill={g("r")} />
+    <text x="50" y="78.5" textAnchor="middle" fontFamily="-apple-system, BlinkMacSystemFont, sans-serif" fontSize="15" fontWeight="800" fill="#fff">PDF</text>
+  </>}</Art>,
   propi: () => <Logo src="propi.png" />,
   boxful: () => <Logo src="boxful.svg" bg={["#ff7a57", "#f4491f"]} pad={17} />,
   vogue: () => <Art colors={{ bg: ["#2b2b2d", "#050505"] }}>{() => <text x="50" y="76" textAnchor="middle" fontFamily="Didot, 'Bodoni 72', 'Times New Roman', serif" fontSize="76" fill="#fff">V</text>}</Art>,

@@ -36,6 +36,7 @@ export default function Home({ slug, app, photo, lang = "es" }: { slug?: string;
           <>
             <h1>{lang === "es" ? "Melissa Solorzano, desarrolladora fullstack en El Salvador" : "Melissa Solorzano, fullstack developer in El Salvador"}</h1>
             <p>{ui.aboutText[lang]}</p>
+            <p><a href={encodeURI(lang === "es" ? "/Melissa Solorzano - CV.pdf" : "/Melissa Solorzano - Resume.pdf")}>{lang === "es" ? "Descargar CV (PDF)" : "Download resume (PDF)"}</a></p>
             <h2>{lang === "es" ? "Proyectos" : "Projects"}</h2>
             <p><a href={localize("/", lang === "es" ? "en" : "es")}>{lang === "es" ? "English version" : "Versión en español"}</a></p>
             <ul>

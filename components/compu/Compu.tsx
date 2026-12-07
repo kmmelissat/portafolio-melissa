@@ -70,6 +70,17 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
   // Con /proyectos/<slug> entra solo a la compu en cuanto la escena está lista
   useEffect(() => { if (initial && ready) go(true); }, [initial, ready]);
 
+  // D abre el CV (solo afuera de la compu)
+  const cv = encodeURI(lang === "es" ? "/Melissa Solorzano - CV.pdf" : "/Melissa Solorzano - Resume.pdf");
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key?.toLowerCase() !== "d" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || inside || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+      window.open(cv, "_blank", "noopener");
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [cv, inside]);
+
   // A abre la compu (y la cierra si ya estás adentro)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -95,6 +106,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
         <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready} hidden={failed}>
           <p className="sr">Portafolio de Melissa Solorzano</p>
           <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? (phone ? "Abrir mi cel" : "Abrir mi compu") : (phone ? "Open my phone" : "Open my laptop")}</button>
+          <a href={cv} target="_blank" rel="noopener" aria-keyshortcuts="d"><kbd>D</kbd>{lang === "es" ? "Ver mi CV" : "View my resume"}</a>
           {canFull && <button onClick={toggleFull} aria-keyshortcuts="f"><kbd>F</kbd>{isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")}</button>}
         </div>
         <Desktop media={media} initial={initial} photo={photo} on={inside || failed} exit={() => go(false)} />
