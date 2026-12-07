@@ -37,15 +37,12 @@ export const alternates = (path: string, lang: Lang): Metadata["alternates"] => 
   languages: { es: localize(path, "es"), en: localize(path, "en"), "x-default": localize(path, "es") },
 });
 
-/* la imagen de portada del idioma (/opengraph-image o /en/opengraph-image); los proyectos traen la suya propia */
-const cover = (lang: Lang) => ({ url: localize("/opengraph-image", lang), width: 1200, height: 630, alt: lang === "es" ? "Melissa Solorzano, desarrolladora fullstack en El Salvador" : "Melissa Solorzano, fullstack developer in El Salvador" });
-
 const build = (path: string, lang: Lang, { title, description }: Copy, extra: Partial<Metadata> = {}, absolute = false): Metadata => ({
   title: absolute ? { absolute: title } : title,
   description,
   alternates: alternates(path, lang),
-  openGraph: { type: "website", siteName: "Melissa Solorzano", url: localize(path, lang), title, description, locale: ogLocale[lang], alternateLocale: [ogLocale[lang === "es" ? "en" : "es"]], images: [cover(lang)] },
-  twitter: { card: "summary_large_image", title, description, images: [cover(lang)] },
+  openGraph: { type: "website", siteName: "Melissa Solorzano", url: localize(path, lang), title, description, locale: ogLocale[lang], alternateLocale: [ogLocale[lang === "es" ? "en" : "es"]] },
+  twitter: { card: "summary_large_image", title, description },
   ...extra,
 });
 
