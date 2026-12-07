@@ -21,7 +21,7 @@ export default function Home({ slug, app, photo }: { slug?: string; app?: string
       <section className="sr" aria-label={current ? current.name : "Resumen del portafolio"}>
         {current ? (
           <>
-            <h2>{current.name}: {current.line.es}</h2>
+            <h1>{current.name}: {current.line.es}</h1>
             <p>{current.context.es}</p>
             <p>{current.role.es} · {current.period.es}</p>
             <ul>{current.did.map((d, i) => <li key={i}>{d.es}</li>)}</ul>
@@ -32,7 +32,7 @@ export default function Home({ slug, app, photo }: { slug?: string; app?: string
           </>
         ) : (
           <>
-            <h2>Melissa Torres, desarrolladora fullstack en El Salvador</h2>
+            <h1>Melissa Torres, desarrolladora fullstack en El Salvador</h1>
             <p>{ui.aboutText.es}</p>
             <p>{ui.aboutText.en}</p>
             <h2>Proyectos</h2>

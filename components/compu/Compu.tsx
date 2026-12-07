@@ -93,7 +93,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
         {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} /></SafeScene></div>}
         {!failed && <TurntableTip show={ready && !inside} />}
         <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready} hidden={failed}>
-          <h1 className="sr">Portafolio de Melissa Torres</h1>
+          <p className="sr">Portafolio de Melissa Torres</p>
           <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? (phone ? "Abrir mi cel" : "Abrir mi compu") : (phone ? "Open my phone" : "Open my laptop")}</button>
           {canFull && <button onClick={toggleFull} aria-keyshortcuts="f"><kbd>F</kbd>{isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")}</button>}
         </div>
