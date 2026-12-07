@@ -149,6 +149,20 @@ function Desk() {
   );
 }
 
+/* compila todos los shaders en paralelo (KHR_parallel_shader_compile) antes del primer cuadro:
+   así la GPU no congela la página compilando en medio de la carga. Con tope por si el navegador no lo soporta bien */
+function Warmup({ onDone }: { onDone: () => void }) {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; onDone(); } };
+    gl.compileAsync(scene, camera).then(finish, finish);
+    const cap = setTimeout(finish, 6000);
+    return () => clearTimeout(cap);
+  }, [gl, scene, camera, onDone]);
+  return null;
+}
+
 // avisa cuando ya se pintaron un par de cuadros con todo cargado, para hacer el fade de entrada
 function Ready({ onReady, start }: { onReady: () => void; start: React.RefObject<number | null> }) {
   const n = useRef(0);
@@ -160,6 +174,8 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
   // en teléfonos y tablets: sin postprocesado y con sombras chicas, para no agotar la GPU
   const [lite] = useState(() => matchMedia("(pointer: coarse)").matches);
   const start = useRef<number | null>(null), light = useMemo(modest, []);
+  // no se dibuja nada hasta que los shaders estén compilados (mientras, se ve la foto del cuarto)
+  const [loop, setLoop] = useState<"never" | "always">("never"), warm = useMemo(() => () => setLoop("always"), []);
   // en el celular la laptop se queda cerrada: todo pasa en el iPhone
   const [phone] = useState(() => innerWidth <= 700), shut = useRef(0);
   // la tapa no se abre cuando la cámara va al iPhone
@@ -167,7 +183,7 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
   // interacciones: guirnalda, música y álbum del tocadiscos
   const { lights, playing, album, toggle, next, prev, toggleLights } = usePlayer();
   return (
-    <Canvas flat shadows="percentage" dpr={[1, 1.5]} camera={{ fov: 32, position: [7, 7, 13] }} eventSource={document.body} eventPrefix="client" onCreated={({ gl, setEvents }) => { setEvents({ enabled: false }); gl.domElement.addEventListener("webglcontextlost", onFail, { once: true }); }}>
+    <Canvas frameloop={loop} flat shadows="percentage" dpr={[1, 1.5]} camera={{ fov: 32, position: [7, 7, 13] }} eventSource={document.body} eventPrefix="client" onCreated={({ gl, setEvents }) => { setEvents({ enabled: false }); gl.domElement.addEventListener("webglcontextlost", onFail, { once: true }); }}>
       <color attach="background" args={["#f6cdd6"]} />
       <hemisphereLight args={["#fff2ea", "#b9788c", lights ? 0.55 : 0.25]} />
       <directionalLight position={[-6, 7, 3.5]} color={lights ? "#ffe2c4" : "#b9b6e0"} intensity={lights ? 1.35 : 0.55} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.025} shadow-radius={5}>
@@ -184,7 +200,7 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
         <Frappe />
         <Desk />
         <Decor />
-      </Shadows></Suspense>
+      </Shadows><Warmup onDone={warm} /></Suspense>
       <Environment resolution={lite ? 128 : 256}>
         <color attach="background" args={["#7d6068"]} />
         <Lightformer intensity={4} color="#fff0e0" position={[-6, 3, 1]} scale={[4, 5, 1]} />

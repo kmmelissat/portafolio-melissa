@@ -1,5 +1,6 @@
 "use client";
 import { RoundedBox } from "@react-three/drei";
+import { useBitmaps } from "./bitmap";
 import { useMemo } from "react";
 import * as THREE from "three";
 import { useCanvas } from "./Room";
@@ -46,24 +47,6 @@ function drips(rnd: () => number) {
   });
 }
 
-/* mapa de normales con gotitas de condensación */
-function condensation() {
-  const rnd = seeded(7), w = 512, h = 512, c = document.createElement("canvas"); c.width = w; c.height = h;
-  const x = c.getContext("2d")!; x.fillStyle = "#000"; x.fillRect(0, 0, w, h);
-  for (let i = 0; i < 900; i++) {
-    const px = rnd() * w, py = rnd() * h, r = 1.5 + Math.pow(rnd(), 3) * 9;
-    const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(255,255,255,0)");
-    x.fillStyle = g; x.beginPath(); x.ellipse(px, py, r, r * 1.15, 0, 0, 7); x.fill();
-  }
-  const src = x.getImageData(0, 0, w, h).data, out = x.createImageData(w, h), H = (i: number, j: number) => src[(((j + h) % h) * w + ((i + w) % w)) * 4] / 255;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const dx = (H(i - 1, j) - H(i + 1, j)) * 2.5, dy = (H(i, j - 1) - H(i, j + 1)) * 2.5, l = Math.hypot(dx, dy, 1), o = (j * w + i) * 4;
-    out.data[o] = ((dx / l) * 0.5 + 0.5) * 255; out.data[o + 1] = ((dy / l) * 0.5 + 0.5) * 255; out.data[o + 2] = ((1 / l) * 0.5 + 0.5) * 255; out.data[o + 3] = 255;
-  }
-  x.putImageData(out, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); t.colorSpace = THREE.NoColorSpace;
-  return t;
-}
 
 /* cubos de hielo pegados a la pared, asomando a través del vaso */
 const ICE = [[0.3, 0.2, 0.4], [1.4, 0.38, 1.1], [2.5, 0.27, 2.3], [3.6, 0.55, 0.2], [4.6, 0.46, 1.7], [5.5, 0.66, 2.9], [0.9, 0.7, 0.8], [2.0, 0.6, 1.9]].map(([a, y, rot]) => {
@@ -100,9 +83,10 @@ export default function Frappe() {
     caramel: caramelSwirl(),
     drips: drips(seeded(11)),
     straw: new THREE.CylinderGeometry(0.032, 0.032, 1.35, 24),
-    wet: condensation(),
   }), []);
-  const plastic = <meshPhysicalMaterial color="#ffffff" transmission={1} thickness={0.03} ior={1.45} roughness={0.06} clearcoat={1} clearcoatRoughness={0.05} normalMap={g.wet} normalScale={new THREE.Vector2(0.6, 0.6)} envMapIntensity={2} side={THREE.DoubleSide} />;
+  /* mapa de normales con gotitas de condensación: ya horneado en una imagen (generarlo píxel a píxel congelaba la carga ~0,5 s) */
+  const [wet] = useBitmaps(["/compu/frappe-gotas.png"], (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); t.colorSpace = THREE.NoColorSpace; });
+  const plastic = <meshPhysicalMaterial color="#ffffff" transmission={1} thickness={0.03} ior={1.45} roughness={0.06} clearcoat={1} clearcoatRoughness={0.05} normalMap={wet} normalScale={new THREE.Vector2(0.6, 0.6)} envMapIntensity={2} side={THREE.DoubleSide} />;
   const caramel = <meshPhysicalMaterial color="#b8691c" roughness={0.18} clearcoat={1} />;
   return (
     <group position={[-2.2, 0.005, 1.4]} scale={0.95}>

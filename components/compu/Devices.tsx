@@ -1,10 +1,11 @@
 "use client";
-import { Html, RoundedBox, useTexture } from "@react-three/drei";
+import { Html, RoundedBox } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three-stdlib";
 import { useCanvas } from "./Room";
+import { useBitmaps } from "./bitmap";
 import { ALBUMS, paintCover, usePlayer } from "./music";
 import { W, H, SCALE, LW, LH, paint, paintLaptop, loadAssets } from "./PhoneFace";
 
@@ -201,7 +202,7 @@ export function Turntable({ playing, album, onToggle, onNext, onPrev }: { playin
   const setTip = usePlayer((s) => s.setTip);
   /* el globito es HTML fuera del canvas: aquí solo se calcula dónde cae en pantalla */
   const root = useRef<THREE.Group>(null), anchor = useMemo(() => new THREE.Vector3(), []), { camera, size } = useThree();
-  const photos = useTexture(ALBUMS.flatMap((a) => (a.img ? [a.img] : [])), (t) => { (t as THREE.Texture[]).forEach((x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; }); });
+  const photos = useBitmaps(ALBUMS.flatMap((a) => (a.img ? [a.img] : [])), (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; });
   const covers = useMemo(() => { let n = 0; return ALBUMS.map((a) => {
     if (a.img) return photos[n++];
     const c = document.createElement("canvas"); c.width = c.height = 512; paintCover(c.getContext("2d")!, a);
