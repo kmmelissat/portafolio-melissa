@@ -6,24 +6,27 @@ import { stories } from "@/lib/stories";
 import { useEffect, useRef } from "react";
 import Tour from "./Tour";
 import { animateWindow } from "./motion";
-import Cine from "./Cine";
-import CinePropi from "./CinePropi";
-import CinePunch from "./CinePunch";
-import Bloome from "./Bloome";
-import Rumbo from "./Rumbo";
-import Vendly from "./Vendly";
-import Carlitos from "./Carlitos";
-import CiCd from "./CiCd";
-import Planify from "./Planify";
-import Source from "./Source";
-import Espino from "./Espino";
-import CineBoxful from "./CineBoxful";
-import CineLogi from "./CineLogi";
-import CineCampero from "./CineCampero";
-import Sobre from "./Sobre";
-import Experience from "./Experience";
 import { Icon } from "./icons";
+import dynamic from "next/dynamic";
 import type { Shot } from "@/lib/shots";
+
+/* cada proyecto se descarga solo al abrirlo */
+const Cine = dynamic(() => import("./Cine"));
+const CinePropi = dynamic(() => import("./CinePropi"));
+const CinePunch = dynamic(() => import("./CinePunch"));
+const Bloome = dynamic(() => import("./Bloome"));
+const Rumbo = dynamic(() => import("./Rumbo"));
+const Vendly = dynamic(() => import("./Vendly"));
+const Carlitos = dynamic(() => import("./Carlitos"));
+const CiCd = dynamic(() => import("./CiCd"));
+const Planify = dynamic(() => import("./Planify"));
+const Source = dynamic(() => import("./Source"));
+const Espino = dynamic(() => import("./Espino"));
+const CineBoxful = dynamic(() => import("./CineBoxful"));
+const CineLogi = dynamic(() => import("./CineLogi"));
+const CineCampero = dynamic(() => import("./CineCampero"));
+const Sobre = dynamic(() => import("./Sobre"));
+const Experience = dynamic(() => import("./Experience"));
 
 export type Media = { projects: Record<string, { shots: Shot[]; steps: Shot[] }>; pia: Shot[]; portrait: Shot };
 

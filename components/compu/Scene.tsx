@@ -164,7 +164,7 @@ export default function Scene({ progress, onInside, onReady, onFail }: P & { onR
   // interacciones: guirnalda, música y álbum del tocadiscos
   const { lights, playing, album, toggle, next, prev, toggleLights } = usePlayer();
   return (
-    <Canvas flat shadows dpr={[1, 1.5]} camera={{ fov: 32, position: [7, 7, 13] }} eventSource={document.body} eventPrefix="client" onCreated={({ gl, setEvents }) => { setEvents({ enabled: false }); gl.domElement.addEventListener("webglcontextlost", onFail, { once: true }); }}>
+    <Canvas flat shadows="percentage" dpr={[1, 1.5]} camera={{ fov: 32, position: [7, 7, 13] }} eventSource={document.body} eventPrefix="client" onCreated={({ gl, setEvents }) => { setEvents({ enabled: false }); gl.domElement.addEventListener("webglcontextlost", onFail, { once: true }); }}>
       <color attach="background" args={["#f6cdd6"]} />
       <hemisphereLight args={["#fff2ea", "#b9788c", lights ? 0.55 : 0.25]} />
       <directionalLight position={[-6, 7, 3.5]} color={lights ? "#ffe2c4" : "#b9b6e0"} intensity={lights ? 1.35 : 0.55} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.025} shadow-radius={5}>

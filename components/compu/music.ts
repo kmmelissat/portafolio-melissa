@@ -8,10 +8,10 @@ const C = [261.63, 329.63, 392], Am = [220, 261.63, 329.63], F = [174.61, 220, 2
 const D = [293.66, 369.99, 440], Em = [164.81, 196, 246.94], Bm = [246.94, 293.66, 369.99], A = [220, 277.18, 329.63];
 
 const ALL: Album[] = [
-  { id: "debut", src: "Taylor Swift - Tim McGraw (Official Instrumental).mp3", img: "/compu/debut-timmcgr.png", title: "Taylor Swift", bg: [], ink: "#fff", disc: "#3f8f8a", vinyl: "#7cc6bd", chords: [G, D, Em, C] },
+  { id: "debut", src: "Taylor Swift - Tim McGraw (Official Instrumental).mp3", img: "/compu/debut-timmcgr.jpg", title: "Taylor Swift", bg: [], ink: "#fff", disc: "#3f8f8a", vinyl: "#7cc6bd", chords: [G, D, Em, C] },
   { id: "lover", src: "Taylor Swift - Lover (Instrumental).mp3", img: "/compu/lover.jpg", title: "Lover", bg: [], ink: "#fff", disc: "#d9729d", vinyl: "#f58ab8", chords: [C, Am, F, G] },
-  { id: "red", src: "Taylor Swift - Red (Instrumental).mp3", img: "/compu/red.png", title: "Red", bg: ["#f3e9dd", "#b81d2a", "#6e0f18"], ink: "#b81d2a", disc: "#b81d2a", vinyl: "#e04556", chords: [D, A, Bm, G] },
-  { id: "showgirl", src: "Taylor Swift - The Fate Of Ophelia (Official Instrumental).mp3", img: "/compu/showgirl.png", title: "The Life of a Showgirl", bg: [], ink: "#fff", disc: "#e0703a", vinyl: "#f2a25c", chords: [Am, F, C, G] },
+  { id: "red", src: "Taylor Swift - Red (Instrumental).mp3", img: "/compu/red.jpg", title: "Red", bg: ["#f3e9dd", "#b81d2a", "#6e0f18"], ink: "#b81d2a", disc: "#b81d2a", vinyl: "#e04556", chords: [D, A, Bm, G] },
+  { id: "showgirl", src: "Taylor Swift - The Fate Of Ophelia (Official Instrumental).mp3", img: "/compu/showgirl.jpg", title: "The Life of a Showgirl", bg: [], ink: "#fff", disc: "#e0703a", vinyl: "#f2a25c", chords: [Am, F, C, G] },
 ];
 
 /* en orden de era; empieza en Lover */
