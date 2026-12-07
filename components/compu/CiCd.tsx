@@ -9,7 +9,7 @@ import { Push, Pods, Incident, Rebuild, Load, Cost, Evidence, Repos, About, Help
 import "./cicd.css";
 import Img from "@/components/Img";
 
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--cd-mono" });
+const mono = JetBrains_Mono({ subsets: ["latin"], preload: false, variable: "--cd-mono" });
 type Block = { id: number; text: string; cmd: Cmd | null };
 
 export default function CiCd() {

@@ -10,8 +10,8 @@ import { play } from "./vendly-motion";
 import "./vendly.css";
 import Img from "@/components/Img";
 
-const head = Sora({ subsets: ["latin"], variable: "--vy-head" });
-const body = Figtree({ subsets: ["latin"], variable: "--vy-body" });
+const head = Sora({ subsets: ["latin"], preload: false, variable: "--vy-head" });
+const body = Figtree({ subsets: ["latin"], preload: false, variable: "--vy-body" });
 
 /* donut de finanzas: cada tramo es un círculo con su dash */
 const R = 42, C = 2 * Math.PI * R;

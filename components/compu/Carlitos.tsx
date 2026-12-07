@@ -8,7 +8,7 @@ import { copy, scenes, catColors, cats, facts, swatches, design, nodes } from ".
 import "./carlitos.css";
 import Img from "@/components/Img";
 
-const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--cs-mono" });
+const mono = DM_Mono({ subsets: ["latin"], preload: false, weight: ["400", "500"], variable: "--cs-mono" });
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOLD = 7000;
 

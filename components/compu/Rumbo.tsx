@@ -11,9 +11,9 @@ import Img from "@/components/Img";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const head = Fraunces({ subsets: ["latin"], variable: "--rb-head" });
-const body = DM_Sans({ subsets: ["latin"], variable: "--rb-body" });
-const hand = Bricolage_Grotesque({ subsets: ["latin"], variable: "--rb-hand" });
+const head = Fraunces({ subsets: ["latin"], preload: false, variable: "--rb-head" });
+const body = DM_Sans({ subsets: ["latin"], preload: false, variable: "--rb-body" });
+const hand = Bricolage_Grotesque({ subsets: ["latin"], preload: false, variable: "--rb-hand" });
 
 const copy = {
   es: {

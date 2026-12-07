@@ -12,8 +12,8 @@ import Img from "@/components/Img";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const sans = Hanken_Grotesk({ subsets: ["latin"], weight: ["400", "600", "800"], variable: "--pf-sans" });
-const hand = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--pf-hand" });
+const sans = Hanken_Grotesk({ subsets: ["latin"], preload: false, weight: ["400", "600", "800"], variable: "--pf-sans" });
+const hand = Caveat({ subsets: ["latin"], preload: false, weight: ["500", "700"], variable: "--pf-hand" });
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 type Verdict = "aprobado" | "editado" | "rechazado";
 type Entry = { v: number; action: Verdict | "generado"; n: number };

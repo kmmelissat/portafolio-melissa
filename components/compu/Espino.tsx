@@ -9,8 +9,8 @@ import { projects, ui } from "@/lib/content";
 import "./espino.css";
 import Img from "@/components/Img";
 
-const display = Climate_Crisis({ subsets: ["latin"], variable: "--esp-head" });
-const body = Cause({ subsets: ["latin"], variable: "--esp-cause" });
+const display = Climate_Crisis({ subsets: ["latin"], preload: false, variable: "--esp-head" });
+const body = Cause({ subsets: ["latin"], preload: false, variable: "--esp-cause" });
 
 const copy = {
   es: {

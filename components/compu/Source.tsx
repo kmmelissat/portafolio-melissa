@@ -13,8 +13,8 @@ import Img from "@/components/Img";
 gsap.registerPlugin(ScrollTrigger);
 
 /* las mismas tipografías de SourceAI */
-const head = Gabarito({ subsets: ["latin"], variable: "--src-head" });
-const body = Rubik({ subsets: ["latin"], variable: "--src-body" });
+const head = Gabarito({ subsets: ["latin"], preload: false, variable: "--src-head" });
+const body = Rubik({ subsets: ["latin"], preload: false, variable: "--src-body" });
 
 const copy = {
   es: {
