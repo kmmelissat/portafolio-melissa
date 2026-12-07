@@ -30,7 +30,7 @@ export function paintCover(x: CanvasRenderingContext2D, a: Album, s = 512) {
 }
 
 const gestures = ["pointerdown", "keydown", "touchstart"] as const;
-let audio: HTMLAudioElement | null = null, ctx: AudioContext | null = null, pad: { stop: () => void } | null = null, token = 0;
+let ctx: AudioContext | null = null, pad: { stop: () => void } | null = null, token = 0;
 
 function synth(a: Album) {
   ctx ??= new AudioContext();
@@ -52,32 +52,45 @@ function synth(a: Album) {
   return { stop: () => { alive = false; out.gain.linearRampToValueAtTime(0, c.currentTime + 0.4); voices.forEach((o) => o.stop(c.currentTime + 0.5)); } };
 }
 
-export function stopMusic() { token++; audio?.pause(); pad?.stop(); pad = null; }
+let src: { stop: () => void } | null = null;
+const buffers: Record<string, Promise<AudioBuffer>> = {};
+
+/* descarga y decodifica la canción entera: suena desde memoria en el hilo de audio,
+   así no se traba aunque la escena 3D tenga ocupado al navegador o la red esté lenta */
+function load(a: Album) {
+  ctx ??= new AudioContext();
+  const c = ctx;
+  return (buffers[a.id] ??= fetch(`/compu/music/${encodeURIComponent(a.src!)}`)
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+    .then((b) => c.decodeAudioData(b))
+    .catch((e) => { delete buffers[a.id]; throw e; }));
+}
+
+export function stopMusic() {
+  token++; pad?.stop(); pad = null; src?.stop(); src = null;
+}
 
 export function playAlbum(a: Album) {
   stopMusic();
   const t = token;
   if (!a.src) { pad = synth(a); return; }
-  const el = new Audio(`/compu/music/${encodeURIComponent(a.src)}`);
-  audio = el; el.loop = true; el.preload = "auto"; el.volume = 0;
-  // entra suave en vez de golpear a volumen completo
-  const fade = () => { const t0 = performance.now(); const step = (now: number) => { if (t !== token) return; el.volume = Math.max(0, Math.min(0.5, ((now - t0) / 1200) * 0.5)); if (el.volume < 0.5) requestAnimationFrame(step); }; requestAnimationFrame(step); };
-  const start = () => el.play().then(fade).catch((e: Error) => {
+  load(a).then((buf) => {
     if (t !== token) return;
+    const c = ctx!, g = c.createGain(), n = c.createBufferSource();
+    n.buffer = buf; n.loop = true; n.connect(g).connect(c.destination);
+    // entra suave en vez de golpear a volumen completo
+    g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(0.5, c.currentTime + 1.2);
+    n.start();
+    src = { stop: () => { const now = c.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + 0.3); n.stop(now + 0.35); } };
     // el navegador no deja sonar sin un gesto: arranca con el primer clic, toque o tecla
-    if (e.name === "NotAllowedError") {
-      const go = () => { gestures.forEach((g) => removeEventListener(g, go, true)); if (t === token) el.play().then(fade).catch(() => {}); };
-      gestures.forEach((g) => addEventListener(g, go, { capture: true }));
-      return;
+    if (c.state !== "running") {
+      const go = () => { gestures.forEach((e) => removeEventListener(e, go, true)); c.resume(); };
+      gestures.forEach((e) => addEventListener(e, go, { capture: true }));
     }
-    pad = synth(a);
-  });
-  // no arranca hasta tener suficiente audio para no cortarse
-  // (Safari en iPhone no precarga sin gesto: si el aviso no llega en 3 s, intenta igual)
-  let began = false;
-  const once = () => { if (began || t !== token) return; began = true; start(); };
-  if (el.readyState >= 4) once();
-  else { el.addEventListener("canplaythrough", once, { once: true }); setTimeout(once, 3000); el.addEventListener("error", () => { if (t === token) pad = synth(a); }, { once: true }); }
+  }).catch(() => { if (t === token) pad = synth(a); });
+  // precarga la siguiente para que el cambio de disco sea inmediato
+  const i = ALBUMS.indexOf(a), nx = ALBUMS[(i + 1) % ALBUMS.length];
+  if (nx.src) load(nx).catch(() => {});
 }
 
 /* portada como URL para usarla en HTML (widget y controles) */

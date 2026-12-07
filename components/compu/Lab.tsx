@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SnellGlass, SnellGlassGroup, type Glass } from "snell-glass/react";
 import { useLang } from "../Providers";
+import { localize, stripLang } from "@/lib/i18n";
 import "./lab.css";
 
 import { exps, libs, type Exp, type Scene } from "@/lib/lab";
@@ -483,8 +484,9 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
   /* la URL sigue a la foto abierta: /fotos o /fotos/<experimento> */
   useEffect(() => {
     labRoute.path = k === null ? "/fotos" : `/fotos/${exps[k].id}`;
-    if (location.pathname.startsWith("/fotos") && location.pathname !== labRoute.path) history.replaceState(null, "", labRoute.path);
-  }, [k]);
+    const url = localize(labRoute.path, lang);
+    if (stripLang(location.pathname).startsWith("/fotos") && location.pathname !== url) history.replaceState(null, "", url);
+  }, [k, lang]);
   const [side, setSide] = useState<"library" | "favs" | "memories">("library");
   const [cols, setCols] = useState(2);
   const [favs, setFavs] = useState<string[]>([]);

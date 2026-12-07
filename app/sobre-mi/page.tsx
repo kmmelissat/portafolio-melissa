@@ -1,12 +1,8 @@
-import type { Metadata } from "next";
 import Home from "@/components/Home";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Sobre mí",
-  description: "Quién es Melissa Torres, desarrolladora fullstack en El Salvador.",
-  alternates: { canonical: "/sobre-mi" },
-};
+export const metadata = pageMeta("/sobre-mi", "es");
 
 export default function Page() {
-  return <Home app="about" />;
+  return <Home app="about" lang="es" />;
 }

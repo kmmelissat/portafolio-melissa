@@ -15,7 +15,6 @@ export const metadata: Metadata = {
   applicationName: site.name,
   authors: [{ name: "Melissa Torres", url: siteUrl }],
   creator: "Melissa Torres",
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website", url: "/", siteName: `${site.name} · Portafolio`, title: site.title, description: site.description,
     locale: "es_SV", alternateLocale: ["en_US"],
@@ -36,10 +35,10 @@ const jsonLd = {
       jobTitle: "Fullstack Developer", url: siteUrl, image: `${siteUrl}/melissa.jpg`,
       address: { "@type": "PostalAddress", addressCountry: "SV" },
       alumniOf: { "@type": "CollegeOrUniversity", name: "Escuela Superior de Economía y Negocios (ESEN)" },
-      knowsAbout: ["Next.js", "React", "TypeScript", "NestJS", "PostgreSQL", "Flutter", "Tailwind CSS", "Desarrollo web fullstack"],
+      knowsAbout: ["Next.js", "React", "TypeScript", "NestJS", "PostgreSQL", "Flutter", "Tailwind CSS", "Desarrollo web fullstack", "Fullstack web development"],
       sameAs: [links.github, links.linkedin],
     },
-    { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, name: `${site.name} · Portafolio`, inLanguage: ["es", "en"], publisher: { "@id": `${siteUrl}/#person` } },
+    { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, alternateName: "Melissa Torres · Portfolio", name: `${site.name} · Portafolio`, inLanguage: ["es", "en"], publisher: { "@id": `${siteUrl}/#person` } },
   ],
 };
 
