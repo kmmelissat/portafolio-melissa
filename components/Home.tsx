@@ -30,11 +30,11 @@ export default function Home({ slug, app, photo, lang = "es" }: { slug?: string;
             {current.decisions.length > 0 && <ul>{current.decisions.map((d, i) => <li key={i}>{d[lang]}</li>)}</ul>}
             <p>{current.stack.join(", ")}</p>
             {current.url && <a href={current.url} rel="noopener">{current.url}</a>}
-            <a href={localize("/", lang)}>{lang === "es" ? "Melissa Torres, portafolio" : "Melissa Torres, portfolio"}</a>
+            <a href={localize("/", lang)}>{lang === "es" ? "Melissa Solorzano, portafolio" : "Melissa Solorzano, portfolio"}</a>
           </>
         ) : (
           <>
-            <h1>{lang === "es" ? "Melissa Torres, desarrolladora fullstack en El Salvador" : "Melissa Torres, fullstack developer in El Salvador"}</h1>
+            <h1>{lang === "es" ? "Melissa Solorzano, desarrolladora fullstack en El Salvador" : "Melissa Solorzano, fullstack developer in El Salvador"}</h1>
             <p>{ui.aboutText[lang]}</p>
             <h2>{lang === "es" ? "Proyectos" : "Projects"}</h2>
             <p><a href={localize("/", lang === "es" ? "en" : "es")}>{lang === "es" ? "English version" : "Versión en español"}</a></p>

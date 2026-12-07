@@ -117,7 +117,7 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
       <div className="notch" aria-hidden />
       <MenuBar app={current?.name ?? "Finder"} menus={menus} search={() => launch("apps")} />
 
-      <h2 className="sr">Escritorio de Melissa Torres, desarrolladora fullstack</h2>
+      <h2 className="sr">Escritorio de Melissa Solorzano, desarrolladora fullstack</h2>
       <div className="home">
         <Widgets />
         <nav className="icons" aria-label="Proyectos">{web.map(icon)}</nav>

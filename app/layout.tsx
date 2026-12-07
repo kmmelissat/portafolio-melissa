@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   description: site.description,
   keywords: site.keywords,
   applicationName: site.name,
-  authors: [{ name: "Melissa Torres", url: siteUrl }],
-  creator: "Melissa Torres",
+  authors: [{ name: "Melissa Solorzano", url: siteUrl }],
+  creator: "Melissa Solorzano",
   openGraph: {
     type: "website", url: "/", siteName: `${site.name} · Portafolio`, title: site.title, description: site.description,
     locale: "es_SV", alternateLocale: ["en_US"],
@@ -31,14 +31,14 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Person", "@id": `${siteUrl}/#person`, name: "Melissa Torres", alternateName: "Karla Melissa Torres Solorzano",
+      "@type": "Person", "@id": `${siteUrl}/#person`, name: "Melissa Solorzano", alternateName: ["Karla Melissa Torres Solorzano", "Melissa Torres"],
       jobTitle: "Fullstack Developer", url: siteUrl, image: `${siteUrl}/melissa.jpg`,
       address: { "@type": "PostalAddress", addressCountry: "SV" },
       alumniOf: { "@type": "CollegeOrUniversity", name: "Escuela Superior de Economía y Negocios (ESEN)" },
       knowsAbout: ["Next.js", "React", "TypeScript", "NestJS", "PostgreSQL", "Flutter", "Tailwind CSS", "Desarrollo web fullstack", "Fullstack web development"],
       sameAs: [links.github, links.linkedin],
     },
-    { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, alternateName: "Melissa Torres · Portfolio", name: `${site.name} · Portafolio`, inLanguage: ["es", "en"], publisher: { "@id": `${siteUrl}/#person` } },
+    { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, alternateName: "Melissa Solorzano · Portfolio", name: `${site.name} · Portafolio`, inLanguage: ["es", "en"], publisher: { "@id": `${siteUrl}/#person` } },
   ],
 };
 

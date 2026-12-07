@@ -5,12 +5,12 @@ export const siteUrl = (
 ).replace(/\/$/, "");
 
 export const site = {
-  name: "Melissa Torres",
-  title: "Melissa Torres | Desarrolladora Fullstack en El Salvador",
+  name: "Melissa Solorzano",
+  title: "Melissa Solorzano | Desarrolladora Fullstack en El Salvador",
   description:
-    "Portafolio de Melissa Torres, desarrolladora fullstack en El Salvador. Next.js, React, TypeScript, NestJS y Flutter: productos web y móviles como Propi, Boxful y Vogue El Salvador. Fullstack developer portfolio.",
+    "Portafolio de Melissa Solorzano, desarrolladora fullstack en El Salvador. Next.js, React, TypeScript, NestJS y Flutter: productos web y móviles como Propi, Boxful y Vogue El Salvador. Fullstack developer portfolio.",
   keywords: [
-    "Melissa Torres", "Karla Melissa Torres Solorzano", "desarrolladora fullstack", "fullstack developer", "El Salvador",
+    "Melissa Solorzano", "Karla Melissa Torres Solorzano", "Melissa Torres", "desarrolladora fullstack", "fullstack developer", "El Salvador",
     "portafolio", "portfolio", "Next.js", "React", "TypeScript", "NestJS", "Flutter", "desarrolladora web", "frontend developer",
     "Propi", "Boxful", "ESEN",
   ],

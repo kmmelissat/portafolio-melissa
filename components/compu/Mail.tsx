@@ -50,8 +50,8 @@ export default function Mail({ lights }: { lights: React.ReactNode }) {
   const social = [["GitHub", links.github], ["LinkedIn", links.linkedin]].filter(([, href]) => href);
   const boxes = [["inbox", "inbox", mail.inbox[lang], 1], ["drafts", "draft", mail.drafts[lang], draft ? 1 : 0], ["sent", "sent", mail.sentBox[lang], outbox.length]] as const;
   const title = boxes.find((b) => b[0] === box)![2];
-  const row = box === "inbox" ? { who: "Melissa Torres", subject: ui.contactTitle[lang], preview: ui.contactText[lang] }
-    : box === "drafts" && draft ? { who: "Melissa Torres", subject: subject || mail.compose[lang], preview: body } : null;
+  const row = box === "inbox" ? { who: "Melissa Solorzano", subject: ui.contactTitle[lang], preview: ui.contactText[lang] }
+    : box === "drafts" && draft ? { who: "Melissa Solorzano", subject: subject || mail.compose[lang], preview: body } : null;
 
   const message = outbox.find((m) => m.id === picked);
 
@@ -66,7 +66,7 @@ export default function Mail({ lights }: { lights: React.ReactNode }) {
 
       <section className="mList">
         <div className="mBar"><span className="mLights">{lights}</span><strong>{title}</strong></div>
-        {box === "sent" && outbox.length > 0 ? outbox.map((m) => <button key={m.id} type="button" className={`mRow ${m.id === picked ? "" : "off"}`} onClick={() => setPicked(m.id)}><b>Melissa Torres<time>{mail.today[lang]}</time></b><span>{m.subject}</span><small>{m.body}</small></button>)
+        {box === "sent" && outbox.length > 0 ? outbox.map((m) => <button key={m.id} type="button" className={`mRow ${m.id === picked ? "" : "off"}`} onClick={() => setPicked(m.id)}><b>Melissa Solorzano<time>{mail.today[lang]}</time></b><span>{m.subject}</span><small>{m.body}</small></button>)
           : row ? <button type="button" className="mRow" onClick={() => box === "drafts" && setWriting(true)}><b>{row.who}<time>{mail.today[lang]}</time></b><span>{row.subject}</span><small>{row.preview}</small></button> : <p className="mEmpty">{mail.empty[lang]}</p>}
       </section>
 
@@ -78,10 +78,10 @@ export default function Mail({ lights }: { lights: React.ReactNode }) {
           <button type="button" className="wide" onClick={copy}><G d="copy" /><span aria-live="polite">{copied ? ui.copied[lang] : mail.copyAddress[lang]}</span></button>
         </div>
         {box === "sent" && message ? <article>
-          <header><i aria-hidden>✓</i><div><b>{message.subject}</b><span>{mail.delivered[lang]}</span><small>{mail.to[lang]}: Melissa Torres</small></div><time>{mail.today[lang]}</time></header>
+          <header><i aria-hidden>✓</i><div><b>{message.subject}</b><span>{mail.delivered[lang]}</span><small>{mail.to[lang]}: Melissa Solorzano</small></div><time>{mail.today[lang]}</time></header>
           <p className="mText">{message.body}</p>
         </article> : box === "inbox" ? <article>
-          <header><i aria-hidden>MT</i><div><b>Melissa Torres</b><span>{ui.contactTitle[lang]}</span><small>{mail.to[lang]}: {mail.you[lang]}</small></div><time>{mail.today[lang]}</time></header>
+          <header><i aria-hidden>MS</i><div><b>Melissa Solorzano</b><span>{ui.contactTitle[lang]}</span><small>{mail.to[lang]}: {mail.you[lang]}</small></div><time>{mail.today[lang]}</time></header>
           <p>{mail.hello[lang]}</p><p>{ui.contactText[lang]} {mail.invite[lang]}</p>
           <p>{ui.email[lang]}: <a href={`mailto:${links.email}`}>{links.email}</a>{social.map(([name, href]) => <span key={name}><br />{name}: <a href={href} target="_blank" rel="noreferrer">{href.replace(/^https:\/\/(www\.)?/, "")}</a></span>)}</p>
           <p>Melissa</p>
@@ -95,7 +95,7 @@ export default function Mail({ lights }: { lights: React.ReactNode }) {
           <strong>{subject || mail.compose[lang]}</strong>
         </div>
         <p className="mReal"><G d="inbox" /><span>{mail.real[lang]} <b>{links.email}</b></span></p>
-        <p className="mField"><span>{mail.to[lang]}:</span><b>Melissa Torres</b></p>
+        <p className="mField"><span>{mail.to[lang]}:</span><b>Melissa Solorzano</b></p>
         <label className="mField"><span>{mail.subject[lang]}:</span><input required maxLength={150} value={subject} onChange={(e) => setSubject(e.target.value)} /></label>
         <label className="mField"><span>{mail.from[lang]}:</span><input value={from} maxLength={80} onChange={(e) => setFrom(e.target.value)} placeholder={mail.fromHint[lang]} autoComplete="name" /></label>
         <label className="mField"><span>{mail.yourEmail[lang]}:</span><input type="email" required value={email} maxLength={200} onChange={(e) => setEmail(e.target.value)} placeholder={mail.emailHint[lang]} autoComplete="email" /></label>

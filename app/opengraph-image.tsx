@@ -1,6 +1,8 @@
-import { ogImage, ogSize } from "./og";
+import { ogAlt, ogImage, ogSize } from "./og";
 
-export const alt = "Melissa Torres, desarrolladora fullstack en El Salvador";
+export const alt = ogAlt.es;
 export const size = ogSize;
 export const contentType = "image/png";
-export default ogImage;
+export default function Image() {
+  return ogImage("es");
+}
