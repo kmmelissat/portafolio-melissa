@@ -170,7 +170,7 @@ function Ready({ onReady, start }: { onReady: () => void; start: React.RefObject
   return null;
 }
 
-export default function Scene({ progress, onInside, onReady, onFail, onPhone, phoneLabel, cel }: P & { onReady: () => void; onFail: () => void; onPhone?: () => void; phoneLabel?: string }) {
+export default function Scene({ progress, onInside, onReady, onFail, onPhone, phoneLabel, cel, parked }: P & { onReady: () => void; onFail: () => void; onPhone?: () => void; phoneLabel?: string; parked?: boolean }) {
   // en teléfonos y tablets: sin postprocesado y con sombras chicas, para no agotar la GPU
   const [lite] = useState(() => matchMedia("(pointer: coarse)").matches);
   const start = useRef<number | null>(null), light = useMemo(modest, []);
@@ -182,8 +182,10 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
   const lid = useMemo(() => ({ get current() { return cel.current ? 0 : progress.current; } }), [cel, progress]) as React.RefObject<number>;
   // interacciones: guirnalda, música y álbum del tocadiscos
   const { lights, playing, album, toggle, next, prev, toggleLights } = usePlayer();
+  // dentro de la laptop o del cel solo se redibuja si cambia el tamaño de la ventana.
+  // resolución tope 1.25x: en retina, 1.5x casi duplicaba el trabajo de la GPU
   return (
-    <Canvas frameloop={loop} flat shadows="percentage" dpr={[1, 1.5]} camera={{ fov: 32, position: [7, 7, 13] }} eventSource={document.body} eventPrefix="client" onCreated={({ gl, setEvents }) => { setEvents({ enabled: false }); gl.domElement.addEventListener("webglcontextlost", onFail, { once: true }); }}>
+    <Canvas frameloop={loop === "never" ? "never" : parked ? "demand" : "always"} flat shadows="percentage" dpr={[1, 1.25]} camera={{ fov: 32, position: [7, 7, 13] }} eventSource={document.body} eventPrefix="client" onCreated={({ gl, setEvents }) => { setEvents({ enabled: false }); gl.domElement.addEventListener("webglcontextlost", onFail, { once: true }); }}>
       <color attach="background" args={["#f6cdd6"]} />
       <hemisphereLight args={["#fff2ea", "#b9788c", lights ? 0.55 : 0.25]} />
       <directionalLight position={[-6, 7, 3.5]} color={lights ? "#ffe2c4" : "#b9b6e0"} intensity={lights ? 1.35 : 0.55} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.025} shadow-radius={5}>

@@ -16,6 +16,8 @@ const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
 export default function Compu({ media, initial, photo }: { media: Media; initial?: string; photo?: string }) {
   const [inside, setInside] = useState(false), [ready, setReady] = useState(false), [failed, setFailed] = useState(false);
+  /* parked: la cámara ya llegó a la pantalla y no se mueve; el 3D deja de dibujar 60 veces por segundo detrás del escritorio */
+  const [parked, setParked] = useState(false), parkWait = useRef(0);
   const tween = useRef(0);
   /* cel: en pantallas grandes, tocar el iPhone hace el zoom a él. embed: esta página corre dentro de ese iPhone (?cel), sin 3D */
   const celAway = useRef(false), cel = useRef(false), [celOn, setCel] = useState(false), [embed, setEmbed] = useState(false);
@@ -25,6 +27,8 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
     const update = () => {
       const el = track.current!, v = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / (el.offsetHeight - innerHeight)));
       progress.current = v;
+      clearTimeout(parkWait.current);
+      if (v > 0.995) parkWait.current = window.setTimeout(() => setParked(true), 900); else setParked(false);
       stage.current!.style.setProperty("--p", String(v));
       const el2 = stage.current!, f = frame(el2.clientWidth, el2.clientHeight), c = celFrame(el2.clientWidth, el2.clientHeight);
       el2.style.setProperty("--sw", `${f.width}px`); el2.style.setProperty("--sh", `${f.height}px`);
@@ -119,7 +123,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
         </picture>}
         {/* tres puntitos mientras carga el 3D, encima de la foto */}
         {!failed && <div className={`cLoad ${ready ? "done" : ""}`} role="status" aria-live="polite"><span /><span /><span /><b className="sr">{lang === "es" ? "Cargando" : "Loading"}</b></div>}
-        {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} cel={cel} onPhone={() => { if (progress.current <= 0.15) go(true, true); }} phoneLabel={lang === "es" ? "Ver versión móvil" : "View mobile version"} /></SafeScene></div>}
+        {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} cel={cel} parked={parked} onPhone={() => { if (progress.current <= 0.15) go(true, true); }} phoneLabel={lang === "es" ? "Ver versión móvil" : "View mobile version"} /></SafeScene></div>}
         {!failed && <TurntableTip show={ready && !inside} />}
         <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready || celOn} hidden={failed}>
           <p className="sr">Portafolio de Melissa Solorzano</p>
