@@ -17,8 +17,8 @@ const copy = {
     hectares: "hectáreas de bosque", hectaresText: "Cada cuadrito es una. Pasá el cursor para verlas reverdecer.",
     album: "Vecinos del parque", flip: "Tocá una foto para voltearla",
     cards: [["torogoz", "Torogoz", "El ave nacional de El Salvador."], ["mapache", "Mapache", "Experto en abrir lo que no debe."], ["parque", "El parque", "Sombra, senderos y aire fresco."]],
-    steps: [["Grid", "12 columnas y mucho aire: la página se arma como una revista."], ["Paleta", "Verdes que crecen, menta de fondo y un naranja que solo grita en las alertas."], ["Tipografía", "Climate Crisis para gritar, Cause para conversar."], ["Componentes", "Hero, ticker, números, problemas y llamados a actuar: piezas que se repiten."], ["Final", "Todo junto: una landing que se siente movimiento, no folleto."]],
-    designTitle: "Cómo la diseñé", hero: "Salvemos El Espino", people: "personas unidas", sign: "Firma la petición", numbers: "Los números no mienten", problem: "El problema",
+    steps: [["Grid", "12 columnas y mucho aire: la página se arma como una revista."], ["Paleta", "Verdes que crecen, menta de fondo y un naranja que solo grita en las alertas."], ["Tipografía", "Climate Crisis para gritar, Cause para conversar."], ["Componentes", "Hero, ticker, números, problemas y llamados a actuar: piezas que se repiten."], ["Movimiento", "GSAP en toda la página: letras que brotan, contadores, un ticker que sigue tu scroll y stickers que se arrastran."], ["Final", "Todo junto: una landing que se siente movimiento, no folleto."]],
+    designTitle: "Cómo la diseñé", hero: "Salvemos El Espino", people: "personas unidas", sign: "Firma la petición", numbers: "Los números no mienten", problem: "Lo que está en juego",
     probCards: ["Crisis hídrica", "Calidad del aire", "Isla de calor"],
     stamp: "Aviso importante", made: "Cómo está hecho", visit: "Ver la landing",
   },
@@ -27,8 +27,8 @@ const copy = {
     hectares: "hectares of forest", hectaresText: "Each square is one. Hover to watch them turn green.",
     album: "Park neighbors", flip: "Tap a photo to flip it",
     cards: [["torogoz", "Torogoz", "El Salvador's national bird."], ["mapache", "Raccoon", "Expert at opening what it shouldn't."], ["parque", "The park", "Shade, trails and fresh air."]],
-    steps: [["Grid", "12 columns and lots of air: the page is laid out like a magazine."], ["Palette", "Greens that grow, a mint background and an orange that only shouts in alerts."], ["Typography", "Climate Crisis to shout, Cause to talk."], ["Components", "Hero, ticker, numbers, problems and calls to action: pieces that repeat."], ["Final", "All together: a landing that feels like a movement, not a brochure."]],
-    designTitle: "How I designed it", hero: "Salvemos El Espino", people: "people united", sign: "Sign the petition", numbers: "Numbers don't lie", problem: "The problem",
+    steps: [["Grid", "12 columns and lots of air: the page is laid out like a magazine."], ["Palette", "Greens that grow, a mint background and an orange that only shouts in alerts."], ["Typography", "Climate Crisis to shout, Cause to talk."], ["Components", "Hero, ticker, numbers, problems and calls to action: pieces that repeat."], ["Motion", "GSAP across the page: sprouting letters, counters, a ticker that follows your scroll and draggable stickers."], ["Final", "All together: a landing that feels like a movement, not a brochure."]],
+    designTitle: "How I designed it", hero: "Salvemos El Espino", people: "people united", sign: "Sign the petition", numbers: "Numbers don't lie", problem: "What's at stake",
     probCards: ["Water crisis", "Air quality", "Heat island"],
     stamp: "Important notice", made: "How it's made", visit: "See the landing page",
   },
@@ -76,9 +76,16 @@ export default function Espino() {
       d.from(q(".espMock [data-b]"), { opacity: 0, scale: 0.85, y: 30, stagger: 0.06, duration: 0.4, ease: "back.out(1.6)" }, 3)
         .to(q(".espMock"), { "--skin": 1, duration: 0.5, ease: "none" }, 4)
         .to(q(".espCols"), { opacity: 0, duration: 0.3 }, 4);
-      step(4, 4);
-      d.from(q(".espMock img"), { clipPath: "inset(0 100% 0 0)", stagger: 0.08, duration: 0.4, ease: "power3.inOut" }, 4.1)
-        .fromTo(q(".espMock"), { scale: 1 }, { scale: 1.04, duration: 0.5 }, 4.5);
+      step(4, 4.6);
+      d.fromTo(q(".espMock .mBar"), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "none" }, 4.6)
+        .from(q(".espMock .mHero strong"), { yPercent: 70, scaleY: 0.3, opacity: 0, transformOrigin: "50% 100%", duration: 0.4, ease: "back.out(2.4)" }, 4.6)
+        .to(q(".espMock .mTicker span"), { xPercent: -30, skewX: -12, duration: 0.6 }, 4.7)
+        .to(q(".espMock .mTicker span"), { skewX: 0, duration: 0.2 }, 5.3)
+        .from(q(".espMock .mNums i"), { scale: 0, rotation: -20, stagger: 0.08, duration: 0.35, ease: "back.out(3)" }, 4.8)
+        .from(q(".espMock .mCards i"), { rotationX: -90, transformOrigin: "50% 0", stagger: 0.08, duration: 0.35 }, 5);
+      step(5, 5.6);
+      d.from(q(".espMock img"), { clipPath: "inset(0 100% 0 0)", stagger: 0.08, duration: 0.4, ease: "power3.inOut" }, 5.6)
+        .fromTo(q(".espMock"), { scale: 1 }, { scale: 1.04, duration: 0.5 }, 6);
 
       /* 3. las 91 hectáreas reverdecen en desorden y el número cuenta */
       const n = { v: 0 }, out = q(".espStory h2 b")[0];
@@ -128,7 +135,7 @@ export default function Espino() {
           <div className="espPalette">{palette.map(([hex, name]) => <span key={hex} className="espSwatch" style={{ background: hex }}><b>{name}</b>{hex}</span>)}</div>
           <div className="espType"><span className="espTypeA">Aa</span><span className="espTypeLabel">Climate Crisis</span><span className="espTypeB">Aa</span><span className="espTypeLabel">Cause</span></div>
           <div className="espMock">
-            <div data-b className="mNav"><img src="/compu/icons/espino.png" alt="" /><i /><i /><i /><em>{c.sign}</em></div>
+            <div data-b className="mNav"><img src="/compu/icons/espino.png" alt="" /><i /><i /><i /><em>{c.sign}</em><span className="mBar" /></div>
             <div data-b className="mHero"><small>185k+ {c.people}</small><strong>{c.hero}</strong><em>✍ {c.sign}</em></div>
             <div data-b className="mPhotos"><img src="/shots/espino/parque.jpg" alt="" /><img src="/shots/espino/torogoz.jpg" alt="" /><img src="/shots/espino/mapache.jpg" alt="" /></div>
             <div data-b className="mTicker"><span>{ticker.repeat(3)}</span></div>

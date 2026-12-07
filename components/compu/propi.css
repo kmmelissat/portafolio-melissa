@@ -117,3 +117,12 @@
 .pv.propi .pTile{padding:1.2rem}
 }
 @media (hover:none){.pv.propi button:hover{translate:none}}
+
+/* ===== Propi Rockstar ===== */
+.pStar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:5cqw;align-items:center;padding:12cqh 6cqw;background:radial-gradient(60cqw 50cqh at 20% 50%,#5fcb8733,transparent 70%),#06170f;color:var(--c)}
+.pv.propi .pStarPic{margin:0;overflow:hidden;border-radius:24px;aspect-ratio:1057/1121;box-shadow:0 40px 70px -30px #000c,0 0 0 1px #5fcb8740;rotate:-2deg}
+.pStarTxt{display:grid;gap:1rem}.pStarTxt small{font-size:.75rem;letter-spacing:.24em;text-transform:uppercase;color:var(--g)}
+.pv.propi .pStarTxt h2{font-size:clamp(2.2rem,6cqw,5rem);line-height:.95;color:var(--g)}.pStarTxt h2 b{display:inline-block;rotate:-10deg}
+.pStarTxt p{font-size:clamp(1rem,1.6cqw,1.3rem);opacity:.85}
+.pv.propi .pStarTxt ul{display:grid;gap:.7rem;margin:0;padding:0;list-style:none}.pStarTxt li{padding:.9rem 1.1rem;border:1.5px solid #5fcb8755;border-radius:16px;font-size:clamp(.95rem,1.4cqw,1.15rem);line-height:1.4}.pStarTxt li strong{color:var(--g)}
+@container (max-width:700px){.pStar{grid-template-columns:1fr;padding:9cqh 6cqw}}

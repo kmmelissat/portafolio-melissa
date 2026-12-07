@@ -2,11 +2,11 @@
 /* Laboratorio: experimentos con vidrio líquido real (snell-glass, refracción por ley de Snell en WebGL2).
    Solo se monta el experimento activo, así no pasamos el límite de contextos WebGL del navegador. */
 import { useEffect, useRef, useState } from "react";
-import { SnellGlass, SnellGlassGroup } from "snell-glass/react";
+import { SnellGlass, SnellGlassGroup, type Glass } from "snell-glass/react";
 import { useLang } from "../Providers";
 import "./lab.css";
 
-import { exps, type Exp, type Scene } from "@/lib/lab";
+import { exps, libs, type Exp, type Scene } from "@/lib/lab";
 
 type Lang = "es" | "en";
 
@@ -27,7 +27,7 @@ function Backdrop({ scene, live = true }: { scene: Scene; live?: boolean }) {
     const cv = ref.current!, ctx = cv.getContext("2d")!;
     const still = !live || matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
-    const size = () => { const d = scene === "marquee" || scene === "dots" ? Math.min(devicePixelRatio, 1.5) : 0.5; cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; };
+    const size = () => { const d = scene === "marquee" || scene === "dots" || scene === "bokeh" || scene === "grid" ? Math.min(devicePixelRatio, 1.5) : 0.5; cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; };
     const draw = (t: number) => {
       const w = cv.width, h = cv.height, m = Math.max(w, h);
       ctx.filter = "none"; ctx.globalAlpha = 1;
@@ -62,6 +62,32 @@ function Backdrop({ scene, live = true }: { scene: Scene; live?: boolean }) {
           ctx.fillStyle = `hsl(${350 - d * 120} 90% ${62 + s * 12}%)`; ctx.globalAlpha = 0.2 + s * 0.8;
           ctx.beginPath(); ctx.arc(x, y, gap * (0.1 + s * 0.24), 0, 7); ctx.fill();
         }
+      } else if (scene === "bokeh") {
+        /* ciudad de noche desenfocada: luces que respiran detrás de la ventana */
+        const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0b0a1a"); g.addColorStop(1, "#2a1230");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        const cols = ["#fb9d9c", "#fcefb6", "#ffb37a", "#ff6fb1", "#7fb4ff", "#ffe2cf"];
+        for (let i = 0; i < 46; i++) {
+          const x = ((i * 137.5) % 100) / 100 * w + Math.sin(t * 0.0002 + i) * m * 0.01, y = h * (0.25 + (((i * 61) % 70) / 100)), r = m * (0.012 + ((i * 7) % 5) * 0.009);
+          const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, cols[i % 6]); rg.addColorStop(0.7, cols[i % 6]); rg.addColorStop(1, "transparent");
+          ctx.globalAlpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.0012 + i * 2.3)); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else if (scene === "grid") {
+        /* mosaico de colores con regla: ideal para ver cuánto aumenta la lupa */
+        const cell = m * 0.06, ox = (t * 0.012) % cell, oy = (t * 0.008) % cell, tones = ["#fb9d9c", "#fcefb6", "#ffe2cf", "#b9a4ff", "#9fd8ff", "#a8f0d4", "#ffc2dd"];
+        ctx.fillStyle = "#fffaf9"; ctx.fillRect(0, 0, w, h);
+        ctx.font = `600 ${cell * 0.22}px ui-monospace, Menlo, monospace`; ctx.textBaseline = "top";
+        for (let j = -1; j * cell < h + cell; j++) for (let i = -1; i * cell < w + cell; i++) {
+          const gi = i + Math.floor(t * 0.012 / cell), gj = j + Math.floor(t * 0.008 / cell), x = i * cell - ox, y = j * cell - oy, hsh = Math.abs((gi * 73856093) ^ (gj * 19349663)) % 11;
+          if (hsh < 7) { ctx.fillStyle = tones[hsh]; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.roundRect(x + 3, y + 3, cell - 6, cell - 6, cell * 0.22); ctx.fill(); }
+          else if (hsh === 8) { ctx.fillStyle = "#1c1c1e"; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x + cell / 2, y + cell / 2, cell * 0.18, 0, 7); ctx.fill(); }
+          ctx.globalAlpha = 0.45; ctx.fillStyle = "#1c1c1e"; ctx.fillText(`${(gi + 26) % 26 >= 0 ? String.fromCharCode(65 + ((gi % 26) + 26) % 26) : ""}${gj}`, x + cell * 0.14, y + cell * 0.12);
+        }
+        ctx.globalAlpha = 0.15; ctx.strokeStyle = "#1c1c1e"; ctx.lineWidth = 1;
+        for (let x = -ox; x < w; x += cell) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = -oy; y < h; y += cell) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        ctx.globalAlpha = 1;
       } else if (scene === "sunset") {
         /* cielo, sol con halo, mar con reflejo que titila y algunas estrellas */
         const hz = h * 0.64;
@@ -107,26 +133,87 @@ function Backdrop({ scene, live = true }: { scene: Scene; live?: boolean }) {
   return <canvas ref={ref} className="lab-bg" aria-hidden />;
 }
 
+/* ---------- motor común: un solo rAF, sin renders de React por cada movimiento ---------- */
+const DPR = 1.25; /* el vidrio grande a DPR 2 era lo que trababa todo */
+type Ptr = { x: number; y: number; in: boolean; down: boolean };
+function useLoop(area: React.RefObject<HTMLElement | null>, tick: (t: number, dt: number, p: Ptr, w: number, h: number) => void, onTap?: (p: Ptr) => void) {
+  const fn = useRef(tick); fn.current = tick;
+  const tap = useRef(onTap); tap.current = onTap;
+  useEffect(() => {
+    const el = area.current!, p: Ptr = { x: el.clientWidth / 2, y: el.clientHeight / 2, in: false, down: false };
+    let raf = 0, last = performance.now(), box = el.getBoundingClientRect();
+    const ro = new ResizeObserver(() => { box = el.getBoundingClientRect(); }); ro.observe(el);
+    const at = (e: PointerEvent) => { box = el.getBoundingClientRect(); p.x = e.clientX - box.left; p.y = e.clientY - box.top; p.in = true; };
+    const mv = (e: PointerEvent) => at(e), dn = (e: PointerEvent) => { at(e); p.down = true; tap.current?.(p); };
+    const up = () => { p.down = false; }, lv = () => { p.in = false; p.down = false; };
+    el.addEventListener("pointermove", mv); el.addEventListener("pointerdown", dn); el.addEventListener("pointerup", up); el.addEventListener("pointerleave", lv); el.addEventListener("pointercancel", lv);
+    const loop = (t: number) => { const dt = Math.min(2.5, (t - last) / 16.67); last = t; fn.current(t, dt, p, el.clientWidth, el.clientHeight); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); el.removeEventListener("pointermove", mv); el.removeEventListener("pointerdown", dn); el.removeEventListener("pointerup", up); el.removeEventListener("pointerleave", lv); el.removeEventListener("pointercancel", lv); };
+  }, [area]);
+}
+/* coloca una forma centrada en (x,y) con tamaño w×h, sin tocar React */
+const place = (el: HTMLElement | null, x: number, y: number, w: number, h = w) => {
+  if (!el) return; el.style.width = `${w}px`; el.style.height = `${h}px`; el.style.transform = `translate3d(${x - w / 2}px,${y - h / 2}px,0)`;
+};
+
 /* ---------- 01 · Lente ---------- */
+const tints = [["", "—"], ["rgba(251,157,156,.35)", ""], ["rgba(252,239,182,.4)", ""], ["rgba(10,124,255,.3)", ""], ["rgba(123,69,230,.35)", ""], ["rgba(62,224,176,.3)", ""]] as const;
+const shapes = [["circle", 999, 190, 190], ["pill", 999, 280, 130], ["squircle", 56, 200, 200], ["card", 28, 260, 170]] as const;
 function Lens({ root, lang }: { root: HTMLElement; lang: Lang }) {
-  const c = ui[lang];
-  const [ior, setIor] = useState(1.6), [frost, setFrost] = useState(0), [disp, setDisp] = useState(0.28);
-  const [pos, setPos] = useState({ x: 0, y: 0 }), [held, setHeld] = useState(false), [wob, setWob] = useState(0);
-  const from = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
+  const c = ui[lang], es = lang === "es";
+  const [o, setO] = useState({ ior: 1.6, frost: 0, dispersion: 0.28, depth: 80, bezel: 60, shine: 1, saturation: 1.1, lightAngle: -33 });
+  const [tint, setTint] = useState(""), [profile, setProfile] = useState<"squircle" | "circle" | "chamfer">("squircle"), [tone, setTone] = useState<"light" | "dark">("light");
+  const [shape, setShape] = useState(0), [tab, setTab] = useState(0);
+  const set = (k: keyof typeof o) => (n: number) => setO((v) => ({ ...v, [k]: n }));
+  const [held, setHeld] = useState(false), [wob, setWob] = useState(0);
+  const glass = useRef<Glass | null>(null), el = useRef<HTMLElement | null>(null);
+  const st = useRef({ x: 0, y: 0, tx: 0, ty: 0, px: 0, py: 0, ox: 0, oy: 0, drag: false, raf: 0 });
+  const step = () => {
+    const s = st.current; s.x += (s.tx - s.x) * 0.35; s.y += (s.ty - s.y) * 0.35;
+    if (el.current) el.current.style.translate = `${s.x}px ${s.y}px`;
+    glass.current?.render();
+    s.raf = Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) > 0.3 || s.drag ? requestAnimationFrame(step) : 0;
+  };
+  const kick = () => { if (!st.current.raf) st.current.raf = requestAnimationFrame(step); };
+  useEffect(() => () => cancelAnimationFrame(st.current.raf), []);
+  /* presets: un clic cambia todo */
+  const looks: [string, Partial<typeof o>, string, typeof profile][] = [
+    [es ? "Agua" : "Water", { ior: 1.33, frost: 0, dispersion: 0.1, depth: 50, bezel: 50, shine: 0.8 }, "rgba(10,124,255,.18)", "circle"],
+    [es ? "Diamante" : "Diamond", { ior: 2.4, frost: 0, dispersion: 0.6, depth: 140, bezel: 80, shine: 2 }, "", "chamfer"],
+    [es ? "Hielo" : "Ice", { ior: 1.31, frost: 0.55, dispersion: 0.2, depth: 70, bezel: 60, shine: 1.4 }, "rgba(200,230,255,.25)", "squircle"],
+    [es ? "Ámbar" : "Amber", { ior: 1.55, frost: 0.15, dispersion: 0.15, depth: 90, bezel: 70, saturation: 1.6 }, "rgba(255,170,60,.4)", "squircle"],
+  ];
+  const [, rad, w, h] = shapes[shape];
   return <>
-    <SnellGlass className={`lab-lens ${held ? "lx-held" : ""}`} key={wob} preset="lens" backdrop={root} ior={ior} frost={frost} dispersion={disp}
-      style={{ translate: `${pos.x}px ${pos.y}px` }} aria-label={c.drag}
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); from.current = { ...pos, px: e.clientX, py: e.clientY }; setHeld(true); }}
-      onPointerMove={(e) => { const f = from.current; if (f) setPos({ x: f.x + e.clientX - f.px, y: f.y + e.clientY - f.py }); }}
-      onPointerUp={() => { from.current = null; setHeld(false); }} onPointerCancel={() => { from.current = null; setHeld(false); }}>
+    <SnellGlass ref={(g) => { glass.current = g; el.current = g?.element ?? null; }} className={`lab-lens ${held ? "lx-held" : ""}`} key={wob} preset="lens" backdrop={root} {...o} tint={tint || undefined} bezelProfile={profile} tone={tone} radius={Math.min(rad, h / 2)} maxDpr={DPR} aria-label={c.drag}
+      style={{ width: w, height: h, borderRadius: Math.min(rad, h / 2), left: `calc(50% - ${w / 2}px)` }}
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); const s = st.current; Object.assign(s, { drag: true, px: e.clientX, py: e.clientY, ox: s.tx, oy: s.ty }); setHeld(true); kick(); }}
+      onPointerMove={(e) => { const s = st.current; if (s.drag) { s.tx = s.ox + e.clientX - s.px; s.ty = s.oy + e.clientY - s.py; } }}
+      onPointerUp={() => { st.current.drag = false; setHeld(false); }} onPointerCancel={() => { st.current.drag = false; setHeld(false); }}>
       <span>{c.drag}</span>
     </SnellGlass>
-    <div className="lab-orbit"><SnellGlass className="lab-moon" preset="lens" backdrop={root} depth={60} bezel={40} /></div>
-    <SnellGlass className="lab-panel lx-rise" preset="panel" backdrop={root} tone="dark">
-      <Slider label={c.ior} min={1} max={2.4} value={ior} set={setIor} />
-      <Slider label={c.frost} min={0} max={1} value={frost} set={setFrost} />
-      <Slider label={c.disp} min={0} max={0.6} value={disp} set={setDisp} />
-      <button className="lab-chip" onClick={() => { setPos({ x: 0, y: 0 }); setWob((w) => w + 1); }}>↺</button>
+    <div className="lab-orbit"><SnellGlass className="lab-moon" preset="lens" backdrop={root} depth={60} bezel={40} maxDpr={1} /></div>
+    <SnellGlass className="lab-panel lx-rise lx-lenspanel" preset="panel" backdrop={root} tone="dark" maxDpr={1}>
+      <div className="lx-tabs">{[es ? "Luz" : "Light", es ? "Forma" : "Shape", "Looks"].map((x, i) => <button key={x} className={tab === i ? "on" : ""} onClick={() => setTab(i)}>{x}</button>)}</div>
+      {tab === 0 && <>
+        <Slider label={c.ior} min={1} max={2.4} value={o.ior} set={set("ior")} />
+        <Slider label={c.frost} min={0} max={1} value={o.frost} set={set("frost")} />
+        <Slider label={c.disp} min={0} max={0.8} value={o.dispersion} set={set("dispersion")} />
+        <Slider label={es ? "Brillo" : "Shine"} min={0} max={2.5} value={o.shine} set={set("shine")} />
+        <Slider label={es ? "Saturación" : "Saturation"} min={0} max={2} value={o.saturation} set={set("saturation")} />
+        <Slider label={es ? "Ángulo de luz" : "Light angle"} min={-180} max={180} value={o.lightAngle} set={set("lightAngle")} />
+      </>}
+      {tab === 1 && <>
+        <div className="lx-seg">{shapes.map(([n], i) => <button key={n} className={shape === i ? "on" : ""} onClick={() => setShape(i)}>{n}</button>)}</div>
+        <div className="lx-seg">{(["squircle", "circle", "chamfer"] as const).map((n) => <button key={n} className={profile === n ? "on" : ""} onClick={() => setProfile(n)}>{n}</button>)}</div>
+        <Slider label={es ? "Grosor" : "Depth"} min={10} max={160} value={o.depth} set={set("depth")} />
+        <Slider label={es ? "Bisel" : "Bezel"} min={6} max={95} value={o.bezel} set={set("bezel")} />
+        <div className="lx-seg">{(["light", "dark"] as const).map((n) => <button key={n} className={tone === n ? "on" : ""} onClick={() => setTone(n)}>{n === "light" ? (es ? "Claro" : "Light") : (es ? "Oscuro" : "Dark")}</button>)}</div>
+        <div className="lx-swatches">{tints.map(([t]) => <button key={t} aria-label={t || "none"} className={tint === t ? "on" : ""} style={{ background: t || "transparent" }} onClick={() => setTint(t)}>{t ? "" : "∅"}</button>)}</div>
+      </>}
+      {tab === 2 && <div className="lx-looks">{looks.map(([n, v, t, p]) => <button key={n} onClick={() => { setO((x) => ({ ...x, saturation: 1.1, ...v })); setTint(t); setProfile(p); }}>{n}</button>)}</div>}
+      <button className="lab-chip" onClick={() => { Object.assign(st.current, { x: 0, y: 0, tx: 0, ty: 0 }); setO({ ior: 1.6, frost: 0, dispersion: 0.28, depth: 80, bezel: 60, shine: 1, saturation: 1.1, lightAngle: -33 }); setTint(""); setProfile("squircle"); setShape(0); setWob((w) => w + 1); }}>↺</button>
     </SnellGlass>
   </>;
 }
@@ -136,38 +223,74 @@ function Slider({ label, min, max, value, set }: { label: string; min: number; m
     <input type="range" min={min} max={max} step={0.01} value={value} onChange={(e) => set(+e.target.value)} style={{ "--p": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties} /></label>;
 }
 
-/* ---------- 02 · Gotas ---------- */
+/* ---------- 02 · Cometa: una serpiente de mercurio que persigue el puntero; presioná para inflarla, soltá y se desarma ---------- */
 function Drops({ root }: { root: HTMLElement }) {
-  const [p, setP] = useState<{ x: number; y: number } | null>(null), [down, setDown] = useState(false);
+  const N = 16;
+  const area = useRef<HTMLDivElement>(null), glass = useRef<Glass | null>(null), els = useRef<(HTMLElement | null)[]>([]);
+  const seg = useRef<{ x: number; y: number; vx: number; vy: number; free: number }[] | null>(null), grow = useRef(0);
+  useLoop(area, (t, dt, p, w, h) => {
+    if (!seg.current) seg.current = Array.from({ length: N }, () => ({ x: w / 2, y: h / 2, vx: 0, vy: 0, free: 0 }));
+    const S = seg.current, m = Math.min(w, h);
+    /* sin puntero dibuja una flor */
+    const a = t * 0.0011, rr = m * 0.3 * Math.cos(a * 2.5);
+    const tx = p.in ? p.x : w / 2 + Math.cos(a) * rr, ty = p.in ? p.y : h / 2 + Math.sin(a) * rr;
+    grow.current += ((p.down ? 1 : 0) - grow.current) * 0.08 * dt;
+    S.forEach((s, i) => {
+      if (s.free > 0) { /* suelta: vuela, frena y vuelve a la fila */
+        s.free -= 0.012 * dt; s.vx *= Math.pow(0.95, dt); s.vy *= Math.pow(0.95, dt);
+      } else if (i === 0) {
+        s.vx = (s.vx + (tx - s.x) * 0.09 * dt) * Math.pow(0.75, dt); s.vy = (s.vy + (ty - s.y) * 0.09 * dt) * Math.pow(0.75, dt);
+      } else {
+        const q = S[i - 1], k = 0.32 + grow.current * 0.3;
+        s.vx = (s.vx + (q.x - s.x) * k * dt) * Math.pow(0.55, dt); s.vy = (s.vy + (q.y - s.y) * k * dt) * Math.pow(0.55, dt);
+      }
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      const base = 64 * Math.pow(0.86, i) + 8, wave = 1 + Math.sin(t * 0.008 - i * 0.7) * 0.12, big = 1 + grow.current * (i === 0 ? 1.1 : 0.4);
+      const st = Math.min(0.5, Math.hypot(s.vx, s.vy) * 0.015), r = base * wave * big;
+      place(els.current[i], s.x, s.y, r * (1 + st), r * (1 - st * 0.35));
+    });
+    glass.current?.render();
+  }, () => {});
+  useEffect(() => {
+    const a = area.current!;
+    /* al soltar, la cola explota en gotas que vuelven */
+    const up = () => seg.current?.forEach((s, i) => { if (i) { const g = Math.random() * 7; s.vx += Math.cos(g) * (8 + i); s.vy += Math.sin(g) * (8 + i); s.free = 0.5 + Math.random() * 0.5; } });
+    a.addEventListener("pointerup", up); return () => a.removeEventListener("pointerup", up);
+  }, []);
   return (
-    <div className="lab-drops" onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); setP({ x: e.clientX - b.left, y: e.clientY - b.top }); }}
-      onPointerDown={() => setDown(true)} onPointerUp={() => setDown(false)} onPointerLeave={() => { setP(null); setDown(false); }}>
-      <SnellGlassGroup className="lab-drops-glass" backdrop={root} merge={46} ior={1.45} depth={46} bezel={34} dispersion={0.22} wash={0.12}>
-        {[0, 1, 2, 3, 4, 5].map((i) => <i key={i} data-glass-shape className="lx-drop" style={{ "--i": i } as React.CSSProperties} />)}
-        <i data-glass-shape className={`lx-drop lx-leader ${down ? "lx-big" : ""}`} style={p ? { left: p.x, top: p.y } : undefined} />
+    <div className="lab-drops" ref={area}>
+      <SnellGlassGroup ref={glass} className="lab-drops-glass" backdrop={root} merge={40} ior={1.55} depth={50} bezel={36} dispersion={0.5} wash={0.08} shine={1.6} maxDpr={DPR}>
+        {Array.from({ length: N }, (_, i) => <i key={i} data-glass-shape className="lx-blob" ref={(n) => { els.current[i] = n; }} />)}
       </SnellGlassGroup>
     </div>
   );
 }
 
 /* ---------- 03 · Isla ---------- */
-const states = ["idle", "music", "timer", "call"] as const;
+const states = ["idle", "music", "timer", "call", "nav", "charge", "face", "record", "airdrop"] as const;
 function Island({ root, lang }: { root: HTMLElement; lang: Lang }) {
-  const [k, setK] = useState(1);
+  const es = lang === "es";
+  const [k, setK] = useState(1), [auto, setAuto] = useState(true);
   const [sec, setSec] = useState(0);
-  useEffect(() => { const a = setInterval(() => setK((x) => (x + 1) % states.length), 3200); return () => clearInterval(a); }, [k]);
+  useEffect(() => { if (!auto) return; const a = setInterval(() => setK((x) => (x + 1) % states.length), 3400); return () => clearInterval(a); }, [k, auto]);
   useEffect(() => { const a = setInterval(() => setSec((s) => s + 1), 1000); return () => clearInterval(a); }, []);
   const s = states[k], mm = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
   return (
     <div className="lab-island-wrap">
-      <SnellGlass as="button" className={`lab-island s-${s}`} preset="nav" tone="dark" backdrop={root} interactive wash={0.7} onClick={() => setK((x) => (x + 1) % states.length)} aria-label="Island">
+      <SnellGlass as="button" className={`lab-island s-${s}`} preset="nav" tone="dark" backdrop={root} interactive wash={0.7} maxDpr={DPR} onClick={() => setK((x) => (x + 1) % states.length)} aria-label="Island">
         <div className="lx-isl" key={s}>
-          {s === "music" && <><i className="lx-art" /><div><b>Glass Hearts</b><small>Snell & the Light</small></div><span className="lx-eq">{[0, 1, 2, 3, 4].map((n) => <i key={n} style={{ "--n": n } as React.CSSProperties} />)}</span></>}
+          {s === "music" && <><i className="lx-art" /><div><b>Glass Hearts</b><small>Snell & the Light</small><i className="lx-prog" /></div><span className="lx-eq">{[0, 1, 2, 3, 4].map((n) => <i key={n} style={{ "--n": n } as React.CSSProperties} />)}</span></>}
           {s === "timer" && <><span className="lx-dot" /><b className="lx-mono">{mm}</b></>}
-          {s === "call" && <><i className="lx-avatar">M</i><div><small>{lang === "es" ? "Llamada entrante" : "Incoming call"}</small><b>Meli</b></div><span className="lx-btns"><i className="lx-no">✕</i><i className="lx-yes">✆</i></span></>}
+          {s === "call" && <><i className="lx-avatar">M</i><div><small>{es ? "Llamada entrante" : "Incoming call"}</small><b>Meli</b></div><span className="lx-btns"><i className="lx-no">✕</i><i className="lx-yes">✆</i></span></>}
+          {s === "nav" && <><i className="lx-turn">↱</i><div><b>200 m</b><small>{es ? "Gira a la derecha · Av. Luz" : "Turn right · Light Ave"}</small></div><small className="lx-eta">4 min</small></>}
+          {s === "charge" && <><small>{es ? "Cargando" : "Charging"}</small><span className="lx-batt"><i /></span><b className="lx-green">82%</b></>}
+          {s === "face" && <span className="lx-face"><svg viewBox="0 0 40 40"><path d="M4 12V8a4 4 0 0 1 4-4h4M28 4h4a4 4 0 0 1 4 4v4M36 28v4a4 4 0 0 1-4 4h-4M12 36H8a4 4 0 0 1-4-4v-4" /><path className="lx-check" d="M13 21l5 5 9-11" /></svg></span>}
+          {s === "record" && <><span className="lx-rec" /><span className="lx-wave">{Array.from({ length: 14 }, (_, n) => <i key={n} style={{ "--n": n } as React.CSSProperties} />)}</span><b className="lx-mono">{mm}</b></>}
+          {s === "airdrop" && <><span className="lx-radar"><i /><i /><i /></span><div><small>AirDrop</small><b>{es ? "Enviando a Meli…" : "Sending to Meli…"}</b></div><span className="lx-ring" /></>}
         </div>
       </SnellGlass>
-      <div className="lab-steps">{states.map((x, i) => <i key={x} className={i === k ? "on" : ""} />)}</div>
+      <div className="lab-steps">{states.map((x, i) => <button key={x} aria-label={x} className={i === k ? "on" : ""} onClick={() => { setK(i); setAuto(false); }} />)}
+        <button className="lx-auto" onClick={() => setAuto((a) => !a)}>{auto ? "❚❚" : "▶"}</button></div>
     </div>
   );
 }
@@ -191,39 +314,147 @@ function Prisms({ root }: { root: HTMLElement }) {
   );
 }
 
-/* ---------- 05 · Lupa ---------- */
+/* ---------- 05 · Lupa lanzable: agarrala, tirala y rebota contra los bordes aplastándose ---------- */
 function Magnifier({ root }: { root: HTMLElement }) {
-  const [p, setP] = useState({ x: 0, y: 0 }), [on, setOn] = useState(false), [down, setDown] = useState(false);
+  const area = useRef<HTMLDivElement>(null), glass = useRef<Glass | null>(null), el = useRef<HTMLElement | null>(null), lbl = useRef<HTMLElement>(null);
+  const s = useRef({ x: -1, y: 0, vx: 7, vy: -4, zoom: 1.9, z: 1.9, grab: false, ox: 0, oy: 0, px: 0, py: 0, sqx: 0, sqy: 0, spin: 0 });
+  useEffect(() => {
+    const a = area.current!;
+    const wh = (e: WheelEvent) => { e.preventDefault(); s.current.zoom = Math.max(1.2, Math.min(2.6, s.current.zoom - e.deltaY * 0.002)); };
+    const up = () => { s.current.grab = false; };
+    a.addEventListener("wheel", wh, { passive: false }); a.addEventListener("pointerup", up); a.addEventListener("pointerleave", up);
+    return () => { a.removeEventListener("wheel", wh); a.removeEventListener("pointerup", up); a.removeEventListener("pointerleave", up); };
+  }, []);
+  useLoop(area, (t, dt, p, w, h) => {
+    const q = s.current, R = 95; if (q.x < 0) { q.x = w / 2; q.y = h / 2; }
+    if (q.grab) {
+      const nx = p.x - q.ox, ny = p.y - q.oy; q.vx = (nx - q.x) / dt; q.vy = (ny - q.y) / dt; q.x = nx; q.y = ny;
+    } else {
+      q.vy += 0.18 * dt; /* gravedad suave */
+      q.vx *= Math.pow(0.995, dt); q.vy *= Math.pow(0.995, dt); q.x += q.vx * dt; q.y += q.vy * dt;
+      if (q.x < R) { q.x = R; q.sqx = Math.min(0.4, Math.abs(q.vx) * 0.03); q.vx = Math.abs(q.vx) * 0.82; }
+      if (q.x > w - R) { q.x = w - R; q.sqx = Math.min(0.4, Math.abs(q.vx) * 0.03); q.vx = -Math.abs(q.vx) * 0.82; }
+      if (q.y < R) { q.y = R; q.sqy = Math.min(0.4, Math.abs(q.vy) * 0.03); q.vy = Math.abs(q.vy) * 0.82; }
+      if (q.y > h - R) { q.y = h - R; q.sqy = Math.min(0.4, Math.abs(q.vy) * 0.03); q.vy = -Math.abs(q.vy) * 0.78; q.vx *= 0.97; }
+    }
+    q.sqx *= Math.pow(0.82, dt); q.sqy *= Math.pow(0.82, dt);
+    const wob = Math.sin(t * 0.03) * (q.sqx + q.sqy) * 0.5;
+    q.z += ((q.grab ? q.zoom + 0.4 : q.zoom) - q.z) * 0.15 * dt;
+    place(el.current, q.x, q.y, R * 2 * (1 - q.sqx + q.sqy * 0.6 + wob), R * 2 * (1 - q.sqy + q.sqx * 0.6 - wob));
+    glass.current?.set({ ior: q.z, depth: 60 + q.z * 30 });
+    if (lbl.current) { lbl.current.textContent = `×${q.z.toFixed(1)}`; lbl.current.style.transform = `translate3d(${q.x}px,${q.y + R + 12}px,0)`; }
+    glass.current?.render();
+  }, (p) => {
+    const q = s.current;
+    if (Math.hypot(p.x - q.x, p.y - q.y) < 110) Object.assign(q, { grab: true, ox: p.x - q.x, oy: p.y - q.y });
+  });
   return (
-    <div className="lab-area" onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); setP({ x: e.clientX - b.left, y: e.clientY - b.top }); setOn(true); }}
-      onPointerDown={() => setDown(true)} onPointerUp={() => setDown(false)} onPointerLeave={() => setDown(false)}>
-      <SnellGlass className={`lx-loupe ${on ? "" : "lx-idle"} ${down ? "lx-big" : ""}`} preset="lens" backdrop={root} ior={down ? 2.2 : 1.9} depth={110} bezel={90}
-        style={on ? { left: p.x, top: p.y } : undefined} />
+    <div className="lab-area lx-throw" ref={area}>
+      <SnellGlass ref={(g) => { glass.current = g; el.current = g?.element ?? null; }} className="lx-loupe" preset="lens" backdrop={root} ior={1.9} depth={110} bezel={80} dispersion={0.45} shine={1.4} maxDpr={DPR} />
+      <b className="lx-zoom" ref={lbl}>×1.9</b>
     </div>
   );
 }
 
-/* ---------- 06 · Burbujas ---------- */
+/* ---------- 06 · Agujero negro: las burbujas flotan; mantené presionado y todo cae en espiral hacia tu dedo; soltá y explota ---------- */
+type Bub = { x: number; y: number; vx: number; vy: number; R: number; ph: number };
 function Bubbles({ root }: { root: HTMLElement }) {
-  const [n, setN] = useState(9);
+  const N = 14;
+  const area = useRef<HTMLDivElement>(null), glass = useRef<Glass | null>(null), els = useRef<(HTMLElement | null)[]>([]);
+  const B = useRef<Bub[] | null>(null), pull = useRef(0), last = useRef({ x: 0, y: 0 });
+  const born = (w: number, h: number, b?: Bub): Bub => { const R = 16 + Math.random() * 40; return Object.assign(b ?? ({} as Bub), { x: Math.random() * w, y: h + R + Math.random() * h * 0.3, vx: 0, vy: -1, R, ph: Math.random() * 7 }); };
+  useLoop(area, (t, dt, p, w, h) => {
+    if (!B.current) B.current = Array.from({ length: N }, () => { const b = born(w, h); b.y = Math.random() * h; return b; });
+    pull.current += ((p.down ? 1 : 0) - pull.current) * 0.1 * dt;
+    if (p.in) last.current = { x: p.x, y: p.y };
+    const P = pull.current;
+    B.current.forEach((b, i) => {
+      if (P > 0.05) {
+        const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1;
+        b.vx += ((dx / d) * 1.4 - (dy / d) * 1.1) * P * dt; b.vy += ((dy / d) * 1.4 + (dx / d) * 1.1) * P * dt; /* atracción + giro */
+        b.vx *= Math.pow(0.9, dt); b.vy *= Math.pow(0.9, dt);
+      } else {
+        b.vy += (-0.8 * (40 / b.R) - b.vy) * 0.02 * dt;
+        b.vx += Math.sin(t * 0.0016 + b.ph) * 0.03 * dt; b.vx *= Math.pow(0.97, dt);
+        if (p.in) { const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy) || 1, reach = b.R + 80; if (d < reach) { const f = (1 - d / reach) * 1.4 * dt; b.vx += (dx / d) * f; b.vy += (dy / d) * f; } }
+        if (b.y < -b.R * 2 || b.x < -200 || b.x > w + 200 || b.y > h + 300) born(w, h, b);
+      }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      const sp = Math.min(0.5, Math.hypot(b.vx, b.vy) * 0.03), r = b.R * 2 * (1 - P * 0.35);
+      place(els.current[i], b.x, b.y, r * (1 + sp), r * (1 - sp * 0.4));
+    });
+    glass.current?.set({ dispersion: 0.4 + P * 0.5, ior: 1.35 + P * 0.5 });
+    glass.current?.render();
+  });
+  useEffect(() => {
+    const a = area.current!;
+    const boom = () => B.current?.forEach((b) => { const dx = b.x - last.current.x, dy = b.y - last.current.y, d = Math.hypot(dx, dy) || 1, f = 14 + Math.random() * 14; b.vx += (dx / d) * f; b.vy += (dy / d) * f; });
+    a.addEventListener("pointerup", boom); return () => a.removeEventListener("pointerup", boom);
+  }, []);
   return (
-    <div className="lab-area" onClick={() => setN((x) => Math.min(x + 3, 15))}>
-      <SnellGlassGroup className="lab-area" backdrop={root} merge={30} ior={1.4} depth={40} bezel={30} dispersion={0.2} wash={0.08}>
-        {Array.from({ length: n }, (_, i) => <i key={i} data-glass-shape className="lx-bubble"
-          style={{ "--i": i, "--x": `${(i * 37) % 90 + 5}%`, "--s": `${34 + ((i * 29) % 80)}px`, "--d": `${7 + (i % 4) * 1.6}s` } as React.CSSProperties} />)}
+    <div className="lab-area lx-hole" ref={area}>
+      <SnellGlassGroup ref={glass} className="lab-area lx-bub-glass" backdrop={root} merge={38} ior={1.35} depth={44} bezel={34} dispersion={0.45} wash={0.06} shine={1.5} tint="rgba(255,220,240,.08)" maxDpr={DPR}>
+        {Array.from({ length: N }, (_, i) => <i key={i} data-glass-shape className="lx-blob" ref={(n) => { els.current[i] = n; }} />)}
       </SnellGlassGroup>
     </div>
   );
 }
 
-/* ---------- 07 · Escarcha ---------- */
+/* ---------- 07 · Lluvia en la ventana: la ciudad, el vaho y el rastro del dedo se dibujan en un canvas propio;
+   encima, gotas de vidrio real que se juntan y resbalan ---------- */
+type Rain = { x: number; y: number; r: number; vy: number; on: boolean };
 function Frost({ root, lang }: { root: HTMLElement; lang: Lang }) {
-  const [fog, setFog] = useState(true);
-  useEffect(() => { const a = setInterval(() => setFog((f) => !f), 2600); return () => clearInterval(a); }, [fog]);
+  const N = 24;
+  const area = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), drops = useRef<Glass | null>(null), txt = useRef<HTMLSpanElement>(null), els = useRef<(HTMLElement | null)[]>([]);
+  const s = useRef({ lx: -1, ly: -1, R: [] as Rain[], mask: null as HTMLCanvasElement | null, sharp: null as HTMLCanvasElement | null, wiped: 0 });
+  useLoop(area, (t, dt, p, w, h) => {
+    const q = s.current, c = cv.current!, S = 0.5, W = Math.max(1, Math.round(w * S)), H = Math.max(1, Math.round(h * S));
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; q.mask = Object.assign(document.createElement("canvas"), { width: W, height: H }); q.sharp = Object.assign(document.createElement("canvas"), { width: W, height: H }); }
+    const ctx = c.getContext("2d")!, mk = q.mask!.getContext("2d")!, sh = q.sharp!.getContext("2d")!, m = Math.max(W, H);
+    /* ciudad nítida */
+    const g = sh.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b0a1a"); g.addColorStop(1, "#2a1230");
+    sh.globalCompositeOperation = "source-over"; sh.globalAlpha = 1; sh.fillStyle = g; sh.fillRect(0, 0, W, H);
+    const cols = ["#fb9d9c", "#fcefb6", "#ffb37a", "#ff6fb1", "#7fb4ff", "#ffe2cf"];
+    for (let i = 0; i < 46; i++) {
+      const x = ((i * 137.5) % 100) / 100 * W, y = H * (0.25 + ((i * 61) % 70) / 100), r = m * (0.012 + ((i * 7) % 5) * 0.009);
+      sh.globalAlpha = 0.4 + 0.5 * (0.5 + 0.5 * Math.sin(t * 0.0012 + i * 2.3)); sh.fillStyle = cols[i % 6]; sh.beginPath(); sh.arc(x, y, r, 0, 7); sh.fill();
+    }
+    sh.globalAlpha = 1;
+    /* el dedo borra el vaho; el vaho vuelve despacio */
+    const rub = p.in && (p.down || (q.lx >= 0 && Math.hypot(p.x - q.lx, p.y - q.ly) > 2));
+    mk.globalCompositeOperation = "destination-out"; mk.fillStyle = `rgba(0,0,0,${0.006 * dt})`; mk.fillRect(0, 0, W, H);
+    if (rub) { mk.globalCompositeOperation = "source-over"; mk.strokeStyle = "#000"; mk.lineCap = "round"; mk.lineWidth = 46 * S * 2; mk.beginPath(); mk.moveTo((q.lx < 0 ? p.x : q.lx) * S, (q.lx < 0 ? p.y : q.ly) * S); mk.lineTo(p.x * S, p.y * S); mk.stroke(); q.wiped = Math.min(1, q.wiped + 0.02); }
+    q.lx = p.in ? p.x : -1; q.ly = p.y;
+    /* vaho: la ciudad desenfocada y lechosa */
+    ctx.globalCompositeOperation = "source-over"; ctx.filter = `blur(${m * 0.02}px)`; ctx.drawImage(q.sharp!, 0, 0); ctx.filter = "none";
+    ctx.fillStyle = "rgba(225,215,235,.32)"; ctx.fillRect(0, 0, W, H);
+    /* y donde frotaste, nítida */
+    sh.globalCompositeOperation = "destination-in"; sh.drawImage(q.mask!, 0, 0); sh.globalCompositeOperation = "source-over";
+    ctx.drawImage(q.sharp!, 0, 0);
+    if (txt.current) txt.current.style.opacity = String(1 - q.wiped);
+    /* gotas */
+    if (!q.R.length) q.R = Array.from({ length: N }, () => ({ x: 0, y: 0, r: 0, vy: 0, on: false }));
+    if (Math.random() < 0.15 * dt) { const d = q.R.find((r) => !r.on); if (d) Object.assign(d, { x: w * (0.04 + Math.random() * 0.92), y: h * (0.04 + Math.random() * 0.75), r: 5 + Math.random() * 9, vy: 0, on: true }); }
+    q.R.forEach((d, i) => {
+      if (!d.on) return;
+      if (rub && Math.hypot(d.x - p.x, d.y - p.y) < 40) { d.on = false; return; }
+      if (d.r > 11) { d.vy = Math.min(d.vy + 0.04 * dt, 1.5 + d.r * 0.1); d.x += Math.sin(t * 0.01 + i * 3) * 0.25; } else d.vy *= 0.9;
+      const before = d.y; d.y += d.vy * dt;
+      if (d.vy > 0.6 && d.r > 9 && Math.random() < 0.025 * dt) { const n = q.R.find((r) => !r.on); if (n) { Object.assign(n, { x: d.x, y: before - d.r, r: 3 + Math.random() * 2.5, vy: 0, on: true }); d.r -= 0.5; } }
+      for (const o of q.R) if (o !== d && o.on && d.on && Math.hypot(o.x - d.x, o.y - d.y) < (o.r + d.r) * 0.8) { const big = o.r > d.r ? o : d, sm = big === o ? d : o; big.r = Math.min(24, Math.hypot(big.r, sm.r)); sm.on = false; }
+      if (d.y > h + 30) d.on = false;
+    });
+    q.R.forEach((d, i) => { const st = Math.min(0.45, d.vy * 0.08); if (d.on) place(els.current[i], d.x, d.y, d.r * 2 * (1 - st * 0.4), d.r * 2 * (1 + st)); else place(els.current[i], -200, -200, 2); });
+    drops.current?.render();
+  });
   return (
-    <SnellGlass as="button" className="lx-pane" backdrop={root} frost={fog ? 1 : 0} blur={14} wash={0.25} bezel={40} interactive onClick={() => setFog((f) => !f)}>
-      <span className={fog ? "" : "lx-gone"}>{lang === "es" ? "Privado" : "Private"}</span>
-    </SnellGlass>
+    <div className="lab-area lx-window" ref={area}>
+      <canvas ref={cv} className="lab-area lx-fog" aria-hidden />
+      <span className="lx-wipe" ref={txt}>{lang === "es" ? "Frotá el vidrio" : "Rub the glass"}<small>☂</small></span>
+      <SnellGlassGroup ref={drops} className="lab-area lx-bub-glass" backdrop={root} merge={8} ior={1.75} depth={22} bezel={14} dispersion={0.35} wash={0} shine={2} maxDpr={DPR}>
+        {Array.from({ length: N }, (_, i) => <i key={i} data-glass-shape className="lx-blob" ref={(n) => { els.current[i] = n; }} />)}
+      </SnellGlassGroup>
+    </div>
   );
 }
 
@@ -286,7 +517,10 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
         {nav("memories", "✦", c.memories)}
         {nav("favs", "♡", c.favs)}
         <p>{c.albums}</p>
-        {exps.map((x, i) => <button key={x.id} className={k === i ? "on" : ""} onClick={() => open(i)}><i className="ph-mini"><Backdrop scene={x.scene} live={false} /></i>{x.tab[lang]}</button>)}
+        {libs.map((L) => <div key={L.id} className="ph-album">
+          <small className="ph-lib">{L.name}</small>
+          {exps.map((x, i) => x.lib === L.id && <button key={x.id} className={k === i ? "on" : ""} onClick={() => open(i)}><i className="ph-mini"><Backdrop scene={x.scene} live={false} /></i>{x.tab[lang]}</button>)}
+        </div>)}
       </aside>
 
       <main className="ph-main">
@@ -301,10 +535,12 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
               <Backdrop scene="blobs" /><div><small>{c.glass} · {exps.length} {lang === "es" ? "experimentos" : "experiments"}</small><b>{c.memo}</b><span>▶ {c.play}</span></div>
             </button>}
             {shown.length ? <>
-              <h2>{c.today}<small>{c.glass}</small></h2>
-              <div className="ph-grid" style={{ "--cols": cols } as React.CSSProperties}>
-                {shown.map((x, i) => <Thumb key={x.id} e={x} i={i} fav={favs.includes(x.id)} onOpen={(el) => open(exps.indexOf(x), el)} />)}
-              </div>
+              {libs.map((L) => { const list = shown.filter((x) => x.lib === L.id); return list.length > 0 && <section key={L.id} className="ph-group">
+                <h2>{L.name}<small>{L.kind[lang]} · {list.length}</small></h2>
+                <div className="ph-grid" style={{ "--cols": cols } as React.CSSProperties}>
+                  {list.map((x, i) => <Thumb key={x.id} e={x} i={i} fav={favs.includes(x.id)} onOpen={(el) => open(exps.indexOf(x), el)} />)}
+                </div>
+              </section>; })}
             </> : <p className="ph-empty">{c.empty}</p>}
           </div>
         </> : (
@@ -334,8 +570,8 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
               {info && <aside className="ph-info">
                 <b>{e.title[lang]}</b><small>{c.date} · 09:41</small>
                 <p className="ph-desc">{e.text[lang]}</p>
-                <dl><div><dt>{c.camera}</dt><dd>WebGL2 · snell-glass 0.2.0</dd></div><div><dt>EXIF</dt><dd>{e.exif}</dd></div></dl>
-                <a href="https://www.masonwongcs.com/snell-glass" target="_blank" rel="noreferrer">{c.made} ↗</a>
+                <dl><div><dt>{c.camera}</dt><dd>{libs.find((L) => L.id === e.lib)!.camera}</dd></div><div><dt>EXIF</dt><dd>{e.exif}</dd></div></dl>
+                <a href={libs.find((L) => L.id === e.lib)!.url} target="_blank" rel="noreferrer">{lang === "es" ? "Hecho con" : "Made with"} {libs.find((L) => L.id === e.lib)!.name} ↗</a>
               </aside>}
             </div>
           </div>

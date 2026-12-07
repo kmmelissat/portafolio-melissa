@@ -35,7 +35,8 @@
 @media(prefers-reduced-motion:reduce){.esp *,.esp *::before,.esp *::after{animation:none!important;transition:none!important}}
 /* escena: cómo diseñé la landing, paso a paso en un lienzo */
 .espHead h1 span{display:inline-block}
-.espDesign{height:520cqh}
+.espDesign{height:640cqh}
+.mNav{position:relative}.mBar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#FF6B35;transform-origin:0 50%}
 .espDesignPin{position:sticky;top:0;height:100cqh;overflow:hidden;display:grid;grid-template-columns:minmax(220px,30%) 1fr;gap:3cqw;align-items:center;padding:5cqh 4cqw;background:#0F172A;color:#E8FDDB}
 .pv.esp .espDesignPin h2{color:#22D478;font-size:clamp(1.4rem,3cqw,2.4rem);margin:0 0 1.5rem}
 .espSteps{display:grid;gap:1rem;margin:0;padding:0;list-style:none;font-family:var(--esp-cause),sans-serif}

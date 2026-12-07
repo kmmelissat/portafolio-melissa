@@ -84,6 +84,7 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
 
       /* 5. las piezas del plano llegan desde afuera y encajan */
       q(".pTile").forEach((el, i) => gsap.from(el, { x: i % 2 ? 240 : -240, y: 90, rotation: i % 2 ? 14 : -14, opacity: 0, ease: "power2.out", scrollTrigger: { trigger: el, scroller, start: "top bottom", end: "top 68%", scrub: 0.6 } }));
+      gsap.from(q(".pStar > *"), { y: 60, opacity: 0, stagger: 0.15, ease: "power2.out", scrollTrigger: { trigger: q(".pStar")[0], scroller, start: "top 85%", end: "top 40%", scrub: 0.6 } });
       return () => scroller.removeEventListener("pointermove", mv);
     }, scroller);
     const size = new ResizeObserver(() => ScrollTrigger.refresh());
@@ -135,6 +136,19 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
       </div></section>
 
       <section className="pModules"><p>{pia.context[lang]}</p><ul>{pia.modules.map((m) => <li key={m.es}>{m[lang]}</li>)}</ul><small>{piaUi.sample[lang]}</small></section>
+
+      <section className="pStar">
+        <figure className="pStarPic"><img src="/shots/propi/rockstar.jpg" alt={es ? "Pin de Propi Rockstar y la nota de Propi en La Prensa Gráfica" : "Propi Rockstar pin and the Propi article in La Prensa Gráfica"} /></figure>
+        <div className="pStarTxt">
+          <small>{es ? "Reconocimiento · Q2" : "Award · Q2"}</small>
+          <h2>Propi Rockstar <b aria-hidden>🤘</b></h2>
+          <p>{es ? "Me lo dieron como Fullstack Engineer por el lanzamiento de dos productos que movieron el negocio:" : "Awarded as Fullstack Engineer for launching two products that moved the business:"}</p>
+          <ul>
+            <li><strong>{es ? "Calculadora de compra" : "Purchase calculator"}</strong>{es ? " — trajo muchísimos leads y se tradujo en ventas." : " — brought in a flood of leads that turned into sales."}</li>
+            <li><strong>{es ? "Favoritos" : "Favorites"}</strong>{es ? " — más leads y nos ayudó a conocer mejor a nuestros clientes." : " — more leads, and it helped us understand our clients better."}</li>
+          </ul>
+        </div>
+      </section>
 
       <section className="pPlan"><dl>{s.facts.filter((f) => f.value).map((f) => <div className="pTile" key={f.label.es}><dt>{f.label[lang]}</dt><dd>{f.value![lang]}</dd></div>)}</dl></section>
     </div>
