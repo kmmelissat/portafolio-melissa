@@ -8,6 +8,7 @@ import { copy, orders, shelf, fresh, chat, donut, reel, tags, files, stack, good
 import { Device, Shot, Sun, Moon, S, words, hl, stars } from "./vendly-bits";
 import { play } from "./vendly-motion";
 import "./vendly.css";
+import Img from "@/components/Img";
 
 const head = Sora({ subsets: ["latin"], variable: "--vy-head" });
 const body = Figtree({ subsets: ["latin"], variable: "--vy-body" });
@@ -46,7 +47,7 @@ export default function Vendly() {
       <section className="vyHero"><div className="vyPin" onPointerMove={tilt}>
         <div className="vySkyH" aria-hidden><i className="vySunH"><Sun /></i><b className="vyCloud c1" /><b className="vyCloud c2" /><b className="vyCloud c3" /></div>
         <div className="vyHeroCopy">
-          <img className="vyLogo" src={`${S}logo.svg`} alt="Vendly" />
+          <Img className="vyLogo" src={`${S}logo.svg`} alt="Vendly" />
           <p className="vyKick">{c.kicker}</p>
           <h1>{c.h1[0]} <em>{c.h1[1]}</em></h1>
           <p className="vySub">{c.sub}</p>
@@ -58,7 +59,7 @@ export default function Vendly() {
             <div className="vySignBoard"><i className="ch l" /><i className="ch r" /><b>{c.sign}</b></div>
             <div className="vyAwning" aria-hidden>{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</div>
             <div className="vyFacade">
-              <div className="vyWindow">{[0, 1].map((r) => <div className="vyRow" key={r}>{goods.slice(r * 3, r * 3 + 3).map((g) => <img key={g} src={`${S}${g}.jpg`} alt="" />)}</div>)}</div>
+              <div className="vyWindow">{[0, 1].map((r) => <div className="vyRow" key={r}>{goods.slice(r * 3, r * 3 + 3).map((g) => <Img key={g} src={`${S}${g}.jpg`} alt="" />)}</div>)}</div>
               <div className="vyDoor"><span className="vyOpenSign"><i className="cl">{c.closed}</i><i className="op">{c.open}</i></span><em className="vyKnob" /></div>
             </div>
             <div className="vyStreet" aria-hidden />
@@ -110,7 +111,7 @@ export default function Vendly() {
             <div className="vyShelf">
               {[...shelf, [fresh, c.shelf.fresh, 0, -1] as [string, string, number, number]].map(([img, name, price, stock], i) => (
                 <div key={name} className={`vyGood${stock < 0 ? " new" : ""}${stock === 0 ? " out" : ""}`}>
-                  <img src={`${S}${img}.jpg`} alt="" />
+                  <Img src={`${S}${img}.jpg`} alt="" />
                   <b>{name}</b>
                   {stock >= 0 ? <><span>{money(price)}</span><em className="vyStock"><i style={{ "--w": `${Math.min(100, stock * 3)}%` } as React.CSSProperties} /></em><small>{c.shelf.stock}: {stock}</small></> : <span>✦ ✦ ✦</span>}
                   {stock === 0 && <u className="vyOut">{c.shelf.out}</u>}

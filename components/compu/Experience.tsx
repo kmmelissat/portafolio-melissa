@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { useLang } from "../Providers";
 import { ui, path, toolbox, projects, pia } from "@/lib/content";
 import { Icon } from "./icons";
-import Toybox from "./Toybox";
+import dynamic from "next/dynamic";
+const Toybox = dynamic(() => import("./Toybox"));
 import "./experience.css";
+import Img from "@/components/Img";
 
 /* anima el primer número del texto: "6,500+" cuenta de 0 a 6,500 */
 function Count({ text }: { text: string }) {
@@ -82,7 +84,7 @@ export default function Experience({ go }: { go: (id: string) => void }) {
           <table className="nTable nStack"><thead><tr><th>{es ? "Herramienta" : "Tool"}</th><th>{es ? "Dónde la usé" : "Where I used it"}</th></tr></thead><tbody>{group.items.map((x) => {
             const where = usedIn([x.name, ...(x.alias ?? [])]);
             return <tr key={x.name}>
-              <th><b className="nIco" style={{ background: x.bg, color: x.ink ?? "#fff" }}>{x.logo ? <img src={`/compu/tools/${x.logo}.svg`} alt="" /> : x.mark}</b>{x.name}</th>
+              <th><b className="nIco" style={{ background: x.bg, color: x.ink ?? "#fff" }}>{x.logo ? <Img src={`/compu/tools/${x.logo}.svg`} alt="" /> : x.mark}</b>{x.name}</th>
               <td>{where.length ? where.map((p) => <button key={p.slug} onClick={() => go(p.slug)}>{p.name}</button>) : <span>{ui.inStack[lang]}</span>}</td>
             </tr>;
           })}</tbody></table>

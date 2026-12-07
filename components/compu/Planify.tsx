@@ -8,6 +8,7 @@ import { useLang } from "../Providers";
 import { projects } from "@/lib/content";
 import { notes, blocks, days, H0, H1, pins, priColor, justification, history, reel, copy, facts } from "./planify-data";
 import "./planify.css";
+import Img from "@/components/Img";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -242,7 +243,7 @@ export default function Planify() {
         <p className="pfKick">{c.s5k}</p>
         <div className="pfBelt" aria-hidden>
           <div>{[...reel, ...reel].map((r, i) => (
-            <figure key={i}><span className="pfBar"><i /><i /><i /><em>planify-khaki.vercel.app{r.path}</em></span><img src={`/shots/planify/${r.file}.jpg`} alt="" loading="lazy" /></figure>))}</div>
+            <figure key={i}><span className="pfBar"><i /><i /><i /><em>planify-khaki.vercel.app{r.path}</em></span><Img src={`/shots/planify/${r.file}.jpg`} alt="" loading="lazy" /></figure>))}</div>
         </div>
         <p className="pfFine">{c.s5}</p>
       </section>

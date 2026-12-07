@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLang } from "../Providers";
 import { projects, ui } from "@/lib/content";
 import "./rumbo.css";
+import Img from "@/components/Img";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -82,7 +83,7 @@ function Device({ src, alt, className = "", children }: { src: string; alt: stri
   return (
     <div className={`rbDev ${className}`}>
       <i className="rbBtn a" /><i className="rbBtn b" /><i className="rbBtn c" /><i className="rbBtn d" />
-      <div className="rbScreen"><img src={src} alt={alt} />{children}<span className="rbIsland" aria-hidden /></div>
+      <div className="rbScreen"><Img src={src} alt={alt} />{children}<span className="rbIsland" aria-hidden /></div>
     </div>
   );
 }
@@ -227,7 +228,7 @@ export default function Rumbo() {
         {c.steps.map((s, i) => <b key={s.shot} className="rbGhost" aria-hidden>{String(i + 1).padStart(2, "0")}</b>)}
         <div className="rbWrap">
           <Device src={`/shots/rumbo/${c.steps[0].shot}.jpg`} alt="" className="stack">
-            {c.steps.map((s) => <div className="rbShot" key={s.shot} aria-hidden><img src={`/shots/rumbo/${s.shot}.jpg`} alt="" /></div>)}
+            {c.steps.map((s) => <div className="rbShot" key={s.shot} aria-hidden><Img src={`/shots/rumbo/${s.shot}.jpg`} alt="" /></div>)}
           </Device>
           {c.steps.map((s, i) => <b key={s.shot} className={`rbTag ${i % 2 ? "l" : "r"}`} style={{ "--col": ["#0FA3A3", "#FF8A6B", "#C5E063", "#fff"][i % 4] } as React.CSSProperties}>{s.tag}</b>)}
         </div>
@@ -260,7 +261,7 @@ export default function Rumbo() {
       <section className="rbDeck"><div className="rbPin">
         <h2 className="rbHead" aria-label={c.deckTitle.join(" ")}>{words(c.deckTitle.join(" "))}</h2>
         <div className="rbLaptop" onPointerMove={tilt}>
-          <div className="rbLid"><img src="/shots/rumbo/presentacion.jpg" alt={c.deckTitle.join(" ")} /><b className="rbSlideTag">{c.slide} <span className="rbSlideNo">01</span> / 12</b></div><div className="rbBase" aria-hidden />
+          <div className="rbLid"><Img src="/shots/rumbo/presentacion.jpg" alt={c.deckTitle.join(" ")} /><b className="rbSlideTag">{c.slide} <span className="rbSlideNo">01</span> / 12</b></div><div className="rbBase" aria-hidden />
         </div>
         <div className="rbDeckText"><p>{c.deckText}</p></div>
       </div></section>

@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLang } from "../Providers";
 import type { Step } from "@/lib/stories";
 import type { Shot } from "@/lib/shots";
+import Img from "@/components/Img";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,7 +13,7 @@ function Screen({ shot, alt, play }: { shot: Shot; alt: string; play: boolean })
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => { const v = video.current; if (!v) return; if (play) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); }, [play]);
   if (!shot.src) return null;
-  return shot.video ? <video ref={video} src={shot.src} muted loop playsInline preload="metadata" aria-label={alt} /> : <img src={shot.src} alt={alt} />;
+  return shot.video ? <video ref={video} src={shot.src} muted loop playsInline preload="metadata" aria-label={alt} /> : <Img src={shot.src} alt={alt} />;
 }
 
 /* El texto avanza y la pantalla queda fija: cambia con un círculo que se abre y se acerca al detalle */

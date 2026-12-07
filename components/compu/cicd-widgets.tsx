@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { stages, SHA, pods0, phases, rebuild, load, repos, shots, cmds, shown, type L } from "./cicd-data";
 import type { copy } from "./cicd-data";
+import Img from "@/components/Img";
 
 type C = (typeof copy)["es"];
 type Lang = "es" | "en";
@@ -169,7 +170,7 @@ export function Evidence({ c, lang, open }: W & { open: (i: number) => void }) {
       <p className="dim">{c.evLead}</p>
       <div className="sheet">{shots.map((s, i) => (
         <button key={s.file} onClick={() => open(i)} aria-label={s.cap[lang]} style={{ "--i": i } as React.CSSProperties}>
-          <img src={`/shots/cicd/${s.file}.jpg`} alt={s.cap[lang]} loading="lazy" /><span><b>{s.id}</b> {s.cap[lang]}</span>
+          <Img src={`/shots/cicd/${s.file}.jpg`} alt={s.cap[lang]} loading="lazy" /><span><b>{s.id}</b> {s.cap[lang]}</span>
         </button>
       ))}</div>
     </div>

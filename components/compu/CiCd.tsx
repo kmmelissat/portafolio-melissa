@@ -7,6 +7,7 @@ import { projects } from "@/lib/content";
 import { alias, cmds, shown, copy, shots, tools, type Cmd } from "./cicd-data";
 import { Push, Pods, Incident, Rebuild, Load, Cost, Evidence, Repos, About, Help } from "./cicd-widgets";
 import "./cicd.css";
+import Img from "@/components/Img";
 
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--cd-mono" });
 type Block = { id: number; text: string; cmd: Cmd | null };
@@ -99,7 +100,7 @@ export default function CiCd() {
       </footer>
 
       {light !== null && <div className="cdLight" role="dialog" aria-modal="true" onClick={() => setLight(null)}>
-        <img src={`/shots/cicd/${shots[light].file}.jpg`} alt={shots[light].cap[lang]} />
+        <Img src={`/shots/cicd/${shots[light].file}.jpg`} alt={shots[light].cap[lang]} />
         <p><b>{shots[light].id}</b> {shots[light].cap[lang]}</p>
         <button autoFocus onClick={() => setLight(null)} aria-label={c.close}>✕</button>
       </div>}

@@ -8,6 +8,7 @@ import { useLang } from "../Providers";
 import { projects, ui } from "@/lib/content";
 import type { Shot } from "@/lib/shots";
 import "./source.css";
+import Img from "@/components/Img";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -137,7 +138,7 @@ export default function Source({ video }: { video?: Shot }) {
         <p className="sTag">{c.appTag}</p><h2>{c.appTitle}</h2>
         <div className="aFrame">
           <div className="aBar2" aria-hidden><i /><i /><i /><span>sourceai</span></div>
-          <div className="aStack">{c.app.map(([shot], i) => <img key={shot} className="aShot" src={`/shots/sourceai/${shot}.jpg`} alt={i === 0 ? c.appTitle : ""} />)}</div>
+          <div className="aStack">{c.app.map(([shot], i) => <Img key={shot} className="aShot" src={`/shots/sourceai/${shot}.jpg`} alt={i === 0 ? c.appTitle : ""} />)}</div>
           {c.app.map(([, tag], i) => <b key={tag} className={`aTag2 ${i % 2 ? "l" : "r"}`}>{tag}</b>)}
         </div>
         <div className="aCaps">{c.app.map(([shot, , title, text]) => <div className="aCap" key={shot}><strong>{title}</strong><small>{text}</small></div>)}</div>

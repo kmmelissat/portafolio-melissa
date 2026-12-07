@@ -8,6 +8,7 @@ import { projects, ui } from "@/lib/content";
 import { stories } from "@/lib/stories";
 import type { Shot } from "@/lib/shots";
 import "./cine.css";
+import Img from "@/components/Img";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,20 +72,20 @@ export default function Cine({ slug, cover, shots }: { slug: string; cover: Shot
       <section className="cOpen"><div className="cPin">
         <h1 className="cWord" aria-label={p.name}>{"VOGUE".split("").map((c, i) => <span key={i} aria-hidden><i>{c}</i></span>)}</h1>
         <div className="cLead"><p>{p.line[lang]}</p><small>{p.role[lang]} · {p.period[lang]}</small></div>
-        <div className="cDevice">{cover.src && <img src={cover.src} alt={p.name} />}<i className="cShine" aria-hidden /></div>
+        <div className="cDevice">{cover.src && <Img src={cover.src} alt={p.name} />}<i className="cShine" aria-hidden /></div>
       </div></section>
 
       <section className="cSay"><div className="cPin"><p aria-label={p.context[lang]}>{p.context[lang].split(" ").map((w, i) => <span key={i} aria-hidden>{w} </span>)}</p></div></section>
 
       <section className="cSplit"><div className="cPin">
         <ul>{layerNames.map((n, i) => <li className="cTag" key={n}><b>0{i + 1}</b>{n}</li>)}</ul>
-        <div className="cStack" aria-hidden>{slices.map(([top, bottom]) => <div className="cSlice" key={top}>{cover.src && <img src={cover.src} alt="" style={{ clipPath: `inset(${top}% 0 ${bottom}% 0 round 10px)` }} />}</div>)}</div>
+        <div className="cStack" aria-hidden>{slices.map(([top, bottom]) => <div className="cSlice" key={top}>{cover.src && <Img src={cover.src} alt="" style={{ clipPath: `inset(${top}% 0 ${bottom}% 0 round 10px)` }} />}</div>)}</div>
       </div></section>
 
       <section className="cSlide" style={{ height: `${views.length * 90}cqh` }}><div className="cPin">
         <div className="cRail">{views.map(({ step, shot }) => (
           <article className="cCard" key={step.id}>
-            <div>{shot?.src && <img src={shot.src} alt={step.title[lang]} />}</div>
+            <div>{shot?.src && <Img src={shot.src} alt={step.title[lang]} />}</div>
             <h3>{step.title[lang]}</h3><p>{step.text?.[lang]}</p>
           </article>
         ))}</div>

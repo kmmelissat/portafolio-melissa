@@ -219,3 +219,6 @@ main.story~.foot{border:0}
 .facts{grid-template-columns:1fr}.facts>div{border-left:0;border-top:1px solid #ffffff1a;padding:1.4rem 1.1rem}
 .tour{padding:10vh 1.1rem 2vh}.highlight{grid-template-columns:1fr;padding:10vh 1.1rem;gap:2.5rem}.sNext{padding:8vh 1.1rem}
 }
+
+/* next/image: el atributo height no debe fijar el alto; cualquier regla del CSS gana (especificidad 0) */
+:where(img[data-nimg]) { height: auto; }

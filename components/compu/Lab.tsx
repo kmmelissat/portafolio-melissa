@@ -12,7 +12,8 @@ import { exps, libs, type Exp, type Scene } from "@/lib/lab";
 type Lang = "es" | "en";
 
 /* la ruta actual de Fotos, para que el escritorio la respete al volver a esta ventana */
-export const labRoute = { path: "/fotos" };
+import { labRoute } from "./lab-route";
+export { labRoute };
 
 const ui = {
   es: { ior: "Refracción", frost: "Escarcha", disp: "Dispersión", drag: "Arrastrame", lib: "Hecho con snell-glass", prev: "Anterior", next: "Siguiente" },
@@ -572,7 +573,7 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
               {info && <aside className="ph-info">
                 <b>{e.title[lang]}</b><small>{c.date} · 09:41</small>
                 <p className="ph-desc">{e.text[lang]}</p>
-                <dl><div><dt>{c.camera}</dt><dd>{libs.find((L) => L.id === e.lib)!.camera}</dd></div><div><dt>EXIF</dt><dd>{e.exif}</dd></div></dl>
+                <dl><div><dt>{c.camera}</dt><dd>{libs.find((L) => L.id === e.lib)!.camera}</dd></div><div><dt>EXIF</dt><dd>{e.exif[lang]}</dd></div></dl>
                 <a href={libs.find((L) => L.id === e.lib)!.url} target="_blank" rel="noreferrer">{lang === "es" ? "Hecho con" : "Made with"} {libs.find((L) => L.id === e.lib)!.name} ↗</a>
               </aside>}
             </div>

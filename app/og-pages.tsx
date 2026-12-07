@@ -122,7 +122,7 @@ const Glass = ({ size, x, y }: { size: number; x: number; y: number }) => (
 export async function photosOg(lang: Lang, id?: string) {
   const e = id ? findExp(id) : undefined;
   const title = e ? e.title[lang] : lang === "es" ? "Experimentos con vidrio líquido" : "Liquid glass experiments";
-  const sub = e ? e.exif : `${exps.length} ${lang === "es" ? "experimentos · WebGL2 · refracción real" : "experiments · WebGL2 · real refraction"}`;
+  const sub = e ? e.exif[lang] : `${exps.length} ${lang === "es" ? "experimentos · WebGL2 · refracción real" : "experiments · WebGL2 · real refraction"}`;
   const tiles = (e ? [e] : exps.slice(0, 6));
   return render(
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: e ? sceneBg[e.scene] : "#111", color: "#fff", fontFamily: "Mona", overflow: "hidden" }}>

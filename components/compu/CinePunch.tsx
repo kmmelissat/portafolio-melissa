@@ -9,6 +9,7 @@ import { stories } from "@/lib/stories";
 import { features, chat, road, built } from "@/lib/punch";
 import type { Shot } from "@/lib/shots";
 import "./punch.css";
+import Img from "@/components/Img";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -70,7 +71,7 @@ export default function CinePunch({ cover, shots }: { cover: Shot; shots: Shot[]
       <section className="kOpen"><div className="kPin">
         <h1 className="kWord">punch<i>.</i></h1>
         <div className="kLead"><p>{p.line[lang]}</p><small>{p.role[lang]} · {es ? "Beta en construcción" : "Beta under construction"}</small></div>
-        <div className="kHole">{cover.src && <img src={cover.src} alt="Marketplace de Punch" />}</div>
+        <div className="kHole">{cover.src && <Img src={cover.src} alt="Marketplace de Punch" />}</div>
       </div></section>
 
       <section className="kSay"><p>{p.context[lang]}</p><a href={p.url} target="_blank" rel="noreferrer">{es ? "Probar Punch" : "Try Punch"} ↗</a></section>
@@ -94,7 +95,7 @@ export default function CinePunch({ cover, shots }: { cover: Shot; shots: Shot[]
         <h2>{s.tourTitle[lang]}</h2>
         <div className="kPile">{screens.map(({ step, shot }, i) => (
           <figure className="kShot" key={step.id}>
-            <img src={shot.src!} alt={step.title[lang]} />
+            <Img src={shot.src!} alt={step.title[lang]} />
             <figcaption><b>{String(i + 1).padStart(2, "0")} {step.title[lang]}</b><span>{step.text?.[lang]}</span></figcaption>
           </figure>
         ))}</div>

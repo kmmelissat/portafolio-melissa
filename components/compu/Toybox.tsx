@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Matter from "matter-js";
 import { useLang } from "../Providers";
 import { ui, toolbox, projects } from "@/lib/content";
+import Img from "@/components/Img";
 
 const all = toolbox.flatMap((g) => g.items);
 /* proyectos cuyo stack incluye la herramienta (admite versiones, "React 19", y alias, "GCP") */
@@ -70,7 +71,7 @@ export default function Toybox({ go }: { go: (id: string) => void }) {
             onPointerMove={(e) => { const d = drag.current; if (!d) return; Object.assign(d, point(e)); if (Math.hypot(d.x - d.sx, d.y - d.sy) > 6) d.moved = skip.current = true; }}
             onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
             onClick={() => { if (!skip.current) setTool(x.name); skip.current = false; }}>
-            {x.logo ? <img src={`/compu/tools/${x.logo}.svg`} alt="" draggable={false} /> : <i aria-hidden>{x.mark}</i>}
+            {x.logo ? <Img src={`/compu/tools/${x.logo}.svg`} alt="" draggable={false} /> : <i aria-hidden>{x.mark}</i>}
             <span>{x.name}</span>
           </button>
         ))}

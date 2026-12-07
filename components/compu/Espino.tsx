@@ -7,6 +7,7 @@ import { Climate_Crisis, Cause } from "next/font/google";
 import { useLang } from "../Providers";
 import { projects, ui } from "@/lib/content";
 import "./espino.css";
+import Img from "@/components/Img";
 
 const display = Climate_Crisis({ subsets: ["latin"], variable: "--esp-head" });
 const body = Cause({ subsets: ["latin"], variable: "--esp-cause" });
@@ -125,7 +126,7 @@ export default function Espino() {
             </svg>
           ))}
         </button>
-        {trees.length >= GOAL && <img className="espBird" src="/shots/espino/torogoz.jpg" alt="Torogoz" />}
+        {trees.length >= GOAL && <Img className="espBird" src="/shots/espino/torogoz.jpg" alt="Torogoz" />}
       </section>
 
       <section className="espDesign"><div className="espDesignPin">
@@ -135,9 +136,9 @@ export default function Espino() {
           <div className="espPalette">{palette.map(([hex, name]) => <span key={hex} className="espSwatch" style={{ background: hex }}><b>{name}</b>{hex}</span>)}</div>
           <div className="espType"><span className="espTypeA">Aa</span><span className="espTypeLabel">Climate Crisis</span><span className="espTypeB">Aa</span><span className="espTypeLabel">Cause</span></div>
           <div className="espMock">
-            <div data-b className="mNav"><img src="/compu/icons/espino.png" alt="" /><i /><i /><i /><em>{c.sign}</em><span className="mBar" /></div>
+            <div data-b className="mNav"><Img src="/compu/icons/espino.png" alt="" /><i /><i /><i /><em>{c.sign}</em><span className="mBar" /></div>
             <div data-b className="mHero"><small>185k+ {c.people}</small><strong>{c.hero}</strong><em>✍ {c.sign}</em></div>
-            <div data-b className="mPhotos"><img src="/shots/espino/parque.jpg" alt="" /><img src="/shots/espino/torogoz.jpg" alt="" /><img src="/shots/espino/mapache.jpg" alt="" /></div>
+            <div data-b className="mPhotos"><Img src="/shots/espino/parque.jpg" alt="" /><Img src="/shots/espino/torogoz.jpg" alt="" /><Img src="/shots/espino/mapache.jpg" alt="" /></div>
             <div data-b className="mTicker"><span>{ticker.repeat(3)}</span></div>
             <div data-b className="mNums"><strong>{c.numbers}</strong><i>91 ha</i><i>11.71%</i><i>0+</i></div>
             <div data-b className="mCards"><strong>{c.problem}</strong>{c.probCards.map((t, i) => <i key={t}><b>0{i + 1}</b>{t}</i>)}</div>
@@ -158,13 +159,13 @@ export default function Espino() {
         <h2>{c.album}</h2><p>{c.flip}</p>
         <div>{c.cards.map(([id, name, text]) => (
           <button key={id} className={flipped.includes(id) ? "flip" : ""} aria-pressed={flipped.includes(id)} onClick={() => setFlipped((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))}>
-            <span><span><img src={`/shots/espino/${id}.jpg`} alt="" /><strong>{name}</strong></span><span>{text}</span></span>
+            <span><span><Img src={`/shots/espino/${id}.jpg`} alt="" /><strong>{name}</strong></span><span>{text}</span></span>
           </button>
         ))}</div>
       </section>
 
       <footer className="espFoot">
-        <img src="/compu/icons/espino.png" alt="" />
+        <Img src="/compu/icons/espino.png" alt="" />
         <h2>{c.made}</h2>
         <p>{p.role[lang]} · {p.period[lang]}</p>
         <p>{ui.stack[lang]}: {p.stack.join(" · ")}</p>

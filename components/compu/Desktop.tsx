@@ -10,7 +10,9 @@ import { localize } from "@/lib/i18n";
 import { usePhone } from "./phone";
 import Safari from "./Safari";
 import Mail from "./Mail";
-import Lab, { labRoute } from "./Lab";
+import dynamic from "next/dynamic";
+import { labRoute } from "./lab-route";
+const Lab = dynamic(() => import("./Lab"));
 import MenuBar, { type Menu } from "./MenuBar";
 
 type App = { id: string; name: string; url: string; site?: string };

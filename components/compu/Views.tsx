@@ -9,6 +9,7 @@ import { animateWindow } from "./motion";
 import { Icon } from "./icons";
 import dynamic from "next/dynamic";
 import type { Shot } from "@/lib/shots";
+import Img from "@/components/Img";
 
 /* cada proyecto se descarga solo al abrirlo */
 const Cine = dynamic(() => import("./Cine"));
@@ -32,7 +33,7 @@ export type Media = { projects: Record<string, { shots: Shot[]; steps: Shot[] }>
 
 function Pic({ shot, alt }: { shot?: Shot; alt: string }) {
   if (!shot?.src) return null;
-  return shot.video ? <video key={shot.src} className="pic" src={shot.src} controls autoPlay muted loop playsInline aria-label={alt} /> : <img className="pic" src={shot.src} alt={alt} />;
+  return shot.video ? <video key={shot.src} className="pic" src={shot.src} controls autoPlay muted loop playsInline aria-label={alt} /> : <Img className="pic" src={shot.src} alt={alt} />;
 }
 
 /* los fondos y la captura siguen al puntero */

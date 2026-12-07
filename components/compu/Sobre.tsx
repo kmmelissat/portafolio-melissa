@@ -5,6 +5,7 @@ import { useLang } from "../Providers";
 import { links } from "@/lib/content";
 import type { Shot } from "@/lib/shots";
 import "./sobre.css";
+import Img from "@/components/Img";
 
 type Ask = [string, string[]];
 type Group = [string, Ask[]];
@@ -121,16 +122,16 @@ export default function Sobre({ portrait }: { portrait: Shot }) {
     <div className="pv imsg">
       <aside aria-hidden>
         <span className="iSearch">⌕ {lang === "es" ? "Buscar" : "Search"}</span>
-        <div className="iRow on"><span className="iFace">{portrait.src && <img src={portrait.src} alt="" />}</span><span><strong>Meli</strong><small>{log.filter((m) => m.text !== "foto").at(-1)?.text ?? c.intro[0]}</small></span></div>
+        <div className="iRow on"><span className="iFace">{portrait.src && <Img src={portrait.src} alt="" />}</span><span><strong>Meli</strong><small>{log.filter((m) => m.text !== "foto").at(-1)?.text ?? c.intro[0]}</small></span></div>
         {mocks[lang].map(([name, text, when, color]) => <div className="iRow" key={name}><span className="iFace" style={{ background: color }}>{name[0]}</span><span><strong>{name}<em>{when}</em></strong><small>{text}</small></span></div>)}
       </aside>
 
       <div className="iMain">
-        <button className="iTop" onClick={() => setCard(true)} aria-label={c.card}><span className="iFace">{portrait.src && <img src={portrait.src} alt="" />}</span><span>Meli ›</span></button>
+        <button className="iTop" onClick={() => setCard(true)} aria-label={c.card}><span className="iFace">{portrait.src && <Img src={portrait.src} alt="" />}</span><span>Meli ›</span></button>
         <div className="iFeed" ref={feed} aria-live="polite">
           <small>{c.type} · {c.online}</small>
           {log.map((m, i) => m.text === "foto" && portrait.src
-            ? <button key={i} className="iPhoto" onClick={() => setCard(true)} aria-label={c.card}><img src={portrait.src} alt="Melissa Solorzano" onLoad={() => feed.current!.scrollTo({ top: feed.current!.scrollHeight })} /></button>
+            ? <button key={i} className="iPhoto" onClick={() => setCard(true)} aria-label={c.card}><Img src={portrait.src} alt="Melissa Solorzano" onLoad={() => feed.current!.scrollTo({ top: feed.current!.scrollHeight })} /></button>
             : <p key={i} className={`${m.me ? "me" : ""} ${log[i + 1]?.me === m.me ? "" : "tail"}`}>{m.me ? m.text : say(m.text)}</p>)}
           {pending.length > 0 && <p className="iDots tail" aria-label="…"><i /><i /><i /></p>}
         </div>
@@ -144,7 +145,7 @@ export default function Sobre({ portrait }: { portrait: Shot }) {
       </div>
 
       {card && <div className="iCard" role="dialog" aria-label={c.card}>
-        {portrait.src && <figure><img src={portrait.src} alt="Melissa Solorzano" /></figure>}
+        {portrait.src && <figure><Img src={portrait.src} alt="Melissa Solorzano" /></figure>}
         <div>
           <h2>Melissa Solorzano</h2><p>{c.online}</p>
           <ul>{c.facts.map(([k, v]) => <li key={k}><small>{k}</small>{v}</li>)}</ul>

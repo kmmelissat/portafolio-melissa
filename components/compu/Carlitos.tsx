@@ -6,13 +6,14 @@ import { useLang } from "../Providers";
 import { projects } from "@/lib/content";
 import { copy, scenes, catColors, cats, facts, swatches, design, nodes } from "./carlitos-data";
 import "./carlitos.css";
+import Img from "@/components/Img";
 
 const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--cs-mono" });
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOLD = 7000;
 
 function Mascot({ className = "" }: { className?: string }) {
-  return <span className={`csMascot ${className}`} aria-hidden><img src="/compu/icons/carlitos.svg" alt="" /></span>;
+  return <span className={`csMascot ${className}`} aria-hidden><Img src="/compu/icons/carlitos.svg" alt="" /></span>;
 }
 
 /* palabra gigante: cada letra cae con su resorte */
@@ -21,7 +22,7 @@ function Word({ text, dot = true }: { text: string; dot?: boolean }) {
 }
 
 function Frame({ src, alt, className = "", url }: { src: string; alt: string; className?: string; url: string }) {
-  return <div className={`csFrame ${className}`}><span className="csBar"><i /><i /><i /><em>{url}</em></span><img src={`/shots/carlitos/${src}.jpg`} alt={alt} /></div>;
+  return <div className={`csFrame ${className}`}><span className="csBar"><i /><i /><i /><em>{url}</em></span><Img src={`/shots/carlitos/${src}.jpg`} alt={alt} /></div>;
 }
 
 export default function Carlitos() {

@@ -8,6 +8,7 @@ import { projects, pia, piaUi, ui } from "@/lib/content";
 import { stories } from "@/lib/stories";
 import type { Shot } from "@/lib/shots";
 import "./propi.css";
+import Img from "@/components/Img";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,7 +30,7 @@ function Screen({ shot, alt, play = false }: { shot?: Shot; alt: string; play?: 
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => { const v = video.current; if (!v) return; if (play) v.play().catch(() => {}); else v.pause(); }, [play]);
   if (!shot?.src) return null;
-  return shot.video ? <video ref={video} src={shot.src} muted loop playsInline preload="metadata" aria-label={alt} /> : <img src={shot.src} alt={alt} />;
+  return shot.video ? <video ref={video} src={shot.src} muted loop playsInline preload="metadata" aria-label={alt} /> : <Img src={shot.src} alt={alt} />;
 }
 
 export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; shots: Shot[]; piaShots: Shot[] }) {
@@ -99,12 +100,12 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
         <div className="pGlow" aria-hidden />
         <h1 className="sr">{p.name}</h1>
         <div className="pIn"><div className="pZoom" aria-hidden>
-          <div className="pPic">{mosaic.map((col, i) => <div className="pCol0" key={i}>{[...col, ...col].map((f, k) => <img key={k} src={`/shots/propi/${f}.jpg`} alt="" />)}</div>)}</div>
+          <div className="pPic">{mosaic.map((col, i) => <div className="pCol0" key={i}>{[...col, ...col].map((f, k) => <Img key={k} src={`/shots/propi/${f}.jpg`} alt="" />)}</div>)}</div>
           <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"><defs><mask id="pMask"><rect width="1000" height="500" fill="#fff" /><text x="500" y="340" textAnchor="middle" fill="#000">propi</text></mask></defs><rect width="1000" height="500" fill="#06170f" mask="url(#pMask)" /></svg>
         </div></div>
         <div className="pChips" aria-hidden>{chips.map((c) => { const k = es ? 0 : 1; return (
           <div className={`pChip ${c.cls}`} key={c.cls}>
-            {c.img ? <img src={`/shots/propi/${c.img}.jpg`} alt="" /> : c.icon && <b>{c.icon}</b>}
+            {c.img ? <Img src={`/shots/propi/${c.img}.jpg`} alt="" /> : c.icon && <b>{c.icon}</b>}
             <span><strong>{c.title[k]}</strong><small>{c.sub[k]}</small>{c.bar && <i className="pMeter"><i /></i>}</span>
           </div>); })}</div>
         <div className="pHouse"><Screen shot={cover} alt={p.name} /></div>
@@ -138,7 +139,7 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
       <section className="pModules"><p>{pia.context[lang]}</p><ul>{pia.modules.map((m) => <li key={m.es}>{m[lang]}</li>)}</ul><small>{piaUi.sample[lang]}</small></section>
 
       <section className="pStar">
-        <figure className="pStarPic"><img src="/shots/propi/rockstar.jpg" alt={es ? "Pin de Propi Rockstar y la nota de Propi en La Prensa Gráfica" : "Propi Rockstar pin and the Propi article in La Prensa Gráfica"} /></figure>
+        <figure className="pStarPic"><Img src="/shots/propi/rockstar.jpg" alt={es ? "Pin de Propi Rockstar y la nota de Propi en La Prensa Gráfica" : "Propi Rockstar pin and the Propi article in La Prensa Gráfica"} /></figure>
         <div className="pStarTxt">
           <small>{es ? "Reconocimiento · Q2" : "Award · Q2"}</small>
           <h2>Propi Rockstar <b aria-hidden>🤘</b></h2>

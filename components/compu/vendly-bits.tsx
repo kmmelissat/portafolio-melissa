@@ -1,4 +1,5 @@
 /* Vendly: piezas pequeñas que se repiten (teléfono, sol y luna kawaii, resaltador de código) */
+import Img from "@/components/Img";
 export const S = "/shots/vendly/";
 
 export function Device({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -11,7 +12,7 @@ export function Device({ children, className = "" }: { children: React.ReactNode
 }
 
 export const Shot = ({ src, bg = "#fff", alt = "" }: { src: string; bg?: string; alt?: string }) => (
-  <div className="vyShot" style={{ "--bg": bg } as React.CSSProperties} aria-hidden={!alt}><img src={`${S}${src}.jpg`} alt={alt} /></div>
+  <div className="vyShot" style={{ "--bg": bg } as React.CSSProperties} aria-hidden={!alt}><Img src={`${S}${src}.jpg`} alt={alt} /></div>
 );
 
 export const words = (text: string) => text.split(" ").map((w, i) => <span className="vyW" key={i} aria-hidden><i>{w}</i>&nbsp;</span>);

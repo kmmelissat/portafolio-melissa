@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLang } from "../Providers";
 import { projects, ui } from "@/lib/content";
 import "./boxful.css";
+import Img from "@/components/Img";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -113,7 +114,7 @@ export default function CineBoxful() {
     <div className="pv boxful" ref={root} key={lang}>
       <section className="bHero"><div className="bPin">
         <div className="bMarquee" aria-hidden><div className="bRow1"><span>{c.marquee.repeat(4)}</span></div><div className="bRow2"><span>{c.marquee.repeat(4)}</span></div></div>
-        <h1 className="bMark"><img src="/compu/boxful-wordmark.svg" alt={p.name} /></h1>
+        <h1 className="bMark"><Img src="/compu/boxful-wordmark.svg" alt={p.name} /></h1>
         <div className="bLead"><p>{p.line[lang]}</p><small>{p.role[lang]} · {p.period[lang]}</small></div>
         <span className="bScroll" aria-hidden>{c.scroll} ↓</span>
         <div className="bBox"><i className="bSpeed" aria-hidden /><i className="bShadow" aria-hidden /><i className="bRing" aria-hidden /><i className="bRing" aria-hidden /><div className="bBits" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</div><div className="bTilt"><div className="bDrop"><Box /></div></div><span className="bStamp" aria-hidden>{c.fragile}</span></div>
@@ -129,7 +130,7 @@ export default function CineBoxful() {
           <div className={`bLabel ${pics[i]?.length ? "wide" : ""}`} key={g.name}>
             <div className="bCode"><span>{c.guide}</span><b>{String(i + 1).padStart(2, "0")}/{String(guides.length).padStart(2, "0")}</b></div>
             <div className="bxText"><h3>{g.name}</h3><p>{g.text[0].toUpperCase() + g.text.slice(1)}</p></div>
-            {pics[i]?.length > 0 && <figure className={pics[i].length > 1 ? "two" : ""}>{pics[i].map((f) => <button key={f} onClick={() => setZoom(f)} aria-label={`${c.zoom}: ${g.name}`}><img src={`/shots/boxful/${f}.png`} alt={g.name} /></button>)}</figure>}<i aria-hidden />
+            {pics[i]?.length > 0 && <figure className={pics[i].length > 1 ? "two" : ""}>{pics[i].map((f) => <button key={f} onClick={() => setZoom(f)} aria-label={`${c.zoom}: ${g.name}`}><Img src={`/shots/boxful/${f}.png`} alt={g.name} /></button>)}</figure>}<i aria-hidden />
           </div>
         ))}</div>
         <div className="bRoute" aria-hidden><div className="bTruck"><Box /></div></div>
@@ -143,7 +144,7 @@ export default function CineBoxful() {
 
       <section className="bInside"><h2>{c.stack}</h2><div className="bCarton"><ul className="bChips" aria-label={ui.stack[lang]}>{p.stack.map((s) => <li key={s}>{s}</li>)}</ul><div className="bFront" aria-hidden><span>↑ {c.up}</span><b>{String(p.stack.length).padStart(2, "0")} {c.count}</b></div></div></section>
 
-      {zoom && <dialog className="bZoom" ref={dialog} onClose={() => setZoom("")} onClick={() => dialog.current?.close()}><img src={`/shots/boxful/${zoom}.png`} alt="" /><button autoFocus>{c.close}</button></dialog>}
+      {zoom && <dialog className="bZoom" ref={dialog} onClose={() => setZoom("")} onClick={() => dialog.current?.close()}><Img src={`/shots/boxful/${zoom}.png`} alt="" /><button autoFocus>{c.close}</button></dialog>}
     </div>
   );
 }
