@@ -54,7 +54,9 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
   }, []);
 
   // scroll propio, con arranque y frenada suaves; cualquier gesto del usuario lo cancela
-  const go = (end: boolean) => {
+  const go = (end: boolean, toCel = false) => {
+    // al entrar se decide a dónde va la cámara: el iPhone (si lo tocaron) o la laptop
+    if (end) { cel.current = toCel; celAway.current = false; setCel(toCel); }
     const from = scrollY, to = end ? track.current!.offsetHeight - innerHeight : 0;
     const time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : end ? 2600 : 1800;
     const events = ["wheel", "touchstart", "keydown"] as const;
@@ -101,7 +103,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key?.toLowerCase() !== "a" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
-      setTimeout(() => go(progress.current < 0.5)); // después de que este mismo keydown cancele un scroll en curso
+      setTimeout(() => (progress.current < 0.5 ? go(true) : go(false))); // después de que este mismo keydown cancele un scroll en curso
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -117,7 +119,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
         </picture>}
         {/* tres puntitos mientras carga el 3D, encima de la foto */}
         {!failed && <div className={`cLoad ${ready ? "done" : ""}`} role="status" aria-live="polite"><span /><span /><span /><b className="sr">{lang === "es" ? "Cargando" : "Loading"}</b></div>}
-        {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} cel={cel} onPhone={() => { if (progress.current > 0.15) return; cel.current = true; setCel(true); go(true); }} phoneLabel={lang === "es" ? "Ver versión móvil" : "View mobile version"} /></SafeScene></div>}
+        {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} cel={cel} onPhone={() => { if (progress.current <= 0.15) go(true, true); }} phoneLabel={lang === "es" ? "Ver versión móvil" : "View mobile version"} /></SafeScene></div>}
         {!failed && <TurntableTip show={ready && !inside} />}
         <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready || celOn} hidden={failed}>
           <p className="sr">Portafolio de Melissa Solorzano</p>

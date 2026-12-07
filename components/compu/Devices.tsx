@@ -134,7 +134,8 @@ export function IPhone({ onOpen, label }: { onOpen?: () => void; label?: string 
   }, [face]);
   return (
     <group position={[2.75, 0.055, 0.8]} rotation={[0, -0.28, 0]} {...(onOpen && {
-      onClick: (e: { stopPropagation: () => void }) => { e.stopPropagation(); onOpen(); },
+      // la pantalla del cel tapa el 3D y el puntero nunca "sale": limpiar aquí la etiqueta y el cursor
+      onClick: (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHover(false); document.body.style.cursor = ""; onOpen(); },
       onPointerOver: (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHover(true); document.body.style.cursor = "pointer"; },
       onPointerOut: () => { setHover(false); document.body.style.cursor = ""; },
     })}>
