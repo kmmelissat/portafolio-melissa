@@ -6,8 +6,9 @@ import SafeScene from "./SafeScene";
 import { bootMusic } from "./music";
 import { TurntableTip } from "./Player";
 import { useLang } from "../Providers";
-import { frame } from "./frame";
+import { frame, celFrame } from "./frame";
 import { usePhone } from "./phone";
+import { localize } from "@/lib/i18n";
 import type { Media } from "./Views";
 import "./compu.css";
 
@@ -16,6 +17,8 @@ const Scene = dynamic(() => import("./Scene"), { ssr: false });
 export default function Compu({ media, initial, photo }: { media: Media; initial?: string; photo?: string }) {
   const [inside, setInside] = useState(false), [ready, setReady] = useState(false), [failed, setFailed] = useState(false);
   const tween = useRef(0);
+  /* cel: en pantallas grandes, tocar el iPhone hace el zoom a él. embed: esta página corre dentro de ese iPhone (?cel), sin 3D */
+  const celAway = useRef(false), cel = useRef(false), [celOn, setCel] = useState(false), [embed, setEmbed] = useState(false);
   const track = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), progress = useRef(0);
 
   useEffect(() => {
@@ -23,8 +26,12 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
       const el = track.current!, v = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / (el.offsetHeight - innerHeight)));
       progress.current = v;
       stage.current!.style.setProperty("--p", String(v));
-      const el2 = stage.current!, f = frame(el2.clientWidth, el2.clientHeight);
+      const el2 = stage.current!, f = frame(el2.clientWidth, el2.clientHeight), c = celFrame(el2.clientWidth, el2.clientHeight);
       el2.style.setProperty("--sw", `${f.width}px`); el2.style.setProperty("--sh", `${f.height}px`);
+      el2.style.setProperty("--cw", `${c.width}px`); el2.style.setProperty("--ch", `${c.height}px`);
+      // de vuelta en el cuarto: el próximo zoom vuelve a ser a la laptop
+      if (v > 0.5) celAway.current = true;
+      if (v < 0.01 && cel.current && celAway.current) { cel.current = false; celAway.current = false; setCel(false); }
     };
     update();
     addEventListener("scroll", update, { passive: true }); addEventListener("resize", update);
@@ -35,7 +42,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
   const [canFull, setCanFull] = useState(false), [isFull, setIsFull] = useState(false);
   const toggleFull = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
   useEffect(() => {
-    if (!document.fullscreenEnabled) return;
+    if (!document.fullscreenEnabled || window.top !== window) return; // dentro de la vista móvil (iframe) no aplica
     setCanFull(true);
     const key = (e: KeyboardEvent) => {
       if (e.key?.toLowerCase() !== "f" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
@@ -63,6 +70,15 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
     };
     tween.current = requestAnimationFrame(step);
   };
+
+  // dentro del iPhone (?cel) no hay 3D: solo la pantalla del cel. Afuera, el cel avisa cuando lo bloquean
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("cel") && parent !== window) { setEmbed(true); setFailed(true); }
+    const msg = (e: MessageEvent) => { if (e.origin === location.origin && e.data === "cel:exit" && cel.current) go(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (parent !== window && new URLSearchParams(location.search).has("cel")) parent.postMessage("cel:exit", location.origin); else if (cel.current) go(false); };
+    addEventListener("message", msg); addEventListener("keydown", esc);
+    return () => { removeEventListener("message", msg); removeEventListener("keydown", esc); };
+  }, []);
 
   // la música arranca encendida cuando la escena ya terminó de cargar (o si el 3D falló), para que no se trabe
   useEffect(() => { if (ready || failed) bootMusic(); }, [ready, failed]);
@@ -101,15 +117,16 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
         </picture>}
         {/* tres puntitos mientras carga el 3D, encima de la foto */}
         {!failed && <div className={`cLoad ${ready ? "done" : ""}`} role="status" aria-live="polite"><span /><span /><span /><b className="sr">{lang === "es" ? "Cargando" : "Loading"}</b></div>}
-        {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} /></SafeScene></div>}
+        {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} cel={cel} onPhone={() => { if (progress.current > 0.15) return; cel.current = true; setCel(true); go(true); }} phoneLabel={lang === "es" ? "Ver versión móvil" : "View mobile version"} /></SafeScene></div>}
         {!failed && <TurntableTip show={ready && !inside} />}
-        <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready} hidden={failed}>
+        <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready || celOn} hidden={failed}>
           <p className="sr">Portafolio de Melissa Solorzano</p>
           <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? (phone ? "Abrir mi cel" : "Abrir mi compu") : (phone ? "Open my phone" : "Open my laptop")}</button>
           <a href={cv} target="_blank" rel="noopener" aria-keyshortcuts="d"><kbd>D</kbd>{lang === "es" ? "Ver mi CV" : "View my resume"}</a>
           {canFull && <button onClick={toggleFull} aria-keyshortcuts="f"><kbd>F</kbd>{isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")}</button>}
         </div>
-        <Desktop media={media} initial={initial} photo={photo} on={inside || failed} exit={() => go(false)} />
+        {celOn && <iframe className={`celScreen ${inside ? "on" : ""}`} src={`${localize("/", lang)}?cel`} title={lang === "es" ? "Mi cel" : "My phone"} inert={!inside} />}
+        <Desktop media={media} initial={initial} photo={photo} on={(inside && !celOn) || failed} exit={() => (embed ? parent.postMessage("cel:exit", location.origin) : go(false))} />
       </div>
     </main>
   );

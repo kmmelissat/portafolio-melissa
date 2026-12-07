@@ -1,5 +1,5 @@
 "use client";
-import { RoundedBox, useTexture } from "@react-three/drei";
+import { Html, RoundedBox, useTexture } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -122,7 +122,9 @@ export function MacBook({ progress }: { progress: React.RefObject<number> }) {
   );
 }
 
-export function IPhone() {
+/* en pantallas grandes el iPhone se puede tocar para ver la versión móvil del portafolio */
+export function IPhone({ onOpen, label }: { onOpen?: () => void; label?: string }) {
+  const [hover, setHover] = useState(false);
   const face = useCanvas(W * SCALE, H * SCALE, (x) => { x.scale(SCALE, SCALE); paint(x, { icons: {} }); });
   // fondo, apps y dock llegan después de dibujar el primer cuadro
   useEffect(() => {
@@ -131,7 +133,12 @@ export function IPhone() {
     return () => { alive = false; };
   }, [face]);
   return (
-    <group position={[2.75, 0.055, 0.8]} rotation={[0, -0.28, 0]}>
+    <group position={[2.75, 0.055, 0.8]} rotation={[0, -0.28, 0]} {...(onOpen && {
+      onClick: (e: { stopPropagation: () => void }) => { e.stopPropagation(); onOpen(); },
+      onPointerOver: (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHover(true); document.body.style.cursor = "pointer"; },
+      onPointerOut: () => { setHover(false); document.body.style.cursor = ""; },
+    })}>
+      {onOpen && hover && <Html position={[0, 0.25, -0.9]} center zIndexRange={[3, 0]} style={{ pointerEvents: "none" }}><div className="phoneTip">📱 {label}</div></Html>}
       <Slab w={0.76} d={1.57} t={0.085} r={0.13}><Metal c="#e7b7c4" r={0.25} m={0.85} /></Slab>
       <Slab w={0.728} d={1.538} t={0.006} r={0.115} position={[0, 0.044, 0]}><meshPhysicalMaterial color="#050506" roughness={0.05} clearcoat={1} /></Slab>
       <mesh position={[0, 0.049, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.695, 1.48]} /><meshBasicMaterial map={face} transparent toneMapped={false} /></mesh>

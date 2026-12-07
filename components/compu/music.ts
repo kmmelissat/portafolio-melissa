@@ -105,7 +105,7 @@ export function coverURL(a: Album) {
 type Player = { tip: string | null; setTip: (t: string | null) => void; playing: boolean; album: number; lights: boolean; lamp: boolean; neon: boolean; toggleLamp: () => void; toggleNeon: () => void; toggle: () => void; next: () => void; prev: () => void; toggleLights: () => void };
 export const usePlayer = create<Player>((set) => ({
   tip: null, setTip: (tip) => set({ tip }),
-  playing: true, album: START, lights: true, lamp: true, neon: true,
+  playing: false, album: START, lights: true, lamp: true, neon: true,
   toggleLamp: () => set((s) => ({ lamp: !s.lamp })),
   toggleNeon: () => set((s) => ({ neon: !s.neon })),
   toggle: () => set((s) => ({ playing: !s.playing })),
@@ -118,6 +118,6 @@ usePlayer.subscribe((s, old) => {
   if (s.playing) playAlbum(ALBUMS[s.album]); else stopMusic();
 });
 
-/* empieza sonando: se llama una vez cuando monta la escena */
+/* arranca en silencio (playing: false); solo suena si el usuario la prende. Se llama una vez cuando monta la escena */
 let booted = false;
 export function bootMusic() { if (booted) return; booted = true; const s = usePlayer.getState(); if (s.playing) playAlbum(ALBUMS[s.album]); }

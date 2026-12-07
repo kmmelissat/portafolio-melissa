@@ -14,11 +14,17 @@ import dynamic from "next/dynamic";
 import { labRoute } from "./lab-route";
 const Lab = dynamic(() => import("./Lab"));
 import MenuBar, { type Menu } from "./MenuBar";
+import Finder from "./Finder";
+import Launchpad from "./Launchpad";
 
 type App = { id: string; name: string; url: string; site?: string };
-const short: Record<string, string> = { vogue: "Vogue", espino: "El Espino" };
+/* proyectos estrella: van primero y llevan insignia */
+const featured = ["propi", "boxful"];
+const rank = (id: string) => (featured.includes(id) ? featured.indexOf(id) : featured.length);
+const short: Record<string, string> = { vogue: "Vogue", espino: "El Espino", cicd: "CI/CD" };
 const web: App[] = projects.map((p) => ({ id: p.slug, name: short[p.slug] ?? p.name, url: p.url?.replace("https://", "") ?? p.name, site: p.url }))
-  .concat(pending.map((p) => ({ id: p.slug, name: p.name, url: p.name, site: undefined })));
+  .concat(pending.map((p) => ({ id: p.slug, name: p.name, url: p.name, site: undefined })))
+  .sort((a, b) => rank(a.id) - rank(b.id));
 
 /* rutas de las ventanas del sistema (los proyectos van en /proyectos/[slug]) */
 export const systemRoutes: Record<string, string> = { about: "/sobre-mi", cv: "/experiencia", contact: "/contacto" };
@@ -40,7 +46,7 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
   const [past, setPast] = useState<{ list: string[]; i: number }>({ list: [], i: -1 });
   const [instant, setInstant] = useState(false);
   const isWeb = (id: string | null) => web.some((a) => a.id === id);
-  const show = (id: string) => { setInstant(isWeb(active) && isWeb(id)); setOpen((o) => (o.includes(id) ? o : [...o, id])); setActive(id); };
+  const show = (id: string) => { setInstant(isWeb(active) && isWeb(id)); setOpen((o) => { const rest = id === "apps" ? o : o.filter((x) => x !== "apps"); return rest.includes(id) ? rest : [...rest, id]; }); setActive(id); };
   const launch = (id: string) => {
     show(id);
     if (isWeb(id)) setPast((p) => (p.list[p.i] === id ? p : { list: [...p.list.slice(0, p.i + 1), id], i: p.i + 1 }));
@@ -84,21 +90,11 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
     </a>
   );
   const icon = (a: App) => (
-    <button key={a.id} className="app" onClick={() => launch(a.id)}>
+    <button key={a.id} className="app" onClick={() => (a.id === "apps" && active === "apps" ? close("apps") : launch(a.id))}>
       <i aria-hidden><Icon id={a.id === "trash" && !full ? "empty" : a.id} /></i><span>{a.name}</span>{open.includes(a.id) && <b aria-label={t("abierta", "open")} />}
     </button>
   );
   const content = (a: App) => {
-    if (a.id === "apps") return <div className="folder launch">{[...web, ...system].map(icon)}{resumeFile}</div>;
-    if (a.id === "finder") return (
-      <div className="finder">
-        <aside><strong>{t("Favoritos", "Favorites")}</strong>{[apps, trash].map((x) => <button key={x.id} onClick={() => launch(x.id)}>{x.name}</button>)}</aside>
-        <div>
-          <h2>{t("Proyectos", "Projects")}</h2><div className="folder">{web.map(icon)}</div>
-          <h2>{t("Sobre Melissa", "About Melissa")}</h2><div className="folder">{system.map(icon)}{resumeFile}</div>
-        </div>
-      </div>
-    );
     return (
       <div className="bin">
         {full ? <><ul>{junk[lang].map((j) => <li key={j}>{j}</li>)}</ul><button onClick={() => setFull(false)}>{t("Vaciar papelera", "Empty Trash")}</button></> : <p>{t("La papelera está vacía ✨", "The trash is empty ✨")}</p>}
@@ -130,7 +126,7 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
       <h2 className="sr">Escritorio de Melissa Solorzano, desarrolladora fullstack</h2>
       <div className="home">
         <Widgets />
-        <nav className="icons" aria-label="Proyectos">{web.map(icon)}</nav>
+        <nav className="icons" aria-label={t("Proyectos", "Projects")}>{web.map(icon)}</nav>
       </div>
 
       {all.filter((a) => open.includes(a.id)).map((a) => {
@@ -141,21 +137,23 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
           </div>
         );
         return (
-          <section key={a.id} className={`win ${safari ? "safari" : ""} ${a.id === "contact" ? "mailwin" : ""} ${instant && safari ? "instant" : ""} ${active === a.id ? "show" : ""} ${big ? "zoomed" : ""}`} inert={active !== a.id} aria-label={a.name}>
+          <section key={a.id} className={`win ${safari ? "safari" : ""} ${a.id === "contact" ? "mailwin" : a.id === "finder" ? "finderwin" : a.id === "apps" ? "launchpad" : ""} ${instant && safari ? "instant" : ""} ${active === a.id ? "show" : ""} ${big ? "zoomed" : ""}`} inert={active !== a.id} aria-label={a.name}>
             {safari ? (
               <Safari tab={a} tabs={open.flatMap((id) => web.filter((x) => x.id === id))} favorites={web} lights={lights} go={launch} closeTab={closeTab} newTab={() => launch("apps")} back={travel(-1)} forward={travel(1)}>
                 <View id={a.id} media={media} go={launch} />
               </Safari>
-            ) : a.id === "contact" ? <Mail lights={lights} /> : a.id === "lab" ? <Lab lights={lights} initial={photo} /> : <>
+            ) : a.id === "apps" ? <Launchpad close={() => close("apps")} items={[...[...web, ...system].map((x) => ({ name: x.name, node: icon(x) })), { name: t("CV.pdf", "Resume.pdf"), node: resumeFile }]} />
+            : a.id === "finder" ? <Finder lights={lights} go={launch} pdf={pdf} featured={featured} />
+            : a.id === "contact" ? <Mail lights={lights} /> : a.id === "lab" ? <Lab lights={lights} initial={photo} /> : <>
               <header>{lights}<div className="title">{a.name}</div><span className="tool" /></header>
-              {["finder", "apps", "trash"].includes(a.id) ? content(a) : <View id={a.id} media={media} go={launch} />}
+              {a.id === "trash" ? content(a) : <View id={a.id} media={media} go={launch} />}
             </>}
           </section>
         );
       })}
 
       <nav className="osDock" aria-label="Dock">
-        {phone ? [apps, ...system].map(icon) : <>
+        {phone ? system.map(icon) : <>
           {[finder, apps, ...system].map(icon)}
           {running.length > 0 && <hr />}
           {running.map(icon)}

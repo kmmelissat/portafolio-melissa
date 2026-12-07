@@ -8,9 +8,10 @@ import { Icon } from "./icons";
 export const W = 390, H = 830, SCALE = 2;
 const font = "-apple-system, 'SF Pro Text', 'SF Pro Display', sans-serif";
 const ids = [...projects.map((p) => p.slug), ...pending.map((p) => p.slug)];
-const names: Record<string, string> = { vogue: "Vogue", espino: "El Espino", ...Object.fromEntries(projects.map((p) => [p.slug, p.name])), ...Object.fromEntries(pending.map((p) => [p.slug, p.name])) };
+const names: Record<string, string> = { ...Object.fromEntries(projects.map((p) => [p.slug, p.name])), ...Object.fromEntries(pending.map((p) => [p.slug, p.name])), vogue: "Vogue", espino: "El Espino", cicd: "CI/CD" };
 names.vogue = "Vogue"; names.espino = "El Espino";
-const dock = ["apps", "about", "cv", "lab", "contact"], extra = ["finder", "trash"];
+/* el dock del iPhone lleva 4 apps, como iOS; "apps" solo se dibuja en la laptop */
+const dock = ["about", "cv", "lab", "contact"], extra = ["apps", "finder", "trash"];
 
 export type Assets = { wall?: HTMLImageElement; lover?: HTMLImageElement; icons: Record<string, HTMLImageElement> };
 
@@ -74,17 +75,18 @@ export function paint(x: CanvasRenderingContext2D, a: Assets) {
   round(x, 0, 0, W, H, 62); x.clip();
   /* fondo pastel del iPhone (en el CSS: .os .paper en celular) */
   const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#c9b6ff"); g.addColorStop(0.55, "#ff9fc4"); g.addColorStop(1, "#ffd9a8"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.fillStyle = "#1a103033"; x.fillRect(0, 0, W, 54);
 
   /* barra de estado */
   x.fillStyle = "#fff"; x.textBaseline = "middle"; x.textAlign = "left"; x.font = `600 16px ${font}`;
-  x.fillText(now.toLocaleTimeString("es", { hour: "numeric", minute: "2-digit" }), 30, 28);
-  x.strokeStyle = "#fff"; x.lineWidth = 1.2; round(x, 270, 21, 24, 15, 4); x.stroke(); x.textAlign = "center"; x.font = `700 10px ${font}`; x.fillText("ES", 282, 29);
+  x.font = `600 17px ${font}`; x.fillText(now.toLocaleTimeString("es", { hour: "numeric", minute: "2-digit" }), 38, 30);
+  [[0, 8], [5, 5.5], [10, 3], [15, 0]].forEach(([dx, dy]) => { round(x, 272 + dx, 24 + dy, 3, 12 - dy, 1); x.fill(); });
+  x.strokeStyle = "#fff";
   x.lineWidth = 2.1; x.lineCap = "round"; x.beginPath(); x.arc(316, 33, 11, -2.4, -0.74); x.moveTo(321.5, 31); x.arc(316, 33.5, 7, -2.3, -0.84); x.stroke(); x.beginPath(); x.arc(316, 32, 1.2, 0, 7); x.fill();
   x.globalAlpha = 0.5; x.lineWidth = 1; round(x, 336, 21.5, 24, 12, 3.5); x.stroke(); x.globalAlpha = 1; round(x, 338, 23.5, 17, 8, 2); x.fill();
   x.fillStyle = "#050506"; round(x, 135, 11, 120, 34, 17); x.fill();
 
-  calendar(x, now, 202, 99 + 404); weather(x, 24, 99 + 404);
+  /* widgets arriba: música y calendario */
+  music(x, a, 24, 66); calendar(x, now, 202, 66);
 
   /* apps: 4 columnas */
   const label = (t: string, cx: number, cy: number) => { x.save(); x.shadowColor = "#000a"; x.shadowBlur = 6; x.shadowOffsetY = 1; x.fillStyle = "#fff"; x.textAlign = "center"; x.font = `600 12px ${font}`; x.fillText(t, cx, cy); x.restore(); };
@@ -93,7 +95,7 @@ export function paint(x: CanvasRenderingContext2D, a: Assets) {
     if (a.icons[id]) x.drawImage(a.icons[id], cx - 30, cy, 60, 60); else { x.fillStyle = "#ffffff55"; round(x, cx - 30, cy, 60, 60, 14); x.fill(); }
     x.restore();
   };
-  ids.forEach((id, i) => { const cx = 15 + (i % 4 + 0.5) * 90, cy = 99 + Math.floor(i / 4) * 98.5; tile(id, cx, cy); label(names[id], cx, cy + 60 + 5 + 7); });
+  ids.forEach((id, i) => { const cx = 15 + (i % 4 + 0.5) * 90, cy = 256 + Math.floor(i / 4) * 98.5; tile(id, cx, cy); label(names[id], cx, cy + 60 + 5 + 7); });
 
   /* dock */
   x.fillStyle = "#ffffff38"; round(x, 14, 722, 362, 82, 32); x.fill(); x.strokeStyle = "#ffffff73"; x.lineWidth = 0.5; x.stroke();

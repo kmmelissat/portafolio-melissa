@@ -1,0 +1,50 @@
+/* Finder de macOS (Sonoma): barra lateral translúcida, barra de herramientas unificada y vista de lista */
+.win.finderwin{background:#fff;container-type:size;border-radius:16px}
+.win.finderwin.zoomed{border-radius:0}
+.fnd{flex:1;min-height:0;display:grid;grid-template-columns:184px 1fr;color:#1d1d1f;text-align:left;font:13px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",var(--font-geist),sans-serif;letter-spacing:0;-webkit-font-smoothing:antialiased}
+.fnd svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+.fSide{display:flex;flex-direction:column;gap:1px;margin:7px 0 7px 7px;padding:0 8px 12px;overflow:auto;border-radius:11px;background:#efedf1;box-shadow:0 0 0 .5px #0000001f,0 2px 8px -2px #0000001a}
+.fLights{height:46px;display:flex;align-items:center;flex:none;padding-left:2px}
+.fSide p{margin:.9rem 0 .2rem 8px;font-size:11px;font-weight:600;color:#86858b}
+.fSide button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:7px;height:28px;padding:0 8px;border-radius:6px;color:inherit;text-align:left;font-size:13px}
+.fSide button svg{color:#0a7aff}
+.fSide button:hover{background:#0000000a}
+.fSide button.on{background:#0000001a}
+
+.fMain{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.fnd .fBar{display:flex;align-items:center;gap:4px;height:52px;flex:none;padding:0 12px 0 8px;background:#fff;color:#1d1d1f;border-bottom:.5px solid #0000001a}
+.fBar>button{display:grid;place-items:center;width:30px;height:28px;border-radius:6px;color:#5f5e63}
+.fBar>button:hover:not(:disabled){background:#0000000d}
+.fBar>button:disabled{opacity:.3}
+.fBar h2{flex:1;margin:0 0 0 6px;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fView{display:flex;padding:2px;border-radius:7px;background:#0000000a;color:#5f5e63}.fView i{display:grid;place-items:center;width:30px;height:22px;border-radius:5px}.fView i.on{background:#fff;box-shadow:0 .5px 2px #00000026}
+.fSearch{display:flex;align-items:center;gap:5px;width:170px;height:28px;margin-left:8px;padding:0 8px;border-radius:7px;background:#0000000d;color:#86858b}
+.fSearch input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;color:#1d1d1f}
+.fMini{display:none}
+
+.fList{flex:1;min-height:0;overflow:auto;outline:0;padding:0 8px 8px}
+.fHead,.fRow{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,1.4fr);align-items:center;column-gap:12px}
+.fHead{position:sticky;top:0;z-index:1;height:28px;padding:0 10px;background:#fff;border-bottom:.5px solid #0000001a;font-size:11.5px;color:#5f5e63}
+.fHead span+span{padding-left:10px;border-left:.5px solid #0000001a}
+.fRow{min-height:26px;padding:3px 10px;border-radius:7px;cursor:default;color:#5f5e63}
+.fRow:nth-of-type(even){background:#f4f4f6}
+.fRow>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fRow.sel{background:#0a63d8!important;color:#fffc}.fRow.sel .fName b{color:#fff}.fRow.sel .fTri::after{border-left-color:#fff}
+.fList:not(:focus-within) .fRow.sel{background:#dcdbe0!important;color:#5f5e63}.fList:not(:focus-within) .fRow.sel .fName b{color:#1d1d1f}.fList:not(:focus-within) .fRow.sel .fTri::after{border-left-color:#86858b}
+.fName{display:flex;align-items:center;gap:6px;min-width:0}
+.fName b{font-weight:400;color:#1d1d1f;overflow:hidden;text-overflow:ellipsis}
+.fRow.child .fName{padding-left:20px}
+.fTri{display:grid;place-items:center;width:14px;height:20px;flex:none}
+.fTri::after{content:"";border:4px solid transparent;border-left:6px solid #86858b;border-right:0;transition:rotate .2s ease}
+.fTri.open::after{rotate:90deg}.fTri.none::after{display:none}
+.fApp{display:block;width:18px;height:18px;flex:none}.fApp svg{width:100%;height:100%;stroke:none}
+.fFolder{width:18px!important;height:15px!important;stroke:none!important}.fFolder path{fill:#68b0f0}.fFolder .front{fill:#8ec8fb}
+.fDoc{width:13px;height:16px;flex:none;margin:0 2px 0 3px;border-radius:2px;background:#fff;box-shadow:0 0 0 .5px #0000004d,inset 0 3px 0 -1px #e4e4e9}
+.fTag{width:9px;height:9px;flex:none;border-radius:50%;margin-left:2px}.fTag.red{background:#ff5f57;box-shadow:0 0 0 1px #fff8}
+.fSide .fTag{margin:0 3px}
+.fEmpty{margin:2.5rem 0;text-align:center;color:#86858b}
+.fPath{border-bottom-right-radius:16px;display:flex;justify-content:space-between;gap:1rem;height:26px;flex:none;align-items:center;padding:0 14px;border-top:.5px solid #0000001a;background:#f7f7f9;font-size:11px;color:#86858b;white-space:nowrap;overflow:hidden}
+
+@container (max-width:760px){.fHead,.fRow{grid-template-columns:minmax(0,2fr) minmax(0,1.2fr)}.fHead span:nth-child(n+3),.fRow>span:nth-child(n+3){display:none}}
+@container (max-width:560px){.fnd{grid-template-columns:1fr}.fSide{display:none}.fPath{border-bottom-left-radius:16px}.fMini{display:flex}.fSearch{width:120px}.fPath span:last-child{display:none}.fRow{min-height:40px}}

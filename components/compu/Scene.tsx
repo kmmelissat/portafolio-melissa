@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import { DepthOfField, EffectComposer, N8AO, Vignette, Bloom } from "@react-three/postprocessing";
 import Room, { useCanvas, grain } from "./Room";
-import { frame, PHONE } from "./frame";
+import { frame, celFrame, PHONE } from "./frame";
 import Plant from "./Plant";
 import Frappe from "./Frappe";
 import Decor from "./Decor";
@@ -12,7 +12,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { usePlayer } from "./music";
 
-type P = { progress: React.RefObject<number>; onInside: (v: boolean) => void };
+type P = { progress: React.RefObject<number>; onInside: (v: boolean) => void; cel: React.RefObject<boolean> };
 const { lerp, damp, smootherstep } = THREE.MathUtils;
 const FADE = 1.8; // segundos en que la foto se funde con la escena, con la cámara quieta (igual que .cScene en el CSS)
 const INTRO = 2.2; // acercamiento de entrada, después del fundido
@@ -21,7 +21,7 @@ const modest = () => navigator.hardwareConcurrency <= 4 || ((navigator as Naviga
 
 const Gloss = ({ c, r = 0.25, m = 0 }: { c: string; r?: number; m?: number }) => <meshPhysicalMaterial color={c} roughness={r} metalness={m} clearcoat={0.8} clearcoatRoughness={0.15} />;
 
-function Rig({ progress, onInside, start }: P & { start: React.RefObject<number | null> }) {
+function Rig({ progress, onInside, start, cel }: P & { start: React.RefObject<number | null> }) {
   const p = useRef<number | null>(null), skip = useRef(false), look = useMemo(() => new THREE.Vector3(), []), end = useMemo(() => new THREE.Vector3(), []);
   const { size } = useThree();
   useFrame((s, dt) => {
@@ -35,7 +35,8 @@ function Rig({ progress, onInside, start }: P & { start: React.RefObject<number 
     // arranca y frena suave; el puntero entra junto con el acercamiento para no desalinear la foto
     const moved = skip.current ? 1 : smootherstep(since / INTRO, 0, 1), intro = 1 - moved;
     // destino: de frente a la pantalla, llenando la vista
-    const { d, phone } = frame(size.width, size.height);
+    // en pantallas grandes, si tocaron el iPhone, el destino es el iPhone (como en el celular)
+    const f = frame(size.width, size.height), toCel = !f.phone && cel.current, phone = f.phone || toCel, d = toCel ? celFrame(size.width, size.height).d : f.d;
     // en el celular la cámara baja a mirar el iPhone desde arriba; en pantallas grandes, de frente a la laptop
     if (phone) end.set(PHONE.x, PHONE.y + d, PHONE.z); else end.set(0, 1.261 + 0.174 * d, -1.246 + 0.985 * d);
     s.camera.position.set(
@@ -155,12 +156,14 @@ function Ready({ onReady, start }: { onReady: () => void; start: React.RefObject
   return null;
 }
 
-export default function Scene({ progress, onInside, onReady, onFail }: P & { onReady: () => void; onFail: () => void }) {
+export default function Scene({ progress, onInside, onReady, onFail, onPhone, phoneLabel, cel }: P & { onReady: () => void; onFail: () => void; onPhone?: () => void; phoneLabel?: string }) {
   // en teléfonos y tablets: sin postprocesado y con sombras chicas, para no agotar la GPU
   const [lite] = useState(() => matchMedia("(pointer: coarse)").matches);
   const start = useRef<number | null>(null), light = useMemo(modest, []);
   // en el celular la laptop se queda cerrada: todo pasa en el iPhone
   const [phone] = useState(() => innerWidth <= 700), shut = useRef(0);
+  // la tapa no se abre cuando la cámara va al iPhone
+  const lid = useMemo(() => ({ get current() { return cel.current ? 0 : progress.current; } }), [cel, progress]) as React.RefObject<number>;
   // interacciones: guirnalda, música y álbum del tocadiscos
   const { lights, playing, album, toggle, next, prev, toggleLights } = usePlayer();
   return (
@@ -170,12 +173,12 @@ export default function Scene({ progress, onInside, onReady, onFail }: P & { onR
       <directionalLight position={[-6, 7, 3.5]} color={lights ? "#ffe2c4" : "#b9b6e0"} intensity={lights ? 1.35 : 0.55} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.025} shadow-radius={5}>
         <orthographicCamera attach="shadow-camera" args={[-9, 9, 9, -9, 0.5, 30]} />
       </directionalLight>
-      <Rig progress={progress} onInside={onInside} start={start} />
+      <Rig progress={progress} onInside={onInside} start={start} cel={cel} />
       <Suspense fallback={null}><Ready onReady={onReady} start={start} /><Shadows>
         <Room lights={lights} onLights={toggleLights} />
-        <MacBook progress={phone ? shut : progress} />
+        <MacBook progress={phone ? shut : lid} />
         <Turntable playing={playing} album={album} onToggle={toggle} onNext={next} onPrev={prev} />
-        <IPhone />
+        <IPhone onOpen={phone ? undefined : onPhone} label={phoneLabel} />
         <Lipstick />
         <Plant />
         <Frappe />
