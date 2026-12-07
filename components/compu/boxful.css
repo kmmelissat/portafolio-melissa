@@ -38,3 +38,18 @@
 @container (max-width:700px){.bFront{flex-direction:column;align-items:flex-start;gap:.3rem}.bFront::before{display:none}}
 .pv.boxful.still section{height:auto!important}.still .bPin{position:static;height:auto;min-height:100cqh;padding-block:6cqh}.still .bBox{position:static;margin-top:6cqh}.still .bRoad,.still .bRoute{display:none}.still .bRail{flex-direction:column;width:auto}.still .bRail{flex:none}.still .bLabel,.still .bLabel.wide{width:auto;height:auto}
 @container (max-width:700px){.bLabel.wide{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto;width:86cqw;height:100%}.bLabel>i{display:none}}
+
+/* hero con más impacto */
+.bMarquee{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:2cqh;pointer-events:none;overflow:hidden;transform:rotate(-8deg) scale(1.2)}
+.bMarquee>div{white-space:nowrap;font-size:clamp(4rem,16cqh,12rem);font-weight:900;letter-spacing:-.05em;line-height:.9;color:transparent;-webkit-text-stroke:2px #ffffff38}
+.bMarquee span{display:inline-block;animation:bSlide 40s linear infinite}.bRow2 span{animation-direction:reverse;-webkit-text-stroke:0;color:#ffffff14}
+@keyframes bSlide{to{transform:translateX(-50%)}}
+.bHero .bMark,.bLead,.bScroll{position:relative;z-index:2}
+.bRing{position:absolute;left:-10%;right:-10%;bottom:-6cqh;aspect-ratio:3/1;border-radius:50%;border:4px solid #fff;opacity:0;pointer-events:none}
+.bBits{position:absolute;left:50%;bottom:10%}.bBits i{position:absolute;width:1.4cqh;height:1.4cqh;min-width:9px;min-height:9px;border-radius:2px;background:#ffd4b3;transform:scale(0)}
+.bBits i:nth-child(3n){background:#fff;border-radius:50%}.bBits i:nth-child(3n+1){background:var(--d)}
+.bStamp,.bDone{position:absolute;z-index:3;padding:.5rem 1rem;border:3px solid currentColor;border-radius:8px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none}
+.bStamp{right:-55%;top:-8%;font-size:clamp(.6rem,1.6cqh,.95rem);color:#fff;background:#ff613966;backdrop-filter:blur(4px)}
+.bDone{left:50%;bottom:30cqh;margin-left:calc(-1 * min(22cqw,30cqh));width:min(44cqw,60cqh);text-align:center;font-size:clamp(1.6rem,7cqh,4.5rem);color:#fff;border-width:6px;background:var(--d)}
+.still .bStamp{opacity:1;transform:rotate(-12deg)}
+@media (prefers-reduced-motion:reduce){.bMarquee span{animation:none}}

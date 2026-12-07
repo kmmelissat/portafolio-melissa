@@ -82,3 +82,4 @@
 }
 /* con reduced-motion todo queda a la vista y sin pin */
 .pv.rb.still section{height:auto}.still .rbPin{position:static;height:auto;min-height:100cqh;padding:10cqh 5cqw;gap:2rem}.still .rbHead,.still .rbCap,.still .rbDeckText,.still .rbTkText{position:static}.still .rbCap{translate:0;width:auto}.still .rbShot,.still .rbGhost,.still .rbBar,.still .rbTag{display:none}.still .rbStampHit{opacity:.95;rotate:-14deg}.still .rbCall{position:static}.still .rbHeroPhone,.still .rbSt{display:none}.still *{animation:none!important}
+.rbGo{margin-top:1rem;padding:.8rem 1.6rem;border-radius:99px;background:currentColor;font-weight:700;text-decoration:none;transition:transform .25s ease}.rbGo:hover{transform:translateY(-2px) rotate(-1deg)}.rbGo{background:#1c1c1e;color:#fff}

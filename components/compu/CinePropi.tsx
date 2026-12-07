@@ -13,6 +13,18 @@ gsap.registerPlugin(ScrollTrigger);
 
 const countries = [["El Salvador", "El Salvador"], ["Guatemala", "Guatemala"], ["Panamá", "Panama"]];
 
+/* el header se llena con el producto: capturas reales dentro de la palabra y piezas de la interfaz flotando alrededor */
+const mosaic = [["cover", "parati", "galeria"], ["favmapa", "estimate", "02"], ["favlistas", "comparador", "lugares"], ["megamenu", "01", "referidos"]];
+type Chip = { cls: string; icon?: string; img?: string; title: [string, string]; sub: [string, string]; bar?: boolean };
+const chips: Chip[] = [
+  { cls: "c1", icon: "✦", title: ["Para ti", "For you"], sub: ["Dentro de tu presupuesto", "Within your budget"] },
+  { cls: "c2", img: "cover", title: ["Desde $217,515", "From $217,515"], sub: ["Utila 6-5 · Santa Tecla", "Utila 6-5 · Santa Tecla"] },
+  { cls: "c3", icon: "♥", title: ["Guardado", "Saved"], sub: ["Lista «Inversión»", "“Investment” list"] },
+  { cls: "c4", icon: "📍", title: ["Parque Maquilishuat", "Maquilishuat Park"], sub: ["4.7 ★ · a 5 min", "4.7 ★ · 5 min away"] },
+  { cls: "c5", title: ["Propi Estimate", "Propi Estimate"], sub: ["En el promedio", "On average"], bar: true },
+  { cls: "c6", icon: "🌎", title: ["3 países", "3 countries"], sub: ["🇸🇻 🇬🇹 🇵🇦", "🇸🇻 🇬🇹 🇵🇦"] },
+];
+
 function Screen({ shot, alt, play = false }: { shot?: Shot; alt: string; play?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => { const v = video.current; if (!v) return; if (play) v.play().catch(() => {}); else v.pause(); }, [play]);
@@ -37,9 +49,11 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
 
       /* 1. la cámara entra por la "o" de propi y aparece la pantalla */
       gsap.from(q(".pIn"), { scale: 0.7, opacity: 0, duration: 1.4, ease: "expo.out", delay: 0.2 });
+      gsap.from(q(".pChip"), { y: 40, opacity: 0, scale: 0.8, stagger: 0.08, duration: 0.9, delay: 0.5, ease: "back.out(1.6)" });
       gsap.from(q(".pIntro > *"), { y: 30, opacity: 0, stagger: 0.12, duration: 0.9, delay: 0.7, ease: "power3.out" });
       const mv = (e: PointerEvent) => { const r = scroller.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
         gsap.to(q(".pPic")[0], { xPercent: x * -14, yPercent: y * -14, duration: 1, ease: "power3.out" });
+        gsap.to(q(".pChips")[0], { x: x * 40, y: y * 40, duration: 1.2, ease: "power3.out" });
         gsap.to(q(".pGlow")[0], { x: x * r.width, y: y * r.height, duration: 0.8, ease: "power3.out" }); };
       scroller.addEventListener("pointermove", mv);
       scene(".pOpen")
@@ -47,6 +61,7 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
         .fromTo(q(".pHouse"), { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power2.out" }, 0.55)
         .to(q(".pZoom"), { opacity: 0, duration: 0.15 }, 0.85)
         .to(q(".pIntro"), { opacity: 0, y: -50, duration: 0.2 }, 0)
+        .to(q(".pChip"), { opacity: 0, scale: 1.6, x: (i) => (i % 2 ? 1 : -1) * 300, duration: 0.3, stagger: 0.02 }, 0)
         .to({}, { duration: 0.25 });
 
       /* 2. los países cruzan en sentidos opuestos */
@@ -83,9 +98,14 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
         <div className="pGlow" aria-hidden />
         <h1 className="sr">{p.name}</h1>
         <div className="pIn"><div className="pZoom" aria-hidden>
-          <div className="pPic" />
+          <div className="pPic">{mosaic.map((col, i) => <div className="pCol0" key={i}>{[...col, ...col].map((f, k) => <img key={k} src={`/shots/propi/${f}.jpg`} alt="" />)}</div>)}</div>
           <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"><defs><mask id="pMask"><rect width="1000" height="500" fill="#fff" /><text x="500" y="340" textAnchor="middle" fill="#000">propi</text></mask></defs><rect width="1000" height="500" fill="#06170f" mask="url(#pMask)" /></svg>
         </div></div>
+        <div className="pChips" aria-hidden>{chips.map((c) => { const k = es ? 0 : 1; return (
+          <div className={`pChip ${c.cls}`} key={c.cls}>
+            {c.img ? <img src={`/shots/propi/${c.img}.jpg`} alt="" /> : c.icon && <b>{c.icon}</b>}
+            <span><strong>{c.title[k]}</strong><small>{c.sub[k]}</small>{c.bar && <i className="pMeter"><i /></i>}</span>
+          </div>); })}</div>
         <div className="pHouse"><Screen shot={cover} alt={p.name} /></div>
         <div className="pIntro"><p>{p.line[lang]}</p><small>{p.role[lang]} · {p.period[lang]}</small><span className="pScroll">{es ? "Baja para entrar ↓" : "Scroll to enter ↓"}</span></div>
       </div></section>

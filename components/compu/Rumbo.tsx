@@ -276,6 +276,7 @@ export default function Rumbo() {
         <h2>{c.made}</h2>
         <p>{p.role[lang]} · {p.period[lang]}</p>
         <p className="rbStack" aria-label={ui.stack[lang]}>{p.stack.map((s, i) => <span key={s} style={{ "--r": `${((i * 37) % 7) - 3}deg` } as React.CSSProperties}>{s}</span>)}</p>
+        {p.url && <a className="rbGo" href={p.url} target="_blank" rel="noreferrer">{ui.visit[lang]} ↗</a>}
       </footer>
     </div>
   );
