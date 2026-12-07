@@ -30,6 +30,9 @@ const icons: Record<string, () => React.ReactNode> = {
   apps: () => <Art colors={{ bg: ["#f4f5f8", "#c3c7d2"], a: ["#ff8a80", "#f0383f"], b: ["#ffc55c", "#ff8a00"], c: ["#7ee08a", "#1fae4b"], d: ["#6fd0ff", "#0a7cff"], e: ["#c29bff", "#7b45e6"], f: ["#ff9ccb", "#ee3f8c"] }}>{(g) => <>
     {["a", "b", "c", "d", "e", "f", "c", "a", "d"].map((c, i) => <rect key={i} x={16 + (i % 3) * 24} y={16 + Math.floor(i / 3) * 24} width="20" height="20" rx="6" fill={g(c)} />)}
   </>}</Art>,
+  lab: () => <Art colors={{ bg: ["#ffffff", "#f1ecef"], a: ["#ffb3b2", "#fb9d9c"], b: ["#fff3c4", "#f7d66b"], c: ["#ffd9c0", "#ffab7a"], d: ["#c7f0d8", "#5fcf95"], e: ["#c9dcff", "#6f9dff"], f: ["#e2cfff", "#a77bf0"] }}>{(g) => <>
+    {["a", "b", "c", "d", "e", "f"].map((k, i) => <ellipse key={k} cx="50" cy="31" rx="11.5" ry="19" fill={g(k)} opacity=".88" transform={`rotate(${i * 60} 50 50)`} style={{ mixBlendMode: "multiply" }} />)}
+  </>}</Art>,
   trash: () => <Trash full />,
   empty: () => <Trash full={false} />,
   about: () => <Art colors={{ bg: ["#ffc2da", "#f4588f"], s: ["#ffffff", "#ffe1ec"] }}>{(g) => <>
@@ -57,6 +60,7 @@ const icons: Record<string, () => React.ReactNode> = {
   espino: () => <Logo src="espino.png" bg={["#ffffff", "#e6f4e4"]} pad={11} />,
   carlitos: () => <Logo src="carlitos.svg" bg={["#ffffff", "#e8ebf3"]} pad={9} />,
   logitrack: () => <Logo src="logitrack.svg" />,
+  "pollo-campero": () => <Logo src="pollo-campero.svg" />,
   cicd: () => <Logo src="cicd.svg" />,
   rumbo: () => <Logo src="rumbo.svg" />,
   vendly: () => <Logo src="vendly.png" />,

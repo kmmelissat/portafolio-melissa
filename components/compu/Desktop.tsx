@@ -9,6 +9,7 @@ import { useLang } from "../Providers";
 import { usePhone } from "./phone";
 import Safari from "./Safari";
 import Mail from "./Mail";
+import Lab, { labRoute } from "./Lab";
 import MenuBar, { type Menu } from "./MenuBar";
 
 type App = { id: string; name: string; url: string; site?: string };
@@ -18,12 +19,16 @@ const web: App[] = projects.map((p) => ({ id: p.slug, name: short[p.slug] ?? p.n
 const system: App[] = [
   { id: "about", name: "Sobre mí", url: "Sobre mí" },
   { id: "cv", name: "Experiencia", url: "Experiencia" },
+  { id: "lab", name: "Fotos", url: "Fotos" },
   { id: "contact", name: "Contacto", url: "Contacto" },
 ];
 
+/* rutas de las ventanas del sistema (los proyectos van en /proyectos/[slug]) */
+export const systemRoutes: Record<string, string> = { about: "/sobre-mi", cv: "/experiencia", contact: "/contacto" };
+
 const junk = ["📄 portafolio_final_v7.fig", "🐛 bug-que-ya-arreglé.log", "🎨 comic-sans.ttf", "☕ frappe-vacio.png"];
 
-export default function Desktop({ on, exit, media, initial }: { on: boolean; exit: () => void; media: Media; initial?: string }) {
+export default function Desktop({ on, exit, media, initial, photo }: { on: boolean; exit: () => void; media: Media; initial?: string; photo?: string }) {
   const { lang, toggle } = useLang(), phone = usePhone();
   const [open, setOpen] = useState<string[]>([]);
   const [active, setActive] = useState<string | null>(null);
@@ -57,7 +62,7 @@ export default function Desktop({ on, exit, media, initial }: { on: boolean; exi
   useEffect(() => {
     if (active) seen.current = true;
     if (!on || !seen.current) return;
-    const path = active && projects.some((p) => p.slug === active) ? `/proyectos/${active}` : "/";
+    const path = active === "lab" ? labRoute.path : active && systemRoutes[active] ? systemRoutes[active] : active && projects.some((p) => p.slug === active) ? `/proyectos/${active}` : "/";
     if (location.pathname !== path) history.replaceState(null, "", path);
   }, [on, active, initial]);
   const [full, setFull] = useState(true);
@@ -129,7 +134,7 @@ export default function Desktop({ on, exit, media, initial }: { on: boolean; exi
               <Safari tab={a} tabs={open.flatMap((id) => web.filter((x) => x.id === id))} favorites={web} lights={lights} go={launch} closeTab={closeTab} newTab={() => launch("apps")} back={travel(-1)} forward={travel(1)}>
                 <View id={a.id} media={media} go={launch} />
               </Safari>
-            ) : a.id === "contact" ? <Mail lights={lights} /> : <>
+            ) : a.id === "contact" ? <Mail lights={lights} /> : a.id === "lab" ? <Lab lights={lights} initial={photo} /> : <>
               <header>{lights}<div className="title">{a.name}</div><span className="tool" /></header>
               {["finder", "apps", "trash"].includes(a.id) ? content(a) : <View id={a.id} media={media} go={launch} />}
             </>}

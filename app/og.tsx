@@ -2,25 +2,110 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-/* Imagen para compartir (Open Graph y Twitter): 1200x630 */
+/* Imagen para compartir (Open Graph y Twitter): 1200x630.
+   Es una "captura" del escritorio del portafolio: wallpaper, barra de menú, ventana, nota y dock. */
 export const ogSize = { width: 1200, height: 630 };
 
+const pub = (f: string) => readFile(path.join(process.cwd(), "public", f));
+const uri = async (f: string) => {
+  const ext = path.extname(f).slice(1);
+  const mime = ext === "svg" ? "image/svg+xml" : ext === "png" ? "image/png" : "image/jpeg";
+  return `data:${mime};base64,${(await pub(f)).toString("base64")}`;
+};
+
+/* bg: los íconos transparentes van sobre un "tile" para que todos tengan la misma forma */
+const dock: { f: string; bg?: string }[] = [
+  { f: "propi.png" }, { f: "boxful.svg", bg: "#1c1c1e" }, { f: "planify.svg" }, { f: "bloome.svg", bg: "#fff" },
+  { f: "sourceai.svg", bg: "#1c1c1e" }, { f: "rumbo.svg" }, { f: "vendly.png" }, { f: "espino.png", bg: "#fff" },
+];
+
 export async function ogImage() {
-  const photo = `data:image/jpeg;base64,${(await readFile(path.join(process.cwd(), "public/melissa.jpg"))).toString("base64")}`;
+  const [photo, sky, icons, regular, semi, bold] = await Promise.all([
+    uri("melissa.jpg"),
+    uri("compu/cielo.jpg"),
+    Promise.all(dock.map((d) => uri(`compu/icons/${d.f}`))),
+    pub("compu/fonts/MonaSans-Regular.otf"),
+    pub("compu/fonts/MonaSans-SemiBold.otf"),
+    pub("compu/fonts/MonaSans-Bold.otf"),
+  ]);
+
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "64px 80px", background: "linear-gradient(135deg,#c9b6ff 0%,#ff9fc4 55%,#ffd9a8 100%)", color: "#1c1c1e" }}>
-        <div style={{ display: "flex", flexDirection: "column", maxWidth: 650 }}>
-          <div style={{ display: "flex", fontSize: 28, fontWeight: 600, letterSpacing: 6, textTransform: "uppercase", opacity: 0.7 }}>Portafolio</div>
-          <div style={{ display: "flex", fontSize: 92, fontWeight: 800, lineHeight: 1, letterSpacing: -3, marginTop: 20 }}>Melissa Torres</div>
-          <div style={{ display: "flex", fontSize: 44, fontWeight: 500, marginTop: 26 }}>Desarrolladora Fullstack</div>
-          <div style={{ display: "flex", fontSize: 30, marginTop: 14, opacity: 0.75 }}>Next.js · React · TypeScript · NestJS · Flutter</div>
-          <div style={{ display: "flex", alignSelf: "flex-start", marginTop: 38, padding: "12px 26px", borderRadius: 99, background: "#1c1c1e", color: "#fff", fontSize: 26 }}>El Salvador</div>
-        </div>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", fontFamily: "Mona", color: "#f3f3f1", background: "#080808" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo} alt="" width={380} height={380} style={{ width: 380, height: 380, borderRadius: 190, objectFit: "cover", objectPosition: "50% 15%", border: "10px solid #ffffffcc" }} />
+        <img src={sky} alt="" width={1200} height={630} style={{ position: "absolute", inset: 0, width: 1200, height: 630, objectFit: "cover" }} />
+        <div style={{ position: "absolute", inset: 0, display: "flex", background: "linear-gradient(180deg,#0000 40%,#0008 100%)" }} />
+
+        {/* barra de menú */}
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 38, display: "flex", alignItems: "center", gap: 26, padding: "0 22px", fontSize: 17, background: "#0a0a0a8c", borderBottom: "1px solid #ffffff1a" }}>
+          <span style={{ fontWeight: 700 }}>Melissa</span>
+          <span style={{ opacity: 0.8 }}>Archivo</span>
+          <span style={{ opacity: 0.8 }}>Edición</span>
+          <span style={{ opacity: 0.8 }}>Ver</span>
+          <span style={{ opacity: 0.8 }}>Proyectos</span>
+          <span style={{ opacity: 0.8 }}>Contacto</span>
+          <span style={{ marginLeft: "auto", opacity: 0.85 }}>ES</span>
+          <span style={{ opacity: 0.85 }}>lun 7 dic  9:41</span>
+        </div>
+
+        {/* ventana principal */}
+        <div style={{ position: "absolute", top: 82, left: 64, width: 720, display: "flex", flexDirection: "column", borderRadius: 22, overflow: "hidden", background: "#0e0e0fe6", border: "1px solid #ffffff24", boxShadow: "0 50px 90px -20px #000, 0 0 0 1px #000a" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 9, height: 44, padding: "0 18px", borderBottom: "1px solid #ffffff14" }}>
+            <div style={{ width: 13, height: 13, borderRadius: 7, background: "#ff5f57" }} />
+            <div style={{ width: 13, height: 13, borderRadius: 7, background: "#febc2e" }} />
+            <div style={{ width: 13, height: 13, borderRadius: 7, background: "#28c840" }} />
+            <span style={{ marginLeft: 16, fontSize: 15, color: "#9b9b97" }}>sobre-mí.app</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 36, padding: "40px 44px 44px" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo} alt="" width={190} height={230} style={{ width: 190, height: 230, borderRadius: 18, objectFit: "cover", objectPosition: "50% 15%" }} />
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ fontSize: 18, color: "#9b9b97", letterSpacing: 3, textTransform: "uppercase" }}>Hola, soy</span>
+              <span style={{ fontSize: 74, fontWeight: 700, lineHeight: 1, letterSpacing: -2.5, marginTop: 10 }}>Melissa</span>
+              <span style={{ fontSize: 74, fontWeight: 700, lineHeight: 1, letterSpacing: -2.5 }}>Torres</span>
+              <span style={{ fontSize: 26, fontWeight: 600, marginTop: 18 }}>Desarrolladora fullstack</span>
+              <span style={{ fontSize: 19, color: "#9b9b97", marginTop: 6, maxWidth: 380 }}>Hago la interfaz, miro los datos y la mejoro.</span>
+            </div>
+          </div>
+        </div>
+
+        {/* nota adhesiva */}
+        <div style={{ position: "absolute", top: 96, right: 70, width: 300, display: "flex", flexDirection: "column", gap: 10, padding: "26px 26px 30px", background: "#fcefb6", color: "#1c1c1e", borderRadius: 6, transform: "rotate(4deg)", boxShadow: "0 24px 40px -12px #000a", fontSize: 21 }}>
+          <span style={{ fontWeight: 700, fontSize: 23 }}>pendientes ✍️</span>
+          <span style={{ textDecoration: "line-through", opacity: 0.55 }}>arreglar ese bug</span>
+          <span style={{ textDecoration: "line-through", opacity: 0.55 }}>portafolio_final_v7</span>
+          <span>abrir mis proyectos 👇</span>
+        </div>
+
+        {/* archivo suelto en el escritorio */}
+        <div style={{ position: "absolute", top: 380, right: 150, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, fontSize: 15 }}>
+          <span style={{ fontSize: 54 }}>☕</span>
+          <span style={{ padding: "2px 8px", borderRadius: 6, background: "#0007" }}>frappe-vacio.png</span>
+        </div>
+
+        {/* dock */}
+        <div style={{ position: "absolute", bottom: 26, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 12, padding: "10px 12px 8px", borderRadius: 24, background: "linear-gradient(180deg,#ffffff38,#ffffff1f)", border: "1px solid #ffffff4d", boxShadow: "0 20px 40px -10px #0009, inset 0 1px 0 #ffffff66" }}>
+            {icons.map((src, i) => (
+              <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
+                <div style={{ width: 62, height: 62, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 14, overflow: "hidden", background: dock[i].bg ?? "transparent", boxShadow: "0 6px 12px -4px #0008" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt="" width={dock[i].bg ? 42 : 62} height={dock[i].bg ? 42 : 62} style={{ objectFit: "contain" }} />
+                </div>
+                <div style={{ width: 4, height: 4, borderRadius: 2, background: i < 3 ? "#ffffffcc" : "transparent" }} />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     ),
-    ogSize,
+    {
+      ...ogSize,
+      fonts: [
+        { name: "Mona", data: regular, weight: 400 },
+        { name: "Mona", data: semi, weight: 600 },
+        { name: "Mona", data: bold, weight: 700 },
+      ],
+    },
   );
 }

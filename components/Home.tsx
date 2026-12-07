@@ -4,7 +4,7 @@ import { stories } from "@/lib/stories";
 import { getPortrait, getShot, getShots } from "@/lib/shots";
 
 /* La escena de la compu. Con `slug`, abre ese proyecto en Safari (es lo que sirven las rutas /proyectos/[slug]) */
-export default function Home({ slug }: { slug?: string }) {
+export default function Home({ slug, app, photo }: { slug?: string; app?: string; photo?: string }) {
   const media = {
     projects: Object.fromEntries(projects.map((p) => [p.slug, {
       shots: getShots(p.slug),
@@ -16,7 +16,7 @@ export default function Home({ slug }: { slug?: string }) {
   const current = projects.find((p) => p.slug === slug);
   return (
     <>
-      <Compu media={media} initial={current?.slug} />
+      <Compu media={media} initial={current?.slug ?? app} photo={photo} />
       {/* Resumen en texto para buscadores y lectores de pantalla: la escena de arriba es visual */}
       <section className="sr" aria-label={current ? current.name : "Resumen del portafolio"}>
         {current ? (

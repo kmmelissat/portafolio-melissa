@@ -10,7 +10,7 @@ const font = "-apple-system, 'SF Pro Text', 'SF Pro Display', sans-serif";
 const ids = [...projects.map((p) => p.slug), ...pending.map((p) => p.slug)];
 const names: Record<string, string> = { vogue: "Vogue", espino: "El Espino", ...Object.fromEntries(projects.map((p) => [p.slug, p.name])), ...Object.fromEntries(pending.map((p) => [p.slug, p.name])) };
 names.vogue = "Vogue"; names.espino = "El Espino";
-const dock = ["apps", "about", "cv", "contact"], extra = ["finder", "trash"];
+const dock = ["apps", "about", "cv", "lab", "contact"], extra = ["finder", "trash"];
 
 export type Assets = { wall?: HTMLImageElement; lover?: HTMLImageElement; icons: Record<string, HTMLImageElement> };
 
@@ -97,7 +97,7 @@ export function paint(x: CanvasRenderingContext2D, a: Assets) {
 
   /* dock */
   x.fillStyle = "#ffffff38"; round(x, 14, 722, 362, 82, 32); x.fill(); x.strokeStyle = "#ffffff73"; x.lineWidth = 0.5; x.stroke();
-  dock.forEach((id, i) => tile(id, 14 + 8 + 26.5 * (i + 0.5) + 60 * i + 30, 733));
+  dock.forEach((id, i) => tile(id, 14 + 8 + ((346 - 60 * dock.length) / dock.length) * (i + 0.5) + 60 * i + 30, 733));
 
   /* barra de inicio */
   x.fillStyle = "#fff"; round(x, 128, 817, 134, 5, 3); x.fill();
@@ -133,7 +133,7 @@ export function paintLaptop(x: CanvasRenderingContext2D, a: Assets) {
     x.save(); x.shadowColor = "#000a"; x.shadowBlur = 6; x.shadowOffsetY = 1; x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `600 12px ${font}`; x.fillText(names[id], cx, cy + 74, 70); x.restore();
   });
 
-  x.fillStyle = "#ffffff38"; round(x, 387, 670, 396, 76, 24); x.fill(); x.strokeStyle = "#ffffff73"; x.lineWidth = 0.5; x.stroke();
-  ["finder", "apps", "about", "cv", "contact"].forEach((id, i) => tile(id, 399 + 26 + i * 60, 681, 52));
-  x.fillStyle = "#ffffff66"; x.fillRect(704, 682, 1, 52); tile("trash", 721 + 26, 681, 52);
+  x.fillStyle = "#ffffff38"; round(x, 357, 670, 456, 76, 24); x.fill(); x.strokeStyle = "#ffffff73"; x.lineWidth = 0.5; x.stroke();
+  ["finder", "apps", "about", "cv", "lab", "contact"].forEach((id, i) => tile(id, 369 + 26 + i * 60, 681, 52));
+  x.fillStyle = "#ffffff66"; x.fillRect(734, 682, 1, 52); tile("trash", 751 + 26, 681, 52);
 }

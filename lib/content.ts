@@ -95,7 +95,7 @@ export const projects: Project[] = [
     context: t("Buscaba una app de finanzas y no encontraba nada que me sirviera. Así que empecé a prototipar y a construir la mía, con conexiones y todo.", "I was looking for a finance app and couldn't find anything that worked for me. So I started prototyping and building my own, connections and all."),
     did: [t("El backend.", "The backend."), t("Diseños de demo.", "Demo designs.")],
     detail: t("Todavía está en construcción: por ahora tengo el backend y los diseños de demo.", "Still a work in progress: for now I have the backend and the demo designs."),
-    decisions: [], stack: ["Product", "UI design", "Backend"], url: "https://bloome-beta.vercel.app" },
+    decisions: [], stack: ["Figma", "Product", "UI design", "Backend"], url: "https://bloome-beta.vercel.app" },
   { slug: "sourceai", name: "SourceAI", role: t("Proyecto", "Project"), period: same("2026"),
     line: t("Un chat conectado a n8n.", "A chat wired to n8n."),
     context: t("Asistente de IA para consultar código, documentación y procesos: interfaz en Next.js y respuestas orquestadas en n8n.", "An AI assistant for code, documentation and processes: a Next.js interface with answers orchestrated in n8n."),
@@ -104,7 +104,7 @@ export const projects: Project[] = [
     line: t("Un sitio por una causa.", "A website for a cause."),
     context: t("Side project por diversión para una causa ambiental en San Salvador: un sitio de concientización con logo SVG, grid editorial y contenido. Nunca fue público.", "A just-for-fun side project for an environmental cause in San Salvador: an awareness website with an SVG logo, editorial grid and content. It was never made public."),
     disclaimer: t("Aviso: nunca me asocié con el grupo ni con el movimiento. Fue un proyecto personal e independiente.", "Disclaimer: I was never associated with the group or the movement. This was a personal, independent project."),
-    did: [], decisions: [], stack: ["Next.js", "SVG", "UI design"], url: "https://salvemoselespino.vercel.app" },
+    did: [], decisions: [], stack: ["Next.js", "React", "SVG", "UI design"], url: "https://salvemoselespino.vercel.app" },
   { slug: "rumbo", name: "Rumbo", role: t("Proyecto en equipo", "Team project"), period: same("2026"),
     line: t("Lo que pasa en El Salvador, en un solo lugar.", "Everything happening in El Salvador, in one place."),
     context: t("Nació como plan de negocio en ESEN. Además del plan, construimos la app: un prototipo para descubrir eventos locales, armar el fin de semana y comprar boletos.", "It started as a business plan at ESEN. Besides the plan, we built the app: a prototype to discover local events, plan the weekend and buy tickets."),
@@ -133,13 +133,28 @@ export const projects: Project[] = [
     line: t("El agente propone. Tú decides.", "The agent proposes. You decide."),
     context: t("Aplicación de planificación académica y personal: registras tareas y disponibilidad, un agente de IA propone un plan semanal y tú lo apruebas, editas o rechazas. Cada decisión queda en el historial.", "An academic and personal planning app: you log tasks and availability, an AI agent proposes a weekly plan and you approve, edit or reject it. Every decision is kept in the history."),
     did: [], decisions: [], stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind 4", "Zustand", "Base UI", "date-fns", "Motion"], url: "https://github.com/kmmelissat/planify" },
+  { slug: "logitrack", name: "LogiTrack", role: t("Backend, API de gestión de flotas", "Backend, fleet management API"), period: t("Junio a septiembre 2025", "June to September 2025"),
+    line: t("Cada vehículo, cada ruta, bajo control.", "Every vehicle, every route, under control."),
+    context: t("API REST para operaciones logísticas en Centroamérica: administra vehículos, rutas, eventos GPS, mantenimiento y los check-ins de los conductores. Es solo backend, así que el código y la documentación de la API viven en GitHub.", "A REST API for logistics operations in Central America: it manages vehicles, routes, GPS events, maintenance and driver check-ins. It is backend only, so the code and the API docs live on GitHub."),
+    did: [t("Autenticación con correo y contraseña y con Google OAuth, sesiones con JWT y roles (admin, logística y conductor).", "Email and password and Google OAuth sign-in, JWT sessions and role guards (admin, logistics and driver)."),
+      t("Vehículos con su estado (activo, mantenimiento o retirado) y bitácora de mantenimiento por unidad.", "Vehicles with their status (active, maintenance or retired) and a maintenance log per unit."),
+      t("Rutas programadas, simulación de eventos GPS y detección de desvíos no autorizados, con Google Maps.", "Scheduled routes, simulated GPS events and detection of unauthorized deviations, with Google Maps."),
+      t("Entradas y salidas de los conductores.", "Driver check-in and check-out records."),
+      t("Documentación interactiva con Swagger y pruebas con Jest.", "Interactive docs with Swagger and tests with Jest.")],
+    decisions: [], stack: ["NestJS", "TypeScript", "MongoDB", "Mongoose", "Passport", "JWT", "Google OAuth", "Swagger", "Jest"], url: "https://github.com/kmmelissat/logitrack" },
+  { slug: "pollo-campero", name: "Pollo Campero", role: t("Backend, sistema distribuido (proyecto académico)", "Backend, distributed system (academic project)"), period: t("Marzo 2026", "March 2026"),
+    line: t("Un pedido, tres servicios, cero bloqueos.", "One order, three services, zero blocking."),
+    context: t("Sistema distribuido de pedidos de comida a domicilio, hecho como proyecto académico y sin relación con la marca. Son microservicios que se hablan por HTTP y por mensajes, con una base de datos replicada. Es solo backend: el código vive en GitHub.", "A distributed food delivery ordering system, built as an academic project and unrelated to the brand. It is microservices that talk over HTTP and messages, with a replicated database. It is backend only: the code lives on GitHub."),
+    did: [t("Tres microservicios en Node.js, Express y TypeScript: menú, pedidos y notificaciones.", "Three microservices in Node.js, Express and TypeScript: menu, orders and notifications."),
+      t("PostgreSQL con réplica por replicación lógica: los pedidos se escriben en la primaria y se leen desde la réplica.", "PostgreSQL with logical replication: orders are written to the primary and read from the replica."),
+      t("Eventos de pedido con RabbitMQ para que las notificaciones no frenen la API.", "Order events over RabbitMQ so notifications never slow the API down."),
+      t("Todo se levanta con Docker Compose, y hay manifiestos de Kubernetes con dos réplicas del servicio de pedidos.", "Everything starts with Docker Compose, and there are Kubernetes manifests running two replicas of the order service.")],
+    decisions: [], stack: ["Node.js", "Express", "TypeScript", "PostgreSQL", "RabbitMQ", "Docker", "Kubernetes"], url: "https://github.com/kmmelissat/pollo-campero" },
 ];
 
 /* Apps que todavía no tienen caso: su ventana solo avisa que se están agregando.
    Cuando una esté lista, pasala a projects. */
-export const pending = [
-  { slug: "logitrack", name: "LogiTrack" },
-];
+export const pending: { slug: string; name: string }[] = [];
 export const pendingUi = {
   title: t("Agregando…", "Adding in progress…"),
   text: t("Pronto vas a poder ver este proyecto acá.", "This project will be here soon."),
@@ -173,18 +188,29 @@ type Tool = { name: string; mark: string; logo?: string; bg: string; ink?: strin
 export const toolbox: { name: T; items: Tool[] }[] = [
   { name: same("Frontend"), items: [
     { name: "React", logo: "react", mark: "⚛", bg: "#20232a", ink: "#61dafb" }, { name: "Next.js", logo: "next", mark: "N", bg: "#000" }, { name: "TypeScript", logo: "typescript", mark: "TS", bg: "#3178c6" },
-    { name: "Tailwind", logo: "tailwind", mark: "≈", bg: "#0ea5e9" }, { name: "Redux", logo: "redux", mark: "Rx", bg: "#764abc" }, { name: "GSAP", logo: "gsap", mark: "G", bg: "#0e100f", ink: "#0ae448" }] },
+    { name: "Tailwind", logo: "tailwind", mark: "≈", bg: "#0ea5e9" }, { name: "Ant Design", logo: "antd", mark: "A", bg: "#0170fe" }, { name: "shadcn/ui", logo: "shadcn", mark: "/", bg: "#111" },
+    { name: "Redux", logo: "redux", mark: "Rx", bg: "#764abc" }, { name: "Zustand", mark: "🐻", bg: "#443e38" }, { name: "NextAuth", mark: "🔐", bg: "#7b3fe4" },
+    { name: "Recharts", mark: "📈", bg: "#22b5bf" }, { name: "Motion", logo: "motion", mark: "M", bg: "#0055ff" }, { name: "GSAP", logo: "gsap", mark: "G", bg: "#0e100f", ink: "#0ae448" }] },
   { name: t("Backend y datos", "Backend and data"), items: [
-    { name: "Node.js", logo: "node", mark: "JS", bg: "#3c873a" }, { name: "NestJS", logo: "nest", mark: "Ne", bg: "#e0234e" }, { name: "FastAPI", logo: "fastapi", mark: "⚡", bg: "#009688" }, { name: "SQL", mark: "SQL", bg: "#51606f" },
-    { name: "PostgreSQL", logo: "postgres", mark: "Pg", bg: "#336791" }, { name: "MongoDB", logo: "mongo", mark: "M", bg: "#023430", ink: "#00ed64" }, { name: "Prisma", logo: "prisma", mark: "Pr", bg: "#0c344b" }, { name: "Redis", logo: "redis", mark: "R", bg: "#d82c20" }, { name: "Supabase", logo: "supabase", mark: "S", bg: "#1c1c1c", ink: "#3ecf8e" }] },
-  { name: t("Nube y analítica", "Cloud and analytics"), items: [
-    { name: "Google Cloud", logo: "gcloud", mark: "☁", bg: "#4285f4", alias: ["GCP"] }, { name: "BigQuery", logo: "bigquery", mark: "BQ", bg: "#1a73e8" }, { name: "Mixpanel", logo: "mixpanel", mark: "Mx", bg: "#7856ff" }, { name: "Power BI", mark: "BI", bg: "#f2c811", ink: "#1d1d1f" }] },
+    { name: "Node.js", logo: "node", mark: "JS", bg: "#3c873a", alias: ["NestJS", "Express"] }, { name: "NestJS", logo: "nest", mark: "Ne", bg: "#e0234e" }, { name: "Express", logo: "express", mark: "Ex", bg: "#333" },
+    { name: "FastAPI", logo: "fastapi", mark: "⚡", bg: "#009688" }, { name: "SQL", mark: "SQL", bg: "#51606f", alias: ["PostgreSQL"] }, { name: "PostgreSQL", logo: "postgres", mark: "Pg", bg: "#336791" },
+    { name: "MongoDB", logo: "mongo", mark: "M", bg: "#023430", ink: "#00ed64" }, { name: "Prisma", logo: "prisma", mark: "Pr", bg: "#0c344b" }, { name: "Redis", logo: "redis", mark: "R", bg: "#d82c20" },
+    { name: "Supabase", logo: "supabase", mark: "S", bg: "#1c1c1c", ink: "#3ecf8e" }, { name: "Firebase", logo: "firebase", mark: "F", bg: "#dd2c00", alias: ["Firestore"] }, { name: "RabbitMQ", logo: "rabbitmq", mark: "Rq", bg: "#ff6600" },
+    { name: "Swagger", logo: "swagger", mark: "{}", bg: "#6b9e1f" }] },
+  { name: t("Nube y DevOps", "Cloud and DevOps"), items: [
+    { name: "Google Cloud", logo: "gcloud", mark: "☁", bg: "#4285f4", alias: ["GCP"] }, { name: "Azure", mark: "Az", bg: "#0078d4" }, { name: "Vercel", logo: "vercel", mark: "▲", bg: "#000" },
+    { name: "Docker", logo: "docker", mark: "🐳", bg: "#1d63ed" }, { name: "Kubernetes", logo: "kubernetes", mark: "K8s", bg: "#326ce5" }, { name: "Terraform", logo: "terraform", mark: "Tf", bg: "#7b42bc" },
+    { name: "GitHub Actions", logo: "ghactions", mark: "GA", bg: "#2088ff" }, { name: "Prometheus", logo: "prometheus", mark: "P", bg: "#e6522c" }, { name: "Grafana", logo: "grafana", mark: "G", bg: "#f46800" },
+    { name: "OpenTelemetry", logo: "otel", mark: "OT", bg: "#425cc7" }] },
+  { name: t("Analítica", "Analytics"), items: [
+    { name: "BigQuery", logo: "bigquery", mark: "BQ", bg: "#1a73e8" }, { name: "Mixpanel", logo: "mixpanel", mark: "Mx", bg: "#7856ff" }, { name: "Power BI", mark: "BI", bg: "#f2c811", ink: "#1d1d1f" }] },
   { name: t("Móvil", "Mobile"), items: [
-    { name: "Flutter", mark: "F", bg: "#02569b", ink: "#54c5f8" }, { name: "Dart", mark: "D", bg: "#0175c2", ink: "#7fdcff" }, { name: "BLoC", mark: "Bl", bg: "#1d4ed8" },
+    { name: "Flutter", logo: "flutter", mark: "F", bg: "#02569b" }, { name: "Dart", logo: "dart", mark: "D", bg: "#0175c2" }, { name: "BLoC", mark: "Bl", bg: "#1d4ed8" },
     { name: "Riverpod", mark: "Rv", bg: "#0f766e" }, { name: "go_router", mark: "↪", bg: "#4b5563" }, { name: "Dio", mark: "Di", bg: "#7c3aed" },
-    { name: "fl_chart", mark: "◔", bg: "#e11d48" }, { name: "WebSocket", mark: "⇄", bg: "#0891b2" }, { name: "SharedPreferences", mark: "SP", bg: "#475569" }] },
+    { name: "fl_chart", mark: "◔", bg: "#e11d48" }, { name: "WebSocket", mark: "⇄", bg: "#0891b2" }] },
   { name: t("Diseño, IA y calidad", "Design, AI and quality"), items: [
-    { name: "Figma", logo: "figma", mark: "F", bg: "#1e1e1e", ink: "#ff7262" }, { name: "OpenAI", mark: "AI", bg: "#10a37f" }, { name: "n8n", logo: "n8n", mark: "n8n", bg: "#ea4b71" }, { name: "Vitest", logo: "vitest", mark: "V", bg: "#fcc72b", ink: "#1d1d1f" }] },
+    { name: "Figma", logo: "figma", mark: "F", bg: "#1e1e1e", ink: "#ff7262" }, { name: "OpenAI", mark: "✺", bg: "#10a37f" }, { name: "n8n", logo: "n8n", mark: "n8n", bg: "#ea4b71" },
+    { name: "WhatsApp Cloud API", logo: "whatsapp", mark: "W", bg: "#25d366" }, { name: "Vitest", logo: "vitest", mark: "V", bg: "#fcc72b", ink: "#1d1d1f" }, { name: "Jest", logo: "jest", mark: "J", bg: "#99425b" }] },
 ];
 
 /* Sub-caso destacado dentro de Propi */

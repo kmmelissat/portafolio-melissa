@@ -1,0 +1,41 @@
+.pv.logi{--b:#3b82f6;--s:#7dd3fc;--n:#0b1633;--w:#ff5d5d;background:var(--n);color:#e6f2ff;overflow-x:hidden;font-family:var(--font-geist),sans-serif}
+.pv.logi h1,.pv.logi h2{margin:0;font-weight:800;letter-spacing:-.045em}
+.lPin{position:sticky;top:0;height:100cqh;overflow:hidden}
+.lHero{height:300cqh}
+.lHero .lPin{display:flex;flex-direction:column;align-items:center;padding-top:6cqh;background:radial-gradient(90% 60% at 50% 110%,#1f4fc4,#0000 70%),radial-gradient(60% 40% at 80% 0,#1b3a8c,#0000),var(--n)}
+.lGrid{position:absolute;inset:0;opacity:.5;background:linear-gradient(#7dd3fc1f 1px,#0000 1px) 0 0/60px 60px,linear-gradient(90deg,#7dd3fc1f 1px,#0000 1px) 0 0/60px 60px;-webkit-mask:radial-gradient(80% 70% at 50% 60%,#000,#0000);mask:radial-gradient(80% 70% at 50% 60%,#000,#0000)}
+.pv.logi .lWord{position:relative;display:flex;font-size:min(15cqw,24cqh);line-height:1;color:#fff}
+.lWord span{display:block;overflow:hidden;padding:0 .01em .08em}.lWord i{display:block;font-style:normal}
+.lLead{position:relative;display:grid;gap:.5rem;margin-top:2cqh;padding:0 1rem;text-align:center}.lLead p{font-size:clamp(1.1rem,2.6cqw,2.2rem);font-weight:600;letter-spacing:-.03em;color:var(--s)}.lLead small{justify-self:center;margin-top:.5rem;padding:.5rem 1.1rem;border-radius:99px;background:#ffffff14;backdrop-filter:blur(8px);font-size:.72rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.lMap{position:absolute;inset:auto 0 0;width:100%;height:62cqh;overflow:visible}
+.lMapWide{inset:0;height:100%}
+.lHeroGhost{fill:none;stroke:#7dd3fc33;stroke-width:6;stroke-dasharray:2 14;stroke-linecap:round}
+.lHeroRoute{fill:none;stroke:var(--s);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 10px #7dd3fc99)}
+.lOrigin{fill:var(--s)}.lDest{fill:#fff}
+.lPing{opacity:0;transform-origin:960px 210px;scale:.4}.lPing circle:first-child{fill:#7dd3fc33;stroke:var(--s);stroke-width:2;animation:lPulse 1.8s ease-out infinite;transform-origin:960px 210px}.lPing circle:last-child{fill:#fff}
+@keyframes lPulse{0%{scale:.5;opacity:1}100%{scale:1.6;opacity:0}}
+.lHeroTruck,.lCar{filter:drop-shadow(0 8px 8px #0008)}.lHeroTruck svg,.lCar svg{width:64px;height:40px;overflow:visible}
+.lScroll{position:absolute;z-index:2;bottom:2.2cqh;left:0;right:0;font-size:.7rem;font-weight:600;letter-spacing:.3em;text-align:center;text-transform:uppercase;color:#e6f2ffaa;animation:lNudge 1.6s ease-in-out infinite}
+@keyframes lNudge{50%{translate:0 5px}}
+.lContext{max-width:34ch;margin:0 auto;padding:14cqh 6cqw;font-size:clamp(1.3rem,3.2cqw,2.6rem);font-weight:600;letter-spacing:-.03em;line-height:1.25!important;text-align:center;box-sizing:content-box}
+.lStops .lPin{display:flex;flex-direction:column;justify-content:center;gap:3cqh;background:linear-gradient(#0b1633,#0f2150)}
+.pv.logi .lStops h2{padding:0 6cqw;font-size:clamp(1.4rem,3cqw,2.4rem);color:var(--s)}
+.lRail{display:flex;gap:3cqw;width:max-content;padding:0 6cqw}
+.lStop{display:grid;grid-template-rows:auto 1fr;gap:.2rem 1rem;grid-template-columns:1fr auto;flex:none;width:clamp(250px,36cqw,440px);min-height:34cqh;padding:1.5rem;border:1px solid #7dd3fc33;border-radius:20px;background:linear-gradient(160deg,#ffffff1a,#ffffff08);backdrop-filter:blur(10px)}
+.lStop span{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--s)}.lStop b{font-size:clamp(2.4rem,5cqw,4rem);line-height:.9;font-weight:800;letter-spacing:-.06em;color:var(--b)}.lStop p{grid-column:1/-1;align-self:end;font-size:clamp(.95rem,1.6cqw,1.2rem);line-height:1.4}
+.lLine{position:relative;height:14px;margin:0 6cqw;border-radius:99px;background:#7dd3fc22}.lTrail{position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,var(--b),var(--s));transform-origin:0 50%}.lDot{position:absolute;top:50%;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #7dd3fc55,0 0 24px var(--s);translate:-50% -50%}
+.lDrift{height:380cqh}.lDrift .lPin{background:radial-gradient(70% 60% at 50% 50%,#142a66,var(--n) 75%)}
+.lPlan{fill:none;stroke:#e6f2ff;stroke-opacity:.55;stroke-width:6;stroke-dasharray:3 14;stroke-linecap:round}
+.lReal{fill:none;stroke:var(--w);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 10px #ff5d5d88)}
+.lWarn circle{fill:#ff5d5d33;stroke:var(--w);stroke-width:3}.lWarn path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}
+.lKey{position:absolute;top:5cqh;left:6cqw;display:grid;gap:.5rem;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase}.lKey span::before{content:"";display:inline-block;width:28px;height:0;margin-right:.7rem;vertical-align:middle;border-top:4px dotted #e6f2ffaa}.lKey .real::before{border-top:4px solid var(--w)}
+.lAlert{position:absolute;right:6cqw;top:5cqh;max-width:min(360px,80cqw);padding:1.2rem 1.4rem;border:1px solid #ff5d5d77;border-radius:18px;background:#2a0f1ecc;backdrop-filter:blur(10px);box-shadow:0 20px 50px -12px #ff5d5d55}.lAlert b{display:block;margin-bottom:.4rem;color:#ff9b9b;font-size:1.05rem;letter-spacing:-.02em}.lAlert p{font-size:.92rem;line-height:1.4}
+.lEnd{display:grid;justify-items:center;gap:1.6rem;padding:14cqh 6cqw;text-align:center;background:linear-gradient(#0f2150,var(--n))}
+.pv.logi .lEnd h2{font-size:clamp(1.8rem,4.4cqw,3.4rem)}
+.pv.logi .lFleet{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;max-width:760px;margin:0;padding:0;list-style:none}
+.lFleet li{padding:.6rem 1.2rem;border:1px solid #7dd3fc44;border-radius:99px;background:#ffffff10;font-weight:600}
+.lEnd p{max-width:44ch;opacity:.65;font-size:.9rem}
+.lEnd a{display:inline-flex;align-items:center;min-height:44px;padding:0 1.6rem;border-radius:99px;background:var(--s);color:var(--n);font-weight:700;text-decoration:none}
+.pv.logi.still section{height:auto!important}.still .lPin{position:static;height:auto;min-height:60cqh;padding-block:6cqh}.still .lMap{position:relative;height:50cqh}.still .lRail{flex-direction:column;width:auto}.still .lLine{display:none}.still .lAlert{position:static;margin:2cqh 6cqw}.still .lKey{position:static;margin:2cqh 6cqw}
+@container (max-width:700px){.lAlert{left:6cqw;right:6cqw;top:auto;bottom:4cqh;max-width:none}.lKey{top:3cqh}}
+.still .lHeroTruck,.still .lCar{display:none}.still .lPing{opacity:1;scale:1}

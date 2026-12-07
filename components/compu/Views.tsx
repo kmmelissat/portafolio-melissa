@@ -18,6 +18,8 @@ import Planify from "./Planify";
 import Source from "./Source";
 import Espino from "./Espino";
 import CineBoxful from "./CineBoxful";
+import CineLogi from "./CineLogi";
+import CineCampero from "./CineCampero";
 import Sobre from "./Sobre";
 import Experience from "./Experience";
 import { Icon } from "./icons";
@@ -115,6 +117,8 @@ export default function View({ id, media, go }: { id: string; media: Media; go: 
   if (id === "carlitos") return <Carlitos />;
   if (id === "planify") return <Planify />;
   if (id === "boxful") return <CineBoxful />;
+  if (id === "logitrack") return <CineLogi />;
+  if (id === "pollo-campero") return <CineCampero />;
   if (id === "espino") return <Espino />;
   const soon = pending.find((x) => x.slug === id);
   if (soon) return <Pending id={id} name={soon.name} />;
