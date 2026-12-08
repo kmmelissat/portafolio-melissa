@@ -6,6 +6,7 @@ import Room, { useCanvas, grain } from "./Room";
 import { frame, celFrame, PHONE } from "./frame";
 import Plant from "./Plant";
 import Decor from "./Decor";
+import DeskBits from "./DeskBits";
 import { IPhone, Lipstick, MacBook, Turntable } from "./Devices";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -264,6 +265,7 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
         <Lipstick />
         <Plant />
         <Desk />
+        <DeskBits />
         <Decor />
       </Shadows><StaticShadows progress={progress} deps={[lights, phone]} /><Warmup onDone={warm} /></Suspense>
       <Environment resolution={lite ? 128 : 256}>

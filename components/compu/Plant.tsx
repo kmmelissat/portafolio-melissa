@@ -44,7 +44,7 @@ const leaves = [
   [1.75, 1.3, 0.1, 0.45, 0.4], [-1.55, 0.45, 0.38, 1.4, 0.46], [0.85, 0.38, 0.4, 1.5, 0.42],
 ] as const;
 
-export default function Plant() {
+export default function Plant({ at = [-2.3, 0, -1.85] }: { at?: [number, number, number] }) {
   const crown = useRef<THREE.Group>(null);
   const map = useLeafTexture(), geo = useMemo(leafGeometry, []);
   const stems = useMemo(() => leaves.map(([a, h, r]) => new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(Math.sin(a) * 0.05, -0.05, Math.cos(a) * 0.05), new THREE.Vector3(Math.sin(a) * r * 0.2, h * 0.85, Math.cos(a) * r * 0.2), new THREE.Vector3(Math.sin(a) * r, h, Math.cos(a) * r)), 24, 0.017, 8)), []);
@@ -52,7 +52,7 @@ export default function Plant() {
   const pebbles = useMemo(() => Array.from({ length: 90 }, (_, i) => { const a = i * 2.4, r = 0.37 * Math.sqrt(i / 90); return [Math.cos(a) * r, Math.sin(a) * r, 0.022 + ((i * 7) % 5) * 0.005] as const; }), []);
   useFrame((s) => { crown.current!.rotation.z = Math.sin(s.clock.elapsedTime * 0.8) * 0.014; });
   return (
-    <group position={[2.65, 0, -1.05]}>
+    <group position={at}>
       <mesh geometry={pot}><meshPhysicalMaterial color="#fbf3ec" roughness={0.28} clearcoat={0.8} side={THREE.DoubleSide} /></mesh>
       <mesh position={[0, 0.625, 0]}><cylinderGeometry args={[0.388, 0.388, 0.02, 64]} /><meshStandardMaterial color="#3d261d" roughness={1} /></mesh>
       {pebbles.map(([x, z, r], i) => <mesh key={i} position={[x, 0.64, z]} scale={[1, 0.6, 1]}><dodecahedronGeometry args={[r]} /><meshStandardMaterial color={["#5a3a2a", "#43291d", "#6d4a35"][i % 3]} roughness={1} /></mesh>)}

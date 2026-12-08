@@ -47,6 +47,94 @@ export function MacBook({ progress }: { progress: React.RefObject<number> }) {
   const logo = useCanvas(256, 256, (x) => {
     x.fillStyle = "#fff"; x.font = `200px ${font}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("", 128, 128);
   });
+  /* pegatinas de la tapa: una sola textura transparente (a 2x para que se lean nítidas); el centro queda libre para el logo.
+     cada una: sombrita, borde blanco troquelado, dibujo y brillo. Sin x.filter: las sombras son la misma figura corrida */
+  const stickers = useCanvas(2048, 1408, (x) => {
+    x.scale(2, 2);
+    const sticker = (cx: number, cy: number, rot: number, k: number, shape: () => void, art: () => void) => {
+      x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(k, k); x.lineJoin = "round";
+      x.save(); x.translate(3, 5); shape(); x.lineWidth = 26; x.strokeStyle = x.fillStyle = "rgba(90,40,50,0.16)"; x.stroke(); x.fill(); x.restore();
+      shape(); x.lineWidth = 24; x.strokeStyle = x.fillStyle = "#ffffff"; x.stroke(); x.fill();
+      x.save(); shape(); x.clip(); art();
+      // brillo de vinil: franja diagonal clara
+      x.fillStyle = "rgba(255,255,255,0.22)"; x.beginPath(); x.moveTo(-200, -60); x.lineTo(200, -200); x.lineTo(200, -150); x.lineTo(-200, -10); x.fill();
+      x.restore(); x.restore();
+    };
+    const txt = (t: string, px: number, c: string, y = 0, w = "800") => { x.fillStyle = c; x.font = `${w} ${px}px ${font}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(t, 0, y); };
+
+    // 1. código: cuadro lila con degradado
+    const sq = () => { x.beginPath(); x.roundRect(-78, -78, 156, 156, 34); };
+    sticker(120, 110, -0.16, 0.5, sq, () => {
+      const g = x.createLinearGradient(-78, -78, 78, 78); g.addColorStop(0, "#c9b6ff"); g.addColorStop(1, "#8f6cf0"); x.fillStyle = g; x.fillRect(-90, -90, 180, 180);
+      txt("</>", 62, "#ffffff", -4);
+    });
+
+    // 2. cerezas
+    const cherries = () => { x.beginPath(); x.arc(-34, 30, 44, 0, Math.PI * 2); x.moveTo(78, 38); x.arc(34, 38, 44, 0, Math.PI * 2); x.moveTo(-34, 0); x.quadraticCurveTo(-10, -70, 30, -82); x.lineTo(40, -60); x.quadraticCurveTo(20, -40, 34, 0); x.closePath(); };
+    sticker(290, 90, 0.12, 0.5, cherries, () => {
+      x.fillStyle = "#ff5c7a"; x.beginPath(); x.arc(-34, 30, 44, 0, Math.PI * 2); x.arc(34, 38, 44, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#3fa86b"; x.lineWidth = 7; x.lineCap = "round"; x.beginPath(); x.moveTo(-34, -8); x.quadraticCurveTo(-10, -62, 34, -74); x.moveTo(34, 0); x.quadraticCurveTo(26, -40, 34, -74); x.stroke();
+      x.fillStyle = "#6cc98f"; x.beginPath(); x.ellipse(52, -76, 22, 10, -0.5, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "rgba(255,255,255,0.7)"; x.beginPath(); x.arc(-48, 14, 9, 0, Math.PI * 2); x.arc(20, 22, 9, 0, Math.PI * 2); x.fill();
+    });
+
+    // 3. margarita sonriente
+    const flower = () => { x.beginPath(); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; x.moveTo(Math.cos(a) * 70 + 38, Math.sin(a) * 70); x.arc(Math.cos(a) * 70, Math.sin(a) * 70, 38, 0, Math.PI * 2); } x.moveTo(52, 0); x.arc(0, 0, 52, 0, Math.PI * 2); };
+    sticker(900, 120, 0.2, 0.48, flower, () => {
+      x.fillStyle = "#ffffff"; x.fillRect(-120, -120, 240, 240);
+      x.fillStyle = "#ffd7e4"; for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; x.beginPath(); x.arc(Math.cos(a) * 70, Math.sin(a) * 70, 30, 0, Math.PI * 2); x.fill(); }
+      x.fillStyle = "#ffc857"; x.beginPath(); x.arc(0, 0, 50, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "#5a3b30"; x.beginPath(); x.arc(-16, -8, 6, 0, Math.PI * 2); x.arc(16, -8, 6, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#5a3b30"; x.lineWidth = 5; x.lineCap = "round"; x.beginPath(); x.arc(0, 4, 18, 0.3, Math.PI - 0.3); x.stroke();
+      x.fillStyle = "rgba(251,157,156,0.8)"; x.beginPath(); x.ellipse(-30, 12, 9, 5, 0, 0, Math.PI * 2); x.ellipse(30, 12, 9, 5, 0, 0, Math.PI * 2); x.fill();
+    });
+
+    // 4. globo de diálogo "hola!"
+    const bubble = () => { x.beginPath(); x.roundRect(-115, -55, 230, 100, 50); x.moveTo(-50, 40); x.lineTo(-78, 82); x.lineTo(-12, 44); x.closePath(); };
+    sticker(150, 600, -0.1, 0.5, bubble, () => { x.fillStyle = "#fb9d9c"; x.fillRect(-140, -80, 280, 180); txt("hola!", 58, "#ffffff", -6, "900"); });
+
+    // 5. arcoíris
+    const arc = () => { x.beginPath(); x.arc(0, 30, 95, Math.PI, 0); x.lineTo(95, 50); x.lineTo(-95, 50); x.closePath(); };
+    sticker(540, 615, 0.05, 0.45, arc, () => {
+      x.fillStyle = "#fffaf6"; x.fillRect(-110, -80, 220, 140);
+      ["#ff8fa3", "#ffc857", "#9fd8b4", "#7fb8ff"].forEach((c, i) => { x.strokeStyle = c; x.lineWidth = 15; x.beginPath(); x.arc(0, 40, 82 - i * 17, Math.PI, 0); x.stroke(); });
+      x.fillStyle = "#ffffff"; x.beginPath(); x.arc(-62, 42, 22, 0, Math.PI * 2); x.arc(-38, 36, 26, 0, Math.PI * 2); x.arc(62, 42, 22, 0, Math.PI * 2); x.arc(38, 36, 26, 0, Math.PI * 2); x.fill();
+    });
+
+    // 6. destello de 4 puntas
+    const spark = () => { x.beginPath(); x.moveTo(0, -78); x.quadraticCurveTo(10, -10, 78, 0); x.quadraticCurveTo(10, 10, 0, 78); x.quadraticCurveTo(-10, 10, -78, 0); x.quadraticCurveTo(-10, -10, 0, -78); x.closePath(); };
+    sticker(940, 400, 0.25, 0.45, spark, () => { const g = x.createRadialGradient(0, 0, 4, 0, 0, 80); g.addColorStop(0, "#fff3b8"); g.addColorStop(1, "#ffb84d"); x.fillStyle = g; x.fillRect(-90, -90, 180, 180); });
+  });
+  // tu logo y tu sello como pegatinas: los SVG llegan después, se pintan encima en la misma textura
+  useEffect(() => {
+    let alive = true;
+    const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    // pinta la silueta de la imagen de un solo color (los SVG vienen en negro)
+    const tint = (img: HTMLImageElement, w: number, h: number, c: string) => {
+      const t = document.createElement("canvas"); t.width = Math.ceil(w * 2); t.height = Math.ceil(h * 2);
+      const g = t.getContext("2d")!; g.drawImage(img, 0, 0, t.width, t.height); g.globalCompositeOperation = "source-in"; g.fillStyle = c; g.fillRect(0, 0, t.width, t.height); return t;
+    };
+    Promise.all([load("/compu/logo.svg"), load("/compu/sello.svg")]).then(([logo, sello]) => {
+      if (!alive) return;
+      const x = (stickers.image as HTMLCanvasElement).getContext("2d")!; x.setTransform(2, 0, 0, 2, 0, 0); x.lineJoin = "round";
+      // logo: pastilla blanca troquelada con el nombre en coral oscuro
+      x.save(); x.translate(255, 345); x.rotate(-0.07);
+      const pill = () => { x.beginPath(); x.roundRect(-112, -42, 224, 84, 42); };
+      x.save(); x.translate(2, 4); pill(); x.lineWidth = 14; x.strokeStyle = x.fillStyle = "rgba(90,40,50,0.16)"; x.stroke(); x.fill(); x.restore();
+      pill(); x.lineWidth = 12; x.strokeStyle = "#ffffff"; x.stroke(); x.fillStyle = "#fffaf6"; x.fill();
+      const lw = 180, lh = (lw * 323) / 1001; x.drawImage(tint(logo, lw, lh, "#e0707a"), -lw / 2, -lh / 2, lw, lh);
+      x.restore();
+      // sello: la silueta en blanco un poco más grande hace de borde troquelado
+      x.save(); x.translate(790, 560); x.rotate(0.18);
+      const sw = 110, sh = (sw * 549) / 541, b = 1.16;
+      x.drawImage(tint(sello, sw * b, sh * b, "rgba(90,40,50,0.16)"), (-sw * b) / 2 + 2, (-sh * b) / 2 + 4, sw * b, sh * b);
+      x.drawImage(tint(sello, sw * b, sh * b, "#ffffff"), (-sw * b) / 2, (-sh * b) / 2, sw * b, sh * b);
+      x.drawImage(tint(sello, sw, sh, "#fb9d9c"), -sw / 2, -sh / 2, sw, sh);
+      x.restore();
+      stickers.needsUpdate = true;
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [stickers]);
   /* distribución de teclas en px del canvas (1300x520); se usa para las teclas 3D y para sus letras */
   const keys = useMemo(() => {
     const rows = [["esc", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "⏻"], ["º", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "'", "¡", "⌫"], ["⇥", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "`", "+", "ç"], ["⇪", "A", "S", "D", "F", "G", "H", "J", "K", "L", "Ñ", "´", "⏎"], ["⇧", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "-", "⇧"], ["fn", "⌃", "⌥", "⌘", "", "⌘", "⌥", "◀", "▼", "▶"]];
@@ -117,6 +205,8 @@ export function MacBook({ progress }: { progress: React.RefObject<number> }) {
         {/* vidrio: refleja el entorno encima de la imagen */}
         <mesh position={[0, -0.0465, 1.1]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[3, 1.94]} /><meshPhysicalMaterial color="#000" transparent opacity={0.12} roughness={0.04} clearcoat={1} envMapIntensity={3} depthWrite={false} /></mesh>
         <mesh position={[0, -0.048, 2.035]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[0.3, 0.07]} /><meshBasicMaterial color="#050506" /></mesh>
+        {/* pegatinas: debajo del logo y sin escribir profundidad, para no pelear con él */}
+        <mesh position={[0, 0.0365, 1.1]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[3, 2.06]} /><meshStandardMaterial map={stickers} transparent roughness={0.35} depthWrite={false} /></mesh>
         <mesh position={[0, 0.037, 1.1]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.55, 0.55]} /><meshBasicMaterial map={logo} transparent toneMapped={false} /></mesh>
       </group>
     </group>
@@ -134,7 +224,7 @@ export function IPhone({ onOpen, label }: { onOpen?: () => void; label?: string 
     return () => { alive = false; };
   }, [face]);
   return (
-    <group position={[2.75, 0.055, 0.8]} rotation={[0, -0.28, 0]} {...(onOpen && {
+    <group position={[2.75, 0.055, 1.2]} rotation={[0, -0.28, 0]} {...(onOpen && {
       // la pantalla del cel tapa el 3D y el puntero nunca "sale": limpiar aquí la etiqueta y el cursor
       onClick: (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHover(false); document.body.style.cursor = ""; onOpen(); },
       onPointerOver: (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHover(true); document.body.style.cursor = "pointer"; },
@@ -302,7 +392,7 @@ export function Lipstick() {
   }), []);
   return (
     <group>
-      <group position={[1.95, 0, 0.6]} scale={0.66}>
+      <group position={[2.55, 0, -0.85]} scale={0.66}>
         <mesh geometry={g.base}><Lacquer /></mesh>
         {[0.035, 0.405].map((y) => <mesh key={y} position={[0, y, 0]}><cylinderGeometry args={[0.158, 0.158, 0.022, 72, 1, true]} /><Gold /></mesh>)}
         <mesh geometry={g.collar}><Gold /></mesh>
@@ -312,7 +402,7 @@ export function Lipstick() {
         </group>
       </group>
       {/* tapa acostada, con la boca a la vista */}
-      <group position={[1.72, 0.11, 1.12]} rotation={[0, 0.42, 0]}>
+      <group position={[2.2, 0.11, -0.15]} rotation={[0, 0.42, 0]}>
         <group rotation={[0, 0, -Math.PI / 2]} scale={0.66}>
           <mesh geometry={g.cap}><Lacquer /></mesh>
           <mesh geometry={g.inner}><meshStandardMaterial color="#8a6a45" metalness={0.8} roughness={0.4} side={THREE.DoubleSide} /></mesh>
