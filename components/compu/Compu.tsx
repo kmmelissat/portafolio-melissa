@@ -128,7 +128,9 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
       <div className="cStage" ref={stage}>
         {/* foto del primer cuadro de la escena: se ve al instante mientras carga el 3D */}
         {!failed && <picture className="cPoster" aria-hidden>
+          <source media="(orientation: portrait)" type="image/avif" srcSet="/compu/cuarto-vertical.avif" />
           <source media="(orientation: portrait)" srcSet="/compu/cuarto-vertical.jpg" />
+          <source type="image/avif" srcSet="/compu/cuarto.avif" />
           <img src="/compu/cuarto.jpg" alt="" fetchPriority="high" />
         </picture>}
         {/* barra de carga del 3D, encima de la foto */}
