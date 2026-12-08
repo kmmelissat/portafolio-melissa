@@ -191,9 +191,9 @@ html:has(.compu){color-scheme:light}
 .cLoad.done{opacity:0;scale:.8}
 @media(prefers-reduced-motion:reduce){.cLoad i{transition:none}}
 /* nombre y rol arriba, sobre la foto del cuarto */
-.cHello{position:absolute;top:0;left:0;right:0;z-index:1;padding:7vh 1.5rem 0;text-align:center;color:#2b1430;pointer-events:none;opacity:calc(1 - var(--p,0)*6)}
-.cHello .cName{margin:0;font:700 clamp(1.8rem,4.5vw,3.2rem)/1.05 var(--font-geist),-apple-system,sans-serif;letter-spacing:-.03em;text-shadow:0 2px 18px #fff9}
-.cHello p+p{margin:.5rem 0 0;font:500 clamp(.85rem,1.6vw,1rem)/1.3 var(--font-geist),-apple-system,sans-serif;color:#2b1430cc}
+.cHello{position:absolute;top:0;left:0;right:0;z-index:1;padding:8vh 1.5rem 0;text-align:center;color:#fff8ee;pointer-events:none;opacity:calc(1 - var(--p,0)*6)}
+.cHello .cName{margin:0;font:300 clamp(1.7rem,4vw,2.9rem)/1.1 var(--font-geist),-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 2px #2b143059,0 4px 24px #2b143066}
+.cHello p+p{margin:.9rem 0 0;font:500 clamp(.68rem,1.2vw,.8rem)/1.3 var(--font-geist),-apple-system,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#fff8eecc;text-shadow:0 1px 10px #2b143073}
 /* botones del cuarto: aparecen cuando la escena terminó de cargar */
 .cIntro>*{transition:opacity .6s ease .2s,translate .6s ease .2s}.cIntro.wait>*{opacity:0;translate:0 10px;pointer-events:none}
 /* widget de música, estilo "Reproduciendo" de iOS */
