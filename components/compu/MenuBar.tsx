@@ -5,7 +5,8 @@ import { useLang } from "../Providers";
 export type Item = { label: string; run?: () => void; keys?: string } | "-";
 export type Menu = { id: string; title: string; items: Item[] };
 
-const Apple = () => <svg viewBox="0 0 814 1000" width="13" height="16" fill="currentColor" aria-hidden><path d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 202-1 3-21 72-69 142-43 62-88 123-156 123s-86-40-165-40c-77 0-104 41-167 41s-106-57-156-127C43 790 0 665 0 547c0-190 124-291 246-291 65 0 119 43 160 43 39 0 99-45 173-45 28 0 129 3 196 99zM554 160c31-37 53-88 53-139 0-7-1-14-2-20-50 2-110 34-146 76-28 32-55 83-55 135 0 8 1 16 2 18 3 1 8 1 13 1 45 0 102-30 135-71z" /></svg>;
+// mi marca (m con estrella) en lugar de la manzana
+const Mark = () => <svg viewBox="0 0 536 234" width="34" height="15" fill="none" aria-hidden><path d="M19.0088 121.127C46.5197 121.127 69.4455 18.4194 99.7075 18.4194C130.887 18.4194 149.227 64.271 147.393 123.878C145.559 178.9 122.633 215.581 97.8734 215.581C72.1966 215.581 68.5284 174.315 85.035 133.048C110.712 68.8561 156.563 18.4194 191.411 18.4194C225.341 18.4194 218.921 142.219 237.262 142.219C252.852 142.219 244.598 18.4194 276.694 18.4194C326.214 18.4194 307.873 146.804 362.895 146.804H394.991" strokeWidth="36.6812" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/><path d="M496 100.8L504.3 135.3L533.3 145.5L510.3 164.4L511.2 201.5L483.2 173.3L451.8 186L462 155.5L441.1 127.6L477 131.5L496 100.8Z" fill="currentColor" strokeWidth="3.6" strokeLinejoin="round" stroke="currentColor"/></svg>;
 const Battery = () => <svg viewBox="0 0 28 13" width="27" height="13" aria-hidden><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" strokeOpacity=".5" /><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor" /><path d="M25.5 4.5c2.5 .8 2.5 3.200 0 4Z" fill="currentColor" fillOpacity=".5" /></svg>;
 /* barras de señal: solo en el celular, como la barra de estado de iOS */
 const Signal = () => <svg viewBox="0 0 18 12" width="18" height="12" fill="currentColor" aria-hidden><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>;
@@ -39,7 +40,7 @@ export default function MenuBar({ app, menus, search }: { app: string; menus: Me
       <div>
         {menus.map((m, i) => (
           <div key={m.id} className={`menu m-${m.id}`}>
-            <button className={i === 0 ? "apple" : ""} aria-label={i === 0 ? "Apple" : undefined} aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)} onPointerEnter={() => { if (open) setOpen(m.id); }}>{i === 0 ? <Apple /> : m.title}</button>
+            <button className={i === 0 ? "apple" : ""} aria-label={i === 0 ? "Melissa" : undefined} aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)} onPointerEnter={() => { if (open) setOpen(m.id); }}>{i === 0 ? <Mark /> : m.title}</button>
             {open === m.id && <ul>{m.items.map((it, k) => it === "-" ? <li key={k} role="separator" /> : <li key={k}><button disabled={!it.run} onClick={() => { setOpen(null); it.run?.(); }}><span>{it.label}</span>{it.keys && <kbd>{it.keys}</kbd>}</button></li>)}</ul>}
             {i === 0 && <strong>{app}</strong>}
           </div>

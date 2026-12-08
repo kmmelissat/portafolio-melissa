@@ -229,7 +229,7 @@ export function Turntable({ playing, album, onToggle, onNext, onPrev }: { playin
   const hint = (t: string) => ({ onPointerOver: (e: { stopPropagation: () => void }) => { e.stopPropagation(); setTip(t); document.body.style.cursor = "pointer"; }, onPointerOut: () => { setTip(null); document.body.style.cursor = ""; } });
   const click = (f: () => void) => (e: { stopPropagation: () => void }) => { e.stopPropagation(); f(); };
   return (
-    <group ref={root} position={[-3, 0, -0.1]} rotation={[0, 0.3, 0]}>
+    <group ref={root} position={[-3.3, 0, -0.1]} rotation={[0, 0.3, 0]}>
       {/* funda: clic = siguiente álbum */}
       <mesh position={[0.05, 0.95, -1.12]} rotation={[-0.14, 0, 0]} onClick={click(onNext)} {...hint("⏭  Cambiar de álbum")}><boxGeometry args={[1.85, 1.85, 0.055]} />{[0, 1, 2, 3, 5].map((i) => <meshStandardMaterial key={i} attach={`material-${i}`} color="#f3d9e6" />)}<meshBasicMaterial attach="material-4" map={cover} color="#e6e0e2" /></mesh>
       {/* patas, base de madera y tapa superior */}

@@ -5,7 +5,6 @@ import { DepthOfField, EffectComposer, N8AO, Vignette, Bloom } from "@react-thre
 import Room, { useCanvas, grain } from "./Room";
 import { frame, celFrame, PHONE } from "./frame";
 import Plant from "./Plant";
-import Frappe from "./Frappe";
 import Decor from "./Decor";
 import { IPhone, Lipstick, MacBook, Turntable } from "./Devices";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -264,7 +263,6 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
         <IPhone onOpen={phone ? undefined : onPhone} label={phoneLabel} />
         <Lipstick />
         <Plant />
-        <Frappe />
         <Desk />
         <Decor />
       </Shadows><StaticShadows progress={progress} deps={[lights, phone]} /><Warmup onDone={warm} /></Suspense>

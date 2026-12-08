@@ -134,9 +134,9 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
         {/* barra de carga del 3D, encima de la foto */}
         {!failed && (() => { const pct = ready ? 100 : warm ? 95 : Math.round(10 + loaded * 0.75);
           return <div className={`cLoad ${ready ? "done" : ""}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={lang === "es" ? "Cargando el cuarto" : "Loading the room"}>
-            <span><i style={{ width: `${pct}%` }} /></span><b>{pct}%</b></div>; })()}
+            <img className="cSello" src="/compu/sello.svg" alt="" width={28} height={28} /><span><i style={{ width: `${pct}%` }} /></span><b>{pct}%</b></div>; })()}
         {/* quién soy, visible desde el primer cuadro; se va al hacer scroll */}
-        {!failed && <header className="cHello" inert={inside || celOn}><p className="cName">Melissa Solorzano</p><p>{ui.role[lang]} · {ui.place[lang]}</p></header>}
+        {!failed && <header className="cHello" inert={inside || celOn}><img className="cLogo" src="/compu/logo.svg" alt="Melissa Solorzano" width={1001} height={323} fetchPriority="high" /><p className="sr">{ui.role[lang]} · {ui.place[lang]}</p></header>}
         {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onLoad={onLoad} onWarm={onWarm} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} cel={cel} parked={parked} onPhone={() => { if (progress.current <= 0.15) go(true, true); }} phoneLabel={lang === "es" ? "Ver versión móvil" : "View mobile version"} /></SafeScene></div>}
         {!failed && <TurntableTip show={ready && !inside} />}
         <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready || celOn} hidden={failed}>
