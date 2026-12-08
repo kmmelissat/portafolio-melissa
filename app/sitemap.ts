@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes: [string, Freq, number][] = [
     ["/", "monthly", 1],
     ...projects.map((p): [string, Freq, number] => [`/proyectos/${p.slug}`, "monthly", 0.8]),
-    ...["/sobre-mi", "/experiencia", "/contacto"].map((r): [string, Freq, number] => [r, "monthly", 0.7]),
+    ...["/sobre-mi", "/experiencia", "/contacto", "/simple"].map((r): [string, Freq, number] => [r, "monthly", 0.7]),
     ["/fotos", "monthly", 0.6],
     ...exps.map((e): [string, Freq, number] => [`/fotos/${e.id}`, "monthly", 0.5]),
   ];

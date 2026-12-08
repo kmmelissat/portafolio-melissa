@@ -23,6 +23,10 @@ const pages: Record<string, Record<Lang, Copy>> = {
     es: { title: "Contacto", description: "Escríbele a Melissa Solorzano para proyectos o colaboraciones." },
     en: { title: "Contact", description: "Write to Melissa Solorzano about projects or collaborations." },
   },
+  "/simple": {
+    es: { title: "Versión rápida", description: "El portafolio de Melissa Solorzano en una página: experiencia, proyectos, CV y contacto, sin 3D." },
+    en: { title: "Quick version", description: "Melissa Solorzano's portfolio on one page: experience, projects, resume and contact, no 3D." },
+  },
   "/fotos": {
     es: { title: "Fotos: experimentos con vidrio líquido", description: "Experimentos interactivos de vidrio líquido con refracción real en WebGL2." },
     en: { title: "Photos: liquid glass experiments", description: "Interactive liquid glass experiments with real refraction in WebGL2." },

@@ -102,16 +102,18 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
   // Con /proyectos/<slug> entra solo a la compu en cuanto la escena está lista
   useEffect(() => { if (initial && ready) go(true); }, [initial, ready]);
 
-  // D abre el CV (solo afuera de la compu)
+  // D abre el CV y R la versión rápida (solo afuera de la compu)
   const cv = encodeURI(lang === "es" ? "/Melissa Solorzano - CV.pdf" : "/Melissa Solorzano - Resume.pdf");
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key?.toLowerCase() !== "d" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || inside || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
-      window.open(cv, "_blank", "noopener");
+      const k = e.key?.toLowerCase();
+      if ((k !== "d" && k !== "r") || e.repeat || e.metaKey || e.ctrlKey || e.altKey || inside || celOn || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+      if (k === "d") window.open(cv, "_blank", "noopener");
+      else location.href = localize("/simple", lang);
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  }, [cv, inside]);
+  }, [cv, inside, celOn, lang]);
 
   // A abre la compu (y la cierra si ya estás adentro)
   useEffect(() => {
@@ -139,16 +141,23 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
             <img className="cSello" src="/compu/sello.svg" alt="" width={28} height={28} /><span><i style={{ width: `${pct}%` }} /></span><b>{pct}%</b></div>; })()}
         {/* quién soy, visible desde el primer cuadro; se va al hacer scroll */}
         {/* idioma, visible desde el primer momento arriba a la derecha; se va al entrar a la compu */}
-        <button className="cLang" onClick={toggleLang} inert={inside || celOn} aria-label={lang === "es" ? "Switch to English" : "Cambiar a español"}>
-          <span className={lang === "es" ? "on" : ""}>ES</span><span className={lang === "en" ? "on" : ""}>EN</span>
-        </button>
+        <div className="cTop" inert={inside || celOn}>
+          <a className="cFull" href={cv} download aria-keyshortcuts="d" title={lang === "es" ? "Descargar mi CV (D)" : "Download my resume (D)"} aria-label={lang === "es" ? "Descargar mi CV" : "Download my resume"}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+          </a>
+          {canFull && !failed && <button className="cFull" onClick={toggleFull} aria-keyshortcuts="f" title={`${isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")} (F)`} aria-label={isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{isFull ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>
+          </button>}
+          <button className="cLang" onClick={toggleLang} aria-label={lang === "es" ? "Switch to English" : "Cambiar a español"}>
+            <span className={lang === "es" ? "on" : ""}>ES</span><span className={lang === "en" ? "on" : ""}>EN</span>
+          </button>
+        </div>
         {!failed && <header className="cHello" inert={inside || celOn}><img className="cLogo" src="/compu/logo.svg" alt="Melissa Solorzano" width={1001} height={323} fetchPriority="high" /><p className="sr">{ui.role[lang]} · {ui.place[lang]}</p></header>}
         {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onLoad={onLoad} onWarm={onWarm} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} cel={cel} parked={parked} onPhone={() => { if (progress.current <= 0.15) go(true, true); }} phoneLabel={lang === "es" ? "Ver versión móvil" : "View mobile version"} /></SafeScene></div>}
         {!failed && <TurntableTip show={ready && !inside} es={lang === "es"} />}
         <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready || celOn} hidden={failed}>
           <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? (phone ? "Abrir mi cel" : "Abrir mi compu") : (phone ? "Open my phone" : "Open my laptop")}</button>
-          <a href={cv} target="_blank" rel="noopener" aria-keyshortcuts="d"><kbd>D</kbd>{lang === "es" ? "Ver mi CV" : "View my resume"}</a>
-          {canFull && <button onClick={toggleFull} aria-keyshortcuts="f"><kbd>F</kbd>{isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")}</button>}
+          <a href={localize("/simple", lang)} aria-keyshortcuts="r"><kbd>R</kbd>{lang === "es" ? "Versión rápida" : "Quick version"}</a>
         </div>
         {celOn && <iframe className={`celScreen ${inside ? "on" : ""}`} src={`${localize("/", lang)}?cel`} title={lang === "es" ? "Mi cel" : "My phone"} inert={!inside} />}
         <Desktop media={media} initial={initial} photo={photo} on={(inside && !celOn) || failed} exit={() => (embed ? parent.postMessage("cel:exit", location.origin) : go(false))} />
