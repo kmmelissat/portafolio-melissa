@@ -109,7 +109,7 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
             <span><strong>{c.title[k]}</strong><small>{c.sub[k]}</small>{c.bar && <i className="pMeter"><i /></i>}</span>
           </div>); })}</div>
         <div className="pHouse"><Screen shot={cover} alt={p.name} /></div>
-        <div className="pIntro"><p>{p.line[lang]}</p><small>{p.role[lang]} · {p.period[lang]}</small><span className="pScroll">{es ? "Baja para entrar ↓" : "Scroll to enter ↓"}</span></div>
+        <div className="pIntro"><p>{p.line[lang]}</p>{p.impact && <div className="pImpact"><strong>{p.impact.value[lang]}</strong><span>{p.impact.text[lang]}</span><em>{p.impact.mine[lang]}</em></div>}<small>{p.role[lang]} · {p.period[lang]}</small><span className="pScroll">{es ? "Baja para entrar ↓" : "Scroll to enter ↓"}</span></div>
       </div></section>
 
       <section className="pLands" aria-label={p.context[lang]}>

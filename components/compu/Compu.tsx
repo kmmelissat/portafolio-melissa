@@ -52,7 +52,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
     return () => { removeEventListener("scroll", update); removeEventListener("resize", update); };
   }, []);
 
-  const { lang } = useLang(), phone = usePhone();
+  const { lang, toggle: toggleLang } = useLang(), phone = usePhone();
   const [canFull, setCanFull] = useState(false), [isFull, setIsFull] = useState(false);
   const toggleFull = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
   useEffect(() => {
@@ -138,9 +138,13 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
           return <div className={`cLoad ${ready ? "done" : ""}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={lang === "es" ? "Cargando el cuarto" : "Loading the room"}>
             <img className="cSello" src="/compu/sello.svg" alt="" width={28} height={28} /><span><i style={{ width: `${pct}%` }} /></span><b>{pct}%</b></div>; })()}
         {/* quién soy, visible desde el primer cuadro; se va al hacer scroll */}
+        {/* idioma, visible desde el primer momento arriba a la derecha; se va al entrar a la compu */}
+        <button className="cLang" onClick={toggleLang} inert={inside || celOn} aria-label={lang === "es" ? "Switch to English" : "Cambiar a español"}>
+          <span className={lang === "es" ? "on" : ""}>ES</span><span className={lang === "en" ? "on" : ""}>EN</span>
+        </button>
         {!failed && <header className="cHello" inert={inside || celOn}><img className="cLogo" src="/compu/logo.svg" alt="Melissa Solorzano" width={1001} height={323} fetchPriority="high" /><p className="sr">{ui.role[lang]} · {ui.place[lang]}</p></header>}
         {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onLoad={onLoad} onWarm={onWarm} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} cel={cel} parked={parked} onPhone={() => { if (progress.current <= 0.15) go(true, true); }} phoneLabel={lang === "es" ? "Ver versión móvil" : "View mobile version"} /></SafeScene></div>}
-        {!failed && <TurntableTip show={ready && !inside} />}
+        {!failed && <TurntableTip show={ready && !inside} es={lang === "es"} />}
         <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready || celOn} hidden={failed}>
           <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? (phone ? "Abrir mi cel" : "Abrir mi compu") : (phone ? "Open my phone" : "Open my laptop")}</button>
           <a href={cv} target="_blank" rel="noopener" aria-keyshortcuts="d"><kbd>D</kbd>{lang === "es" ? "Ver mi CV" : "View my resume"}</a>

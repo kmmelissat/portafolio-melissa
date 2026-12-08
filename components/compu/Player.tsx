@@ -21,13 +21,15 @@ export function Controls({ es, lights }: { es: boolean; lights?: boolean }) {
 }
 
 /* globito del tocadiscos: lo posiciona el Turntable en cada cuadro */
-export function TurntableTip({ show }: { show: boolean }) {
+/* las etiquetas al pasar sobre el tocadiscos 3D vienen en español: aquí se traducen */
+const TIPS_EN: Record<string, string> = { "⏭  Cambiar de álbum": "⏭  Change album", "⏮  Álbum anterior": "⏮  Previous album", "⏭  Siguiente álbum": "⏭  Next album", "■  Detener": "■  Stop", "▶  Reproducir": "▶  Play" };
+export function TurntableTip({ show, es }: { show: boolean; es: boolean }) {
   const { tip, playing, album } = usePlayer(), a = ALBUMS[album];
   return (
     <div id="ttTip" className="ttAnchor" hidden={!show} aria-hidden>
       <div className={`ttTip ${playing ? "playing" : ""}`}>
-        <small>{playing ? `♪ ${a.title} · sonando` : `💿 ${a.title}`}</small>
-        <span>{tip ?? (playing ? "Toca la funda para cambiar" : "Toca el disco para escuchar")}</span>
+        <small>{playing ? `♪ ${a.title} · ${es ? "sonando" : "playing"}` : `💿 ${a.title}`}</small>
+        <span>{tip ? (es ? tip : TIPS_EN[tip] ?? tip) : playing ? (es ? "Toca la funda para cambiar" : "Tap the sleeve to switch") : (es ? "Toca el disco para escuchar" : "Tap the record to listen")}</span>
       </div>
     </div>
   );

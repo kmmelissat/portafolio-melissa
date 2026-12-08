@@ -291,7 +291,7 @@ export function Turntable({ playing, album, onToggle, onNext, onPrev }: { playin
   const icons = useMemo(() => ({ prev: iconTex("prev"), next: iconTex("next"), play: iconTex("play"), stop: iconTex("stop") }), []);
   const setTip = usePlayer((s) => s.setTip);
   /* el globito es HTML fuera del canvas: aquí solo se calcula dónde cae en pantalla */
-  const root = useRef<THREE.Group>(null), anchor = useMemo(() => new THREE.Vector3(), []), { camera, size } = useThree();
+  const root = useRef<THREE.Group>(null), tipW = useRef({ n: 0, w: 0 }), anchor = useMemo(() => new THREE.Vector3(), []), { camera, size } = useThree();
   const photos = useBitmaps(ALBUMS.flatMap((a) => (a.img ? [a.img] : [])), (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; });
   const covers = useMemo(() => { let n = 0; return ALBUMS.map((a) => {
     if (a.img) return photos[n++];
@@ -313,7 +313,11 @@ export function Turntable({ playing, album, onToggle, onNext, onPrev }: { playin
     disc.current!.rotation.y -= dt * speed.current;
     arm.current!.rotation.y = THREE.MathUtils.damp(arm.current!.rotation.y, playing ? 0 : 0.45, 4, dt);
     const el = document.getElementById("ttTip");
-    if (el) { anchor.set(0, 1.15, 0.5); root.current!.localToWorld(anchor).project(camera); el.style.transform = `translate(${((anchor.x + 1) / 2) * size.width}px, ${((1 - anchor.y) / 2) * size.height}px)`; }
+    if (el) { anchor.set(0, 1.15, 0.5); root.current!.localToWorld(anchor).project(camera); // el globito se centra en x: en pantallas angostas se mantiene dentro de la vista en vez de salirse por el borde
+      // medir el ancho cuesta un recálculo de layout: solo cada ~20 cuadros (el texto cambia poco)
+      if (tipW.current.n++ % 20 === 0) tipW.current.w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+      const half = tipW.current.w, x = Math.min(Math.max(((anchor.x + 1) / 2) * size.width, half / 2 + 8), size.width - half / 2 - 8);
+      el.style.transform = `translate(${x}px, ${((1 - anchor.y) / 2) * size.height}px)`; }
   });
   const gold = <Metal c="#e8c58a" r={0.18} m={0.95} />;
   const hint = (t: string) => ({ onPointerOver: (e: { stopPropagation: () => void }) => { e.stopPropagation(); setTip(t); document.body.style.cursor = "pointer"; }, onPointerOut: () => { setTip(null); document.body.style.cursor = ""; } });

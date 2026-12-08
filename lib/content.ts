@@ -56,12 +56,15 @@ export const pillars = [
 export type Project = {
   slug: string; name: string; role: T; period: T; line: T; context: T;
   did: T[]; detail?: T; disclaimer?: T; decisions: T[]; stack: string[]; url?: string;
+  /* un solo resultado, grande, para entender el impacto en segundos */
+  impact?: { value: T; text: T; mine: T };
 };
 
 /* El orden de esta lista es el orden en el sitio */
 export const projects: Project[] = [
   { slug: "propi", name: "Propi", role: same("Fullstack Engineer"), period: t("Abril a diciembre 2026", "April to December 2026"),
-    line: t("Buscar casa en tres países.", "House hunting across three countries."),
+    line: t("De “¿me alcanza?” a buscar casa.", "From “can I afford this?” to house hunting."),
+    impact: { value: same("72%"), text: t("de quienes completaron la calculadora de capacidad de compra pasaron a ver propiedades.", "of people who completed the affordability calculator went on to view properties."), mine: t("La hice de punta a punta en Propi.", "I built it end to end at Propi.") },
     context: t("Marketplace inmobiliario en El Salvador, Guatemala y Panamá.", "A real estate marketplace in El Salvador, Guatemala and Panama."),
     did: [t("Calculadoras de crédito hipotecario y capacidad de compra.", "Mortgage and purchase capacity calculators."), t("Favoritos.", "Favorites."),
       t("Navbar y mega menú de Comprar en planos.", "Navbar and the off-plan buying mega menu."), t("Avances de obra.", "Construction progress updates."),
@@ -169,7 +172,7 @@ export const path = [
     stats: [
       { value: t("30 mil+", "30k+"), label: t("visitantes mensuales en el marketplace", "monthly visitors on the marketplace") },
       { value: t("10→32%", "10→32%"), label: t("interacción con el mapa, contribuyendo con el rediseño del detalle de propiedad", "map interaction, helped by the property page redesign") },
-      { value: t("6,500+", "6,500+"), label: t("personas usaron el simulador financiero en cuatro meses", "people used the financial simulator in four months") },
+      { value: same("72%"), label: t("de quienes completaron la calculadora de capacidad de compra pasaron a ver propiedades (la hice de punta a punta)", "of people who completed the affordability calculator went on to view properties (built it end to end)") },
     ],
     did: [t("Rediseño de la página de detalle de propiedades.", "Redesigned the property detail page."), t("Búsquedas guardadas y recientes, favoritos y listas compartidas, de punta a punta.", "Saved and recent searches, favorites and shared lists, end to end."),
       t("Calculadoras de crédito hipotecario y capacidad de compra.", "Mortgage and purchase capacity calculators."), t("Mega menú de Comprar en planos, avances de obra y landing de Panamá.", "Off-plan mega menu, construction updates and the Panama landing page."), t("Analítica de producto en Mixpanel.", "Product analytics in Mixpanel.")],

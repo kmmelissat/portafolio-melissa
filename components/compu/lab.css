@@ -128,6 +128,9 @@
 .ph-side button:hover { background: rgba(0, 0, 0, .05); }
 .ph-side button.on { background: rgba(0, 0, 0, .09); font-weight: 600; }
 .ph-side button i { width: 18px; font-style: normal; color: #0a7cff; text-align: center; }
+/* el semáforo comparte la barra lateral: sin esto hereda el flex y el relleno de arriba y los círculos se aplastan */
+.ph-side .ph-lights button { display: grid; padding: 0; min-height: 0; border-radius: 0; }
+.ph-side .ph-lights button:hover { background: none; }
 .ph-side .ph-mini { position: relative; width: 22px; height: 22px; border-radius: 5px; overflow: hidden; }
 .ph-mini .lab-bg, .ph-tile .lab-bg, .ph-strip .lab-bg, .ph-memory .lab-bg { position: absolute; inset: 0; }
 
