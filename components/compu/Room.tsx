@@ -14,6 +14,14 @@ export function useCanvas(w: number, h: number, draw: (x: CanvasRenderingContext
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+/* dibuja muchas figuras desenfocadas con UN solo desenfoque: poner x.filter = "blur()" antes de cada figura
+   hace que Chrome procese cada una como una pasada aparte en la GPU (1.500 figuras congelaban la página ~2 s) */
+export function blurred(x: CanvasRenderingContext2D, px: number, draw: (l: CanvasRenderingContext2D) => void) {
+  const c = document.createElement("canvas"); c.width = x.canvas.width; c.height = x.canvas.height;
+  draw(c.getContext("2d")!);
+  x.save(); x.filter = `blur(${px}px)`; x.drawImage(c, 0, 0); x.restore();
+}
+
 /* grano para que las superficies no se vean de plástico liso */
 export function grain(x: CanvasRenderingContext2D, w: number, h: number, n: number, a: number) {
   // un solo trazo por color: miles de fillRect con cambio de color congelaban la carga
@@ -151,8 +159,8 @@ export default function Room({ lights, onLights }: { lights: boolean; onLights: 
   }, [4, 3]);
   /* brillo irregular del barniz */
   const floorRough = useCanvas(512, 512, (x) => {
-    x.fillStyle = "#8a8a8a"; x.fillRect(0, 0, 512, 512); x.filter = "blur(20px)";
-    for (let i = 0; i < 40; i++) { const v = 100 + ((i * 47) % 80); x.fillStyle = `rgb(${v},${v},${v})`; x.beginPath(); x.ellipse((i * 131) % 512, (i * 211) % 512, 60, 25, i, 0, 7); x.fill(); }
+    x.fillStyle = "#8a8a8a"; x.fillRect(0, 0, 512, 512);
+    blurred(x, 20, (l) => { for (let i = 0; i < 40; i++) { const v = 100 + ((i * 47) % 80); l.fillStyle = `rgb(${v},${v},${v})`; l.beginPath(); l.ellipse((i * 131) % 512, (i * 211) % 512, 60, 25, i, 0, 7); l.fill(); } });
   }, [4, 3]);
   const rug = useCanvas(512, 512, (x) => { x.fillStyle = "#fff3ee"; x.fillRect(0, 0, 512, 512); x.strokeStyle = "#f7a8c2"; x.lineWidth = 22; [220, 160, 100].forEach((r) => { x.beginPath(); x.arc(256, 256, r, 0, 7); x.stroke(); }); grain(x, 512, 512, 22000, 0.16); });
   return (

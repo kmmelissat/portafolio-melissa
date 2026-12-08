@@ -3,7 +3,7 @@ import { RoundedBox } from "@react-three/drei";
 import { useBitmaps } from "./bitmap";
 import { useMemo } from "react";
 import * as THREE from "three";
-import { useCanvas } from "./Room";
+import { blurred, useCanvas } from "./Room";
 
 const lathe = (p: [number, number][], seg = 72) => new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 
@@ -60,11 +60,9 @@ export default function Frappe() {
     const rnd = seeded(3);
     const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, "#d9a877"); g.addColorStop(0.5, "#b97f55"); g.addColorStop(1, "#e8c9a6");
     x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
-    x.filter = "blur(8px)";
-    for (let i = 0; i < 150; i++) { x.fillStyle = i % 2 ? "rgba(255,238,215,.4)" : "rgba(110,62,35,.3)"; x.beginPath(); x.ellipse(rnd() * 1024, rnd() * 512, 8 + rnd() * 34, 5 + rnd() * 16, rnd() * 3, 0, 7); x.fill(); }
-    x.filter = "blur(1px)";
-    for (let i = 0; i < 1400; i++) { x.fillStyle = `rgba(255,248,236,${0.15 + rnd() * 0.35})`; x.beginPath(); x.ellipse(rnd() * 1024, rnd() * 512, 1 + rnd() * 3.5, 1 + rnd() * 2.5, rnd() * 3, 0, 7); x.fill(); }
-    x.filter = "none";
+    // cada grupo de figuras se desenfoca una sola vez (antes: un desenfoque por figura, ~1.550 pasadas de GPU)
+    blurred(x, 8, (l) => { for (let i = 0; i < 150; i++) { l.fillStyle = i % 2 ? "rgba(255,238,215,.4)" : "rgba(110,62,35,.3)"; l.beginPath(); l.ellipse(rnd() * 1024, rnd() * 512, 8 + rnd() * 34, 5 + rnd() * 16, rnd() * 3, 0, 7); l.fill(); } });
+    blurred(x, 1, (l) => { for (let i = 0; i < 1400; i++) { l.fillStyle = `rgba(255,248,236,${0.15 + rnd() * 0.35})`; l.beginPath(); l.ellipse(rnd() * 1024, rnd() * 512, 1 + rnd() * 3.5, 1 + rnd() * 2.5, rnd() * 3, 0, 7); l.fill(); } });
   });
   const straw = useCanvas(64, 512, (x) => {
     x.fillStyle = "#fff"; x.fillRect(0, 0, 64, 512); x.fillStyle = "#ff5c9d";
