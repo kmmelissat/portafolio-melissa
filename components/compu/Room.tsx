@@ -1,4 +1,5 @@
 "use client";
+import { timed } from "./debug";
 import { RoundedBox } from "@react-three/drei";
 import { useMemo } from "react";
 import * as THREE from "three";
@@ -6,7 +7,7 @@ import * as THREE from "three";
 export function useCanvas(w: number, h: number, draw: (x: CanvasRenderingContext2D) => void, repeat?: [number, number]) {
   return useMemo(() => {
     const c = document.createElement("canvas"); c.width = w; c.height = h;
-    draw(c.getContext("2d")!);
+    timed(`textura ${w}x${h}`, () => draw(c.getContext("2d")!));
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
     return t;
@@ -15,7 +16,12 @@ export function useCanvas(w: number, h: number, draw: (x: CanvasRenderingContext
 
 /* grano para que las superficies no se vean de plástico liso */
 export function grain(x: CanvasRenderingContext2D, w: number, h: number, n: number, a: number) {
-  for (let i = 0; i < n; i++) { x.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${a})` : `rgba(110,50,70,${a})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  // un solo trazo por color: miles de fillRect con cambio de color congelaban la carga
+  for (const c of [`rgba(255,255,255,${a})`, `rgba(110,50,70,${a})`]) {
+    x.beginPath();
+    for (let i = 0; i < n / 2; i++) x.rect(Math.random() * w, Math.random() * h, 2, 2);
+    x.fillStyle = c; x.fill();
+  }
 }
 
 const Mat = ({ c, r = 0.7, m = 0 }: { c: string; r?: number; m?: number }) => <meshStandardMaterial color={c} roughness={r} metalness={m} />;
@@ -103,7 +109,8 @@ function Lights({ on, onToggle }: { on: boolean; onToggle: () => void }) {
       {/* zona de clic más ancha que el cable */}
       <mesh geometry={hit}><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
       {pts.map((p, i) => <mesh key={i} position={[p.x, p.y - 0.07, p.z]}><sphereGeometry args={[0.055, 12, 12]} /><meshBasicMaterial color={on ? [6, 4.2, 2.2] : "#d8cfc4"} toneMapped={!on} /></mesh>)}
-      {on && [-4, 0, 4].map((x) => <pointLight key={x} position={[x, 3.8, -3.7]} color="#ffbd80" intensity={2.5} distance={5} />)}
+      {/* siempre montadas (apagadas = intensidad 0): quitar o poner luces recompila todos los shaders */}
+      {[-4, 0, 4].map((x) => <pointLight key={x} position={[x, 3.8, -3.7]} color="#ffbd80" intensity={on ? 2.5 : 0} distance={5} />)}
     </group>
   );
 }

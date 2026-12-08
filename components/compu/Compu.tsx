@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Desktop from "./Desktop";
 import SafeScene from "./SafeScene";
 import { bootMusic } from "./music";
@@ -9,16 +9,26 @@ import { useLang } from "../Providers";
 import { frame, celFrame } from "./frame";
 import { usePhone } from "./phone";
 import { localize } from "@/lib/i18n";
+import { ui } from "@/lib/content";
 import type { Media } from "./Views";
+import { mark, warn, watch } from "./debug";
 import "./compu.css";
 
-const Scene = dynamic(() => import("./Scene"), { ssr: false });
+/* el código del 3D empieza a bajar en cuanto llega este archivo, sin esperar a que React monte la página */
+const loadScene = () => import("./Scene");
+if (typeof window !== "undefined") { watch(); mark("descargando código 3D"); loadScene().then(() => mark("código 3D descargado"), (e) => warn("no bajó el código 3D", e)); }
+const Scene = dynamic(loadScene, { ssr: false });
 
 export default function Compu({ media, initial, photo }: { media: Media; initial?: string; photo?: string }) {
   const [inside, setInside] = useState(false), [ready, setReady] = useState(false), [failed, setFailed] = useState(false);
   /* parked: la cámara ya llegó a la pantalla y no se mueve; el 3D deja de dibujar 60 veces por segundo detrás del escritorio */
   const [parked, setParked] = useState(false), parkWait = useRef(0);
   const tween = useRef(0);
+  /* carga: el código del 3D llega (10%), bajan imágenes y texturas (hasta 85%), se preparan los gráficos (95%) */
+  const [loaded, setLoaded] = useState(0), [warm, setWarm] = useState(false);
+  const onLoad = useCallback((n: number) => setLoaded(n), []), onWarm = useCallback(() => setWarm(true), []);
+  useEffect(() => { if (ready) mark("fundido de entrada"); }, [ready]);
+  useEffect(() => { if (failed) warn("el 3D falló: se muestra el escritorio plano"); }, [failed]);
   /* cel: en pantallas grandes, tocar el iPhone hace el zoom a él. embed: esta página corre dentro de ese iPhone (?cel), sin 3D */
   const celAway = useRef(false), cel = useRef(false), [celOn, setCel] = useState(false), [embed, setEmbed] = useState(false);
   const track = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), progress = useRef(0);
@@ -121,12 +131,15 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
           <source media="(orientation: portrait)" srcSet="/compu/cuarto-vertical.jpg" />
           <img src="/compu/cuarto.jpg" alt="" fetchPriority="high" />
         </picture>}
-        {/* tres puntitos mientras carga el 3D, encima de la foto */}
-        {!failed && <div className={`cLoad ${ready ? "done" : ""}`} role="status" aria-live="polite"><span /><span /><span /><b className="sr">{lang === "es" ? "Cargando" : "Loading"}</b></div>}
-        {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} cel={cel} parked={parked} onPhone={() => { if (progress.current <= 0.15) go(true, true); }} phoneLabel={lang === "es" ? "Ver versión móvil" : "View mobile version"} /></SafeScene></div>}
+        {/* barra de carga del 3D, encima de la foto */}
+        {!failed && (() => { const pct = ready ? 100 : warm ? 95 : Math.round(10 + loaded * 0.75);
+          return <div className={`cLoad ${ready ? "done" : ""}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={lang === "es" ? "Cargando el cuarto" : "Loading the room"}>
+            <span><i style={{ width: `${pct}%` }} /></span><b>{pct}%</b></div>; })()}
+        {/* quién soy, visible desde el primer cuadro; se va al hacer scroll */}
+        {!failed && <header className="cHello" inert={inside || celOn}><p className="cName">Melissa Solorzano</p><p>{ui.role[lang]} · {ui.place[lang]}</p></header>}
+        {!failed && <div className={`cScene ${ready ? "ready" : ""}`} aria-hidden><SafeScene onFail={() => setFailed(true)}><Scene progress={progress} onLoad={onLoad} onWarm={onWarm} onInside={setInside} onReady={() => setReady(true)} onFail={() => setFailed(true)} cel={cel} parked={parked} onPhone={() => { if (progress.current <= 0.15) go(true, true); }} phoneLabel={lang === "es" ? "Ver versión móvil" : "View mobile version"} /></SafeScene></div>}
         {!failed && <TurntableTip show={ready && !inside} />}
         <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready || celOn} hidden={failed}>
-          <p className="sr">Portafolio de Melissa Solorzano</p>
           <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? (phone ? "Abrir mi cel" : "Abrir mi compu") : (phone ? "Open my phone" : "Open my laptop")}</button>
           <a href={cv} target="_blank" rel="noopener" aria-keyshortcuts="d"><kbd>D</kbd>{lang === "es" ? "Ver mi CV" : "View my resume"}</a>
           {canFull && <button onClick={toggleFull} aria-keyshortcuts="f"><kbd>F</kbd>{isFull ? (lang === "es" ? "Salir de pantalla completa" : "Exit full screen") : (lang === "es" ? "Pantalla completa" : "Full screen")}</button>}

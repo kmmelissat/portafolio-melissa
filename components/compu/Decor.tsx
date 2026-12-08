@@ -57,7 +57,7 @@ function Neon() {
       <RoundedBox args={[1.35, 1.25, 0.03]} radius={0.06}><meshPhysicalMaterial color="#ffffff" transparent opacity={hover ? 0.3 : 0.18} roughness={0.05} clearcoat={1} depthWrite={false} /></RoundedBox>
       {[[-0.55, 0.5], [0.55, 0.5], [-0.55, -0.5], [0.55, -0.5]].map(([x, y]) => <mesh key={`${x}${y}`} position={[x, y, 0.025]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.03, 0.03, 0.03, 16]} /><meshStandardMaterial color="#d9d4cf" metalness={0.9} roughness={0.25} /></mesh>)}
       <mesh geometry={tube} position={[0, 0.05, 0.06]}><meshBasicMaterial color={neon ? [5, 0.7, 2.4] : "#f3b8cc"} toneMapped={!neon} /></mesh>
-      {neon && <pointLight position={[0, 0, 0.5]} color="#ff4f9a" intensity={2.2} distance={3.5} />}
+      <pointLight position={[0, 0, 0.5]} color="#ff4f9a" intensity={neon ? 2.2 : 0} distance={3.5} />
     </group>
   );
 }
