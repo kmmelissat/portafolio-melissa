@@ -12,6 +12,7 @@ import { localize } from "@/lib/i18n";
 import { ui } from "@/lib/content";
 import type { Media } from "./Views";
 import { mark, warn, watch } from "./debug";
+import { track as ev, since } from "@/lib/track";
 import "./compu.css";
 
 /* el código del 3D empieza a bajar en cuanto llega este archivo, sin esperar a que React monte la página */
@@ -28,6 +29,15 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
   const [loaded, setLoaded] = useState(0), [warm, setWarm] = useState(false);
   const onLoad = useCallback((n: number) => setLoaded(n), []), onWarm = useCallback(() => setWarm(true), []);
   useEffect(() => { if (ready) mark("fundido de entrada"); }, [ready]);
+  // embudo: ¿el cuarto termina de cargar o la persona se va antes?
+  const loadedRef = useRef(0); loadedRef.current = loaded;
+  useEffect(() => { if (ready) ev("cuarto-listo", { s: since() }); }, [ready]);
+  useEffect(() => { if (failed) ev("3d-fallo", { s: since() }); }, [failed]);
+  useEffect(() => {
+    if (ready || failed) return;
+    const leave = () => ev("salio-cargando", { s: since(), pct: Math.round(10 + loadedRef.current * 0.75) });
+    addEventListener("pagehide", leave); return () => removeEventListener("pagehide", leave);
+  }, [ready, failed]);
   useEffect(() => { if (failed) warn("el 3D falló: se muestra el escritorio plano"); }, [failed]);
   /* cel: en pantallas grandes, tocar el iPhone hace el zoom a él. embed: esta página corre dentro de ese iPhone (?cel), sin 3D */
   const celAway = useRef(false), cel = useRef(false), [celOn, setCel] = useState(false), [embed, setEmbed] = useState(false);
@@ -70,6 +80,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
   // scroll propio, con arranque y frenada suaves; cualquier gesto del usuario lo cancela
   const go = (end: boolean, toCel = false) => {
     // al entrar se decide a dónde va la cámara: el iPhone (si lo tocaron) o la laptop
+    if (end) ev("entrar", { a: toCel ? "iphone" : "laptop" });
     if (end) { cel.current = toCel; celAway.current = false; setCel(toCel); }
     const from = scrollY, to = end ? track.current!.offsetHeight - innerHeight : 0;
     const time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : end ? 2600 : 1800;

@@ -1,6 +1,7 @@
 "use client";
 /* Contacto como Mail en macOS: tres columnas y una ventana para redactar que envía por /api/contact */
 import { useState } from "react";
+import { track } from "@/lib/track";
 import { useLang } from "../Providers";
 import { ui, mail, links } from "@/lib/content";
 import "./mail.css";
@@ -39,6 +40,7 @@ export default function Mail({ lights }: { lights: React.ReactNode }) {
     setStatus("sending");
     const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: from, email, subject, message: body, website: trap }) }).catch(() => null);
     if (!res?.ok) return setStatus(res?.status === 429 ? "limit" : "error");
+    track("mensaje-enviado");
     const id = Date.now();
     setOutbox((o) => [{ id, subject, body }, ...o]); setPicked(id);
     setSubject(""); setBody(""); setStatus("idle"); setWriting(false); setBox("sent");

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/track";
 import { projects, pending } from "@/lib/content";
 import { wallpaper } from "./wallpaper";
 import Widgets from "./Widgets";
@@ -48,6 +49,7 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
   const isWeb = (id: string | null) => web.some((a) => a.id === id);
   const show = (id: string) => { setInstant(isWeb(active) && isWeb(id)); setOpen((o) => { const rest = id === "apps" ? o : o.filter((x) => x !== "apps"); return rest.includes(id) ? rest : [...rest, id]; }); setActive(id); };
   const launch = (id: string) => {
+    track("abrir", { app: id });
     show(id);
     if (isWeb(id)) setPast((p) => (p.list[p.i] === id ? p : { list: [...p.list.slice(0, p.i + 1), id], i: p.i + 1 }));
   };
@@ -108,7 +110,7 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
   const minimize = () => { setInstant(false); setActive(null); };
   const zoom = () => { setInstant(false); setBig(!big); };
   const menus: Menu[] = [
-    { id: "apple", title: "Apple", items: [{ label: t("Sobre Melissa", "About Melissa"), run: () => launch("about") }, "-", { label: t("Ver CV", "View Resume"), run: () => window.open(pdf, "_blank", "noopener") }, { label: t("Descargar CV", "Download Resume"), run: () => { const a = document.createElement("a"); a.href = pdf; a.download = ""; a.click(); } }, "-", { label: t("Switch to English", "Cambiar a español"), run: toggle }, "-", { label: t("Cerrar laptop", "Close laptop"), run: exit, keys: "A" }] },
+    { id: "apple", title: "Apple", items: [{ label: t("Sobre Melissa", "About Melissa"), run: () => launch("about") }, "-", { label: t("Ver CV", "View Resume"), run: () => { track("cv", { accion: "ver" }); window.open(pdf, "_blank", "noopener"); } }, { label: t("Descargar CV", "Download Resume"), run: () => { track("cv", { accion: "descargar" }); const a = document.createElement("a"); a.href = pdf; a.download = ""; a.click(); } }, "-", { label: t("Switch to English", "Cambiar a español"), run: toggle }, "-", { label: t("Cerrar laptop", "Close laptop"), run: exit, keys: "A" }] },
     { id: "file", title: t("Archivo", "File"), items: [{ label: t("Nueva ventana de Finder", "New Finder Window"), run: () => launch("finder") }, { label: t("Cerrar ventana", "Close Window"), run: onWindow(() => close(active!)) }] },
     { id: "edit", title: t("Edición", "Edit"), items: [{ label: t("Deshacer", "Undo") }, "-", { label: t("Cortar", "Cut") }, { label: t("Copiar", "Copy") }, { label: t("Pegar", "Paste") }] },
     { id: "view", title: t("Visualización", "View"), items: [{ label: big ? t("Reducir ventana", "Shrink Window") : t("Agrandar ventana", "Enlarge Window"), run: onWindow(zoom) }] },

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { track } from "@/lib/track";
 
 /* música del tocadiscos: toca /compu/music/<src> si el álbum lo tiene; si no, un pad suave sintetizado */
 
@@ -108,10 +109,10 @@ export const usePlayer = create<Player>((set) => ({
   playing: false, album: START, lights: true, lamp: true, neon: true,
   toggleLamp: () => set((s) => ({ lamp: !s.lamp })),
   toggleNeon: () => set((s) => ({ neon: !s.neon })),
-  toggle: () => set((s) => ({ playing: !s.playing })),
-  next: () => set((s) => ({ album: (s.album + 1) % ALBUMS.length, playing: true })),
+  toggle: () => set((s) => { track("musica", { accion: s.playing ? "pausa" : "play" }); return { playing: !s.playing }; }),
+  next: () => set((s) => (track("musica", { accion: "siguiente" }), { album: (s.album + 1) % ALBUMS.length, playing: true })),
   prev: () => set((s) => ({ album: (s.album + ALBUMS.length - 1) % ALBUMS.length, playing: true })),
-  toggleLights: () => set((s) => ({ lights: !s.lights })),
+  toggleLights: () => set((s) => { track("luces", { on: !s.lights }); return { lights: !s.lights }; }),
 }));
 usePlayer.subscribe((s, old) => {
   if (s.playing === old.playing && s.album === old.album) return;

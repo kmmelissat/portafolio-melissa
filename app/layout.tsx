@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import Umami from "@/components/Umami";
 import Providers from "@/components/Providers";
 import { links } from "@/lib/content";
 import { site, siteUrl } from "@/lib/site";
@@ -48,6 +51,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <Providers>{children}</Providers>
+        <Analytics />
+        <SpeedInsights />
+        <Umami />
       </body>
     </html>
   );
