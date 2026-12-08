@@ -18,7 +18,7 @@ body:has(.zine) .dock,body:has(.zine)>footer{display:none}
 .zLogo{grid-area:logo;width:100%;max-width:520px;height:auto;margin:1.2rem 0 .2rem;filter:brightness(0);opacity:.92}
 .zHead{grid-area:head;display:grid;font-size:clamp(2.8rem,7.5vw,6.6rem);margin-top:.6rem}
 .zHead span{display:block}
-.zHead span:hover{rotate:var(--t);transition:rotate .2s}
+.zHead span{transition:rotate .2s}
 .zHead span:nth-child(2){padding-left:.4em}
 .zMark{position:relative;width:fit-content;z-index:0}
 .zMark::before{content:"";position:absolute;z-index:-1;left:-.08em;right:-.12em;top:.32em;bottom:.04em;background:var(--yellow);rotate:-1.2deg;border-radius:3px 12px 4px 10px}
@@ -109,18 +109,28 @@ body:has(.zine) .dock,body:has(.zine)>footer{display:none}
 
 
 /* ===== Movimiento en todo ===== */
-/* hover: todo lo de papel se ladea y se levanta */
+/* hover: todo lo de papel se ladea y se levanta (solo con mouse: en touch el hover se queda pegado) */
 .zAd a{transition:background .2s,transform .35s cubic-bezier(.3,1.6,.5,1)}
-.zAd:nth-child(odd) a:hover{transform:rotate(-1.2deg) scale(1.02)}.zAd:nth-child(even) a:hover{transform:rotate(1.2deg) scale(1.02)}
 .zCut{transition:rotate .4s cubic-bezier(.3,1.6,.5,1),scale .4s}
-.zAd a:hover .zCut{rotate:0deg;scale:1.04}
-.zAd h3,.zCols h3{transition:letter-spacing .3s}.zAd a:hover h3{letter-spacing:.03em}
-.zFacts{transition:rotate .3s}.zFacts:hover{rotate:1.2deg}
-.zToc a:hover b{display:inline-block;animation:zWiggle .4s}
-.zToc a:hover i{border-bottom-style:dashed}
+.zAd h3,.zCols h3{transition:letter-spacing .3s}
+.zFacts{transition:rotate .3s}
 .zKicker::before{animation:zSpinSq 6s linear infinite}
-.zLinks a:hover,.zNav a:hover{display:inline-flex;animation:zWiggle .4s}
-.zMail{display:inline-block;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.zMail:hover{transform:rotate(-2deg) scale(1.05)}
+.zMail{display:inline-block;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+/* con teclado, la tarjeta se levanta igual que con el mouse */
+.zAd a:focus-visible{background:#fff}.zAd.inv a:focus-visible{background:#2a2026}
+.zAd:nth-child(odd) a:focus-visible{transform:rotate(-1.2deg) scale(1.02)}.zAd:nth-child(even) a:focus-visible{transform:rotate(1.2deg) scale(1.02)}
+.zAd a:focus-visible .zCut{rotate:0deg;scale:1.04}.zAd a:focus-visible .zMore{color:var(--pink);translate:4px 0}
+@media(hover:hover){
+  .zHead span:hover{rotate:var(--t)}
+  .zAd:nth-child(odd) a:hover{transform:rotate(-1.2deg) scale(1.02)}.zAd:nth-child(even) a:hover{transform:rotate(1.2deg) scale(1.02)}
+  .zAd a:hover .zCut{rotate:0deg;scale:1.04}
+  .zAd a:hover h3{letter-spacing:.03em}
+  .zFacts:hover{rotate:1.2deg}
+  .zToc a:hover b{display:inline-block;animation:zWiggle .4s}
+  .zToc a:hover i{border-bottom-style:dashed}
+  .zLinks a:hover,.zNav a:hover{display:inline-flex;animation:zWiggle .4s}
+  .zMail:hover{transform:rotate(-2deg) scale(1.05)}
+}
 .zBack h2 .zPink{display:inline-block;animation:zFloat 3s ease-in-out infinite}
 .zTools b{display:inline-block;animation:zNudge 4s 1s ease-in-out infinite}
 

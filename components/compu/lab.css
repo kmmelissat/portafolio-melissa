@@ -187,10 +187,6 @@
 .ph-info dt { font-size: .68rem; color: #98989d; text-transform: uppercase; letter-spacing: .08em; }
 .ph-info dd { margin: 0; font-size: .8rem; }
 .ph-info a { color: #0a84ff; text-decoration: none; font-size: .78rem; }
-.ph-strip { display: flex; justify-content: center; gap: 4px; padding: .55rem; background: #0b0b0c; }
-.ph-strip button { position: relative; width: 38px; height: 38px; border: 0; padding: 0; border-radius: 4px; overflow: hidden; cursor: pointer; opacity: .55; transition: width .4s var(--spring), opacity .3s, scale .3s var(--spring); }
-.ph-strip button.on { width: 62px; opacity: 1; box-shadow: 0 0 0 2px #fff; }
-.ph-strip button:hover { opacity: .9; scale: 1.08; }
 
 .only-phone { display: none; }
 @media (max-width: 700px) {
@@ -336,3 +332,59 @@
 .lx-fog { width: 100%; height: 100%; }
 .lx-wipe { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; gap: .3rem; font-family: Georgia, serif; font-style: italic; font-size: 2.2rem; color: rgba(255, 255, 255, .85); pointer-events: none; transition: opacity .4s; text-shadow: 0 2px 14px rgba(0, 0, 0, .25); }
 .lx-wipe small { font-size: 1rem; font-style: normal; }
+
+/* ===== visor unido: instrucción fija, "¿qué estoy viendo?" y tira de todos los experimentos ===== */
+.ph-hint { display: flex; align-items: center; gap: .7rem; padding: .35rem .4rem .35rem .95rem; animation: ph-in .3s ease-out both; pointer-events: none; text-align: left; }
+.ph-hint button { flex: none; pointer-events: auto; min-height: 30px; padding: 0 .75rem; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .22); color: #fff; font: 600 .74rem/1 inherit; cursor: pointer; transition: background-color .2s ease, transform 160ms cubic-bezier(.23, 1, .32, 1); }
+.ph-hint button:hover, .ph-hint button[aria-expanded="true"] { background: rgba(255, 255, 255, .36); }
+.ph-hint button:active { transform: scale(.97); }
+.ph-what { margin-top: .6rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: #8e8e93; font-weight: 600; }
+.ph-look { list-style: none; display: grid; gap: .55rem; margin: .2rem 0 .4rem; font-size: .82rem; line-height: 1.4; }
+.ph-look li { position: relative; padding-left: .9rem; }
+.ph-look li::before { content: ""; position: absolute; left: 0; top: .5em; width: 5px; height: 5px; border-radius: 50%; background: #fb9d9c; }
+
+.ph-strip { display: flex; align-items: center; gap: .4rem; padding: .5rem .6rem; background: #f6f4f6; border-top: 1px solid rgba(0, 0, 0, .08); justify-content: stretch; }
+.ph-step { flex: none; width: 36px; height: 44px; border: 0; border-radius: 10px; background: none; color: #1c1c1e; font-size: 1.5rem; line-height: 1; cursor: pointer; transition: background-color .2s ease, transform 160ms cubic-bezier(.23, 1, .32, 1); }
+.ph-step:hover { background: rgba(0, 0, 0, .06); }
+.ph-step:active { transform: scale(.94); }
+.ph-strip-list { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px; }
+.ph-strip-list::-webkit-scrollbar { display: none; }
+.ph-strip-list button { position: relative; flex: none; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 6px; overflow: hidden; cursor: pointer; opacity: .6; scale: 1; transition: width .3s cubic-bezier(.23, 1, .32, 1), opacity .2s ease, box-shadow .2s ease; }
+.ph-sep { flex: none; align-self: center; width: 1px; height: 28px; margin: 0 6px; background: rgba(0, 0, 0, .15); }
+.ph-strip-list button.on { width: 96px; opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #1c1c1e; }
+.ph-strip-list button span { position: absolute; left: 0; right: 0; bottom: 0; padding: .9rem .35rem .25rem; font-size: .62rem; font-weight: 600; color: #fff; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); opacity: 0; transition: opacity .2s ease; }
+.ph-strip-list button.on span { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .ph-strip-list button:hover { opacity: .9; } }
+
+@media (max-width: 700px) {
+  .ph-hint { top: .6rem; font-size: .72rem; }
+  .ph-strip { padding: .4rem; }
+  .ph-step { width: 30px; }
+}
+
+/* ===== Recuerdos: recorrido con barritas, como historias ===== */
+.ph-body { position: relative; }
+.ph-tour { position: absolute; z-index: 8; left: .8rem; right: .8rem; top: .6rem; display: flex; align-items: center; gap: .5rem; pointer-events: none; }
+.ph-tour ol { flex: 1; list-style: none; display: flex; gap: 3px; }
+.ph-tour li { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .35); overflow: hidden; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .15); }
+.ph-tour li.done { background: #fff; }
+.ph-tour li i { display: block; height: 100%; background: #fff; transform-origin: left; animation: ph-fill 6s linear both; }
+.ph-tour li i.hold { animation-play-state: paused; }
+@keyframes ph-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ph-tour button { pointer-events: auto; flex: none; min-height: 30px; padding: 0 .7rem; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .45); backdrop-filter: blur(14px); color: #fff; font: 600 .72rem/1 inherit; cursor: pointer; transition: transform 160ms cubic-bezier(.23, 1, .32, 1); }
+.ph-tour button:active { transform: scale(.97); }
+.touring .ph-hint { top: 3rem; }
+
+/* ===== primera impresión de Fotos: recorrido arriba, todo visible, cada miniatura dice qué es ===== */
+.ph-memory.slim { height: 150px; margin-bottom: 1.2rem; }
+.ph-memory.slim b { font-size: 1.35rem; }
+.ph-tile { animation-delay: calc(var(--i) * 40ms); }
+.ph-tile::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .5)); pointer-events: none; }
+.ph-cap { z-index: 1; left: 10px; right: 10px; bottom: 8px; display: grid; gap: 1px; text-align: left; opacity: 1; translate: 0 0; }
+.ph-cap b { font-size: .82rem; }
+.ph-cap small { font-size: .68rem; font-weight: 500; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-grid[data-cols="4"] .ph-cap small { display: none; }
+@media (max-width: 700px) {
+  .ph-grid { grid-template-columns: repeat(min(var(--cols), 2), 1fr); }
+  .ph-memory.slim { height: 130px; }
+}

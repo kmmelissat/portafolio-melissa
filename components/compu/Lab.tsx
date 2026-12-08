@@ -1,11 +1,12 @@
 "use client";
 /* Laboratorio: experimentos con vidrio líquido real (snell-glass, refracción por ley de Snell en WebGL2).
    Solo se monta el experimento activo, así no pasamos el límite de contextos WebGL del navegador. */
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { SnellGlass, SnellGlassGroup, type Glass } from "snell-glass/react";
 import { useLang } from "../Providers";
 import { localize, stripLang } from "@/lib/i18n";
 import "./lab.css";
+import { Press, Origin, Toasts } from "./Detalles";
 
 import { exps, libs, type Exp, type Scene } from "@/lib/lab";
 
@@ -29,7 +30,7 @@ function Backdrop({ scene, live = true }: { scene: Scene; live?: boolean }) {
     const cv = ref.current!, ctx = cv.getContext("2d")!;
     const still = !live || matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
-    const size = () => { const d = scene === "marquee" || scene === "dots" || scene === "bokeh" || scene === "grid" ? Math.min(devicePixelRatio, 1.5) : 0.5; cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; };
+    const size = () => { const d = scene === "marquee" || scene === "dots" || scene === "bokeh" || scene === "grid" || scene === "press" || scene === "menu" || scene === "stack" ? Math.min(devicePixelRatio, 1.5) : 0.5; cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; };
     const draw = (t: number) => {
       const w = cv.width, h = cv.height, m = Math.max(w, h);
       ctx.filter = "none"; ctx.globalAlpha = 1;
@@ -90,6 +91,8 @@ function Backdrop({ scene, live = true }: { scene: Scene; live?: boolean }) {
         for (let x = -ox; x < w; x += cell) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
         for (let y = -oy; y < h; y += cell) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
         ctx.globalAlpha = 1;
+      } else if (scene === "press" || scene === "menu" || scene === "stack") {
+        drawDetail(ctx, scene, t, w, h, m);
       } else if (scene === "sunset") {
         /* cielo, sol con halo, mar con reflejo que titila y algunas estrellas */
         const hz = h * 0.64;
@@ -133,6 +136,71 @@ function Backdrop({ scene, live = true }: { scene: Scene; live?: boolean }) {
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [scene, live]);
   return <canvas ref={ref} className="lab-bg" aria-hidden />;
+}
+
+/* ---------- fondos del álbum "detalles": la interacción en bucle, dibujada en 2D ---------- */
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+const easeOut = (x: number) => 1 - Math.pow(1 - clamp01(x), 3);
+const card = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, shadow = 0) => {
+  ctx.save(); if (shadow) { ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = shadow; ctx.shadowOffsetY = shadow * 0.35; }
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.restore();
+};
+function drawDetail(ctx: CanvasRenderingContext2D, scene: Scene, t: number, w: number, h: number, m: number) {
+  /* miniaturas como archivo de diseño: lienzo con puntos, un frame blanco, selección azul y su medida */
+  const u = m / 100, blue = "#0d99ff";
+  ctx.fillStyle = "#f5f5f5"; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#d4d4d4"; const gap = u * 6; ctx.beginPath();
+  for (let y = gap / 2; y < h; y += gap) for (let x = gap / 2; x < w; x += gap) { ctx.moveTo(x + u * 0.4, y); ctx.arc(x, y, u * 0.4, 0, 7); }
+  ctx.fill();
+  const fx = w * 0.16, fy = h * 0.2, fw = w * 0.68, fh = h * 0.64;
+  ctx.fillStyle = "#8c8c8c"; ctx.font = `500 ${u * 3.6}px -apple-system, sans-serif`; ctx.textBaseline = "bottom"; ctx.fillText("# Frame", fx, fy - u * 1.5);
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,.08)"; ctx.shadowBlur = u * 2; ctx.fillStyle = "#fff"; ctx.fillRect(fx, fy, fw, fh); ctx.restore();
+  const select = (x: number, y: number, bw: number, bh: number, label: string) => {
+    ctx.strokeStyle = blue; ctx.lineWidth = Math.max(1, u * 0.35); ctx.strokeRect(x, y, bw, bh);
+    const hs = u * 1.6; ctx.fillStyle = "#fff";
+    [[x, y], [x + bw, y], [x, y + bh], [x + bw, y + bh]].forEach(([a, b]) => { ctx.fillRect(a - hs / 2, b - hs / 2, hs, hs); ctx.strokeRect(a - hs / 2, b - hs / 2, hs, hs); });
+    ctx.font = `600 ${u * 3}px -apple-system, sans-serif`; const tw = ctx.measureText(label).width + u * 2.4;
+    ctx.fillStyle = blue; ctx.beginPath(); ctx.roundRect(x + bw / 2 - tw / 2, y + bh + u * 2, tw, u * 4.4, u * 0.8); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.fillText(label, x + bw / 2, y + bh + u * 4.2); ctx.textAlign = "left";
+  };
+  const cx = fx + fw / 2;
+  if (scene === "press") {
+    /* un botón que se hunde y el rojo que se llena al mantener */
+    const p = (t % 2600) / 2600, bw = fw * 0.5, bh = u * 9, by = fy + fh * 0.42;
+    const sc = p > 0.1 && p < 0.7 ? 0.97 : 1, fill = p < 0.12 ? 0 : p < 0.7 ? (p - 0.12) / 0.58 : 1 - easeOut((p - 0.72) / 0.06);
+    ctx.save(); ctx.translate(cx, by); ctx.scale(sc, sc);
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#f5c2c4"; ctx.lineWidth = u * 0.4; ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, u * 2); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw * clamp01(fill), bh, u * 2); ctx.clip(); ctx.fillStyle = "#e5484d"; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.restore();
+    ctx.restore();
+    select(cx - bw / 2 - u, by - bh / 2 - u, bw + 2 * u, bh + 2 * u, "120 × 40");
+  } else if (scene === "menu") {
+    /* el menú crece desde la esquina del botón; el pin naranja marca el origen */
+    const p = (t % 2600) / 2600, bx = fx + u * 5, by = fy + u * 5, bw = u * 18, bh = u * 7.5;
+    const k = p < 0.6 ? easeOut((p - 0.12) / 0.1) : 1 - easeOut((p - 0.6) / 0.06);
+    ctx.fillStyle = "#1e1e1e"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, u * 1.8); ctx.fill();
+    const mx = bx, my = by + bh + u * 2.5, mw = u * 34, mh = u * 24;
+    if (k > 0.01) {
+      ctx.save(); ctx.globalAlpha = k; ctx.translate(mx, my); ctx.scale(0.96 + 0.04 * k, 0.96 + 0.04 * k);
+      ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = u * 3; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(0, 0, mw, mh, u * 2.4); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = "#e6e6e6"; [0.7, 0.5, 0.6].forEach((f, i) => { ctx.beginPath(); ctx.roundRect(u * 3, u * 4 + i * u * 6.5, mw * f, u * 2.4, u * 1.2); ctx.fill(); });
+      ctx.restore();
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#f24e1e"; ctx.lineWidth = u * 0.6; ctx.beginPath(); ctx.arc(mx, my, u * 1.4, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    select(bx - u * 0.6, by - u * 0.6, bw + u * 1.2, bh + u * 1.2, "72 × 32");
+  } else {
+    /* avisos que llegan y se apilan detrás */
+    const e = easeOut(((t % 1500) / 1500) * 2.2), tw = fw * 0.72, th = u * 8, base = fy + fh - u * 6;
+    for (let j = 3; j >= 0; j--) {
+      const s = j - 1 + e; if (s > 3) continue;
+      const y = j === 0 ? base + (1 - e) * u * 14 : base - s * u * 3, sc = 1 - Math.max(0, s) * 0.06;
+      ctx.save(); ctx.globalAlpha = j === 0 ? e : clamp01(3 - s); ctx.translate(cx, y); ctx.scale(sc, sc);
+      ctx.shadowColor = "rgba(0,0,0,.15)"; ctx.shadowBlur = u * 2; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(-tw / 2, -th, tw, th, u * 2); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = "#14ae5c"; ctx.beginPath(); ctx.arc(-tw / 2 + u * 4.5, -th / 2, u * 1.6, 0, 7); ctx.fill();
+      ctx.fillStyle = "#e6e6e6"; ctx.beginPath(); ctx.roundRect(-tw / 2 + u * 8, -th / 2 - u, tw * 0.45, u * 2, u); ctx.fill();
+      ctx.restore();
+    }
+    select(cx - tw / 2, base - th, tw, th, "240 × 40");
+  }
 }
 
 /* ---------- motor común: un solo rAF, sin renders de React por cada movimiento ---------- */
@@ -462,8 +530,8 @@ function Frost({ root, lang }: { root: HTMLElement; lang: Lang }) {
 
 /* ---------- la app de Fotos ---------- */
 const copyPh = {
-  es: { photos: "Fotos", library: "Biblioteca", favs: "Favoritos", memories: "Recuerdos", albums: "Álbumes", glass: "Vidrio líquido", today: "Hoy", date: "7 de diciembre de 2026", views: ["Años", "Meses", "Días", "Todo"], back: "Biblioteca", info: "Información", fav: "Favorito", empty: "Tocá ♡ en un experimento para guardarlo aquí.", memo: "Vidrio que dobla la luz", play: "Reproducir", camera: "Cámara", made: "Hecho con snell-glass" },
-  en: { photos: "Photos", library: "Library", favs: "Favorites", memories: "Memories", albums: "Albums", glass: "Liquid glass", today: "Today", date: "December 7, 2026", views: ["Years", "Months", "Days", "All"], back: "Library", info: "Info", fav: "Favorite", empty: "Tap ♡ on an experiment to keep it here.", memo: "Glass that bends light", play: "Play", camera: "Camera", made: "Made with snell-glass" },
+  es: { photos: "Fotos", library: "Biblioteca", favs: "Favoritos", memories: "Recuerdos", albums: "Álbumes", glass: "Vidrio líquido", today: "Hoy", date: "7 de diciembre de 2026", views: ["Años", "Meses", "Días", "Todo"], back: "Biblioteca", info: "Información", what: "¿Qué estoy viendo?", tour: "Recorrido", tourMemo: "Todo el laboratorio en un minuto", pause: "Pausar", resume: "Seguir", stop: "Salir del recorrido", strip: "Todos los experimentos", prev: "Anterior", next: "Siguiente", fav: "Favorito", empty: "Tocá ♡ en un experimento para guardarlo aquí.", memo: "Vidrio que dobla la luz", play: "Reproducir", camera: "Cámara", made: "Hecho con snell-glass" },
+  en: { photos: "Photos", library: "Library", favs: "Favorites", memories: "Memories", albums: "Albums", glass: "Liquid glass", today: "Today", date: "December 7, 2026", views: ["Years", "Months", "Days", "All"], back: "Library", info: "Info", what: "What am I looking at?", tour: "Tour", tourMemo: "The whole lab in a minute", pause: "Pause", resume: "Resume", stop: "Leave the tour", strip: "All experiments", prev: "Previous", next: "Next", fav: "Favorite", empty: "Tap ♡ on an experiment to keep it here.", memo: "Glass that bends light", play: "Play", camera: "Camera", made: "Made with snell-glass" },
 };
 
 function Thumb({ e, fav, onOpen, i }: { e: Exp; fav: boolean; onOpen: (el: HTMLElement) => void; i: number }) {
@@ -473,7 +541,7 @@ function Thumb({ e, fav, onOpen, i }: { e: Exp; fav: boolean; onOpen: (el: HTMLE
       <Backdrop scene={e.scene} live={hover} />
       <span className="ph-live">◎ LIVE</span>
       {fav && <span className="ph-heart">♥</span>}
-      <span className="ph-cap">{e.tab[lang]}</span>
+      <span className="ph-cap"><b>{e.tab[lang]}</b><small>{e.title[lang]}</small></span>
     </button>
   );
 }
@@ -489,9 +557,16 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
     if (stripLang(location.pathname).startsWith("/fotos") && location.pathname !== url) history.replaceState(null, "", url);
   }, [k, lang]);
   const [side, setSide] = useState<"library" | "favs" | "memories">("library");
-  const [cols, setCols] = useState(2);
+  const [cols, setCols] = useState(3); /* "Meses": se ven los dos álbumes sin bajar */
   const [favs, setFavs] = useState<string[]>([]);
   const [info, setInfo] = useState(false);
+  const strip = useRef<HTMLDivElement>(null);
+  /* Recuerdos: un recorrido que pasa solo por todos los experimentos; tocar uno lo pausa para explorarlo */
+  const [tour, setTour] = useState(false), [paused, setPaused] = useState(false);
+  useEffect(() => { if (k === null) setTour(false); }, [k]);
+  const next = () => { if (k === exps.length - 1) { setTour(false); return; } go(1); };
+  /* la tira de abajo mantiene centrada la foto abierta */
+  useEffect(() => { strip.current?.querySelector<HTMLElement>(".on")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }, [k]);
   const e = k === null ? null : exps[k];
   const go = (d: number) => setK((x) => (x === null ? x : (x + d + exps.length) % exps.length));
   const open = (i: number, el?: HTMLElement) => {
@@ -534,13 +609,13 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
             <div className="ph-seg" role="tablist">{c.views.map((v, i) => <button key={v} role="tab" aria-selected={cols === 4 - i} onClick={() => setCols(4 - i)}>{v}</button>)}<i style={{ "--s": 4 - cols } as React.CSSProperties} /></div>
           </div>
           <div className="ph-scroll" key={side}>
-            {side === "memories" && <button className="ph-memory" onClick={(ev) => open(0, ev.currentTarget)}>
-              <Backdrop scene="blobs" /><div><small>{c.glass} · {exps.length} {lang === "es" ? "experimentos" : "experiments"}</small><b>{c.memo}</b><span>▶ {c.play}</span></div>
+            {side !== "favs" && <button className={`ph-memory ${side === "library" ? "slim" : ""}`} onClick={(ev) => { setTour(true); setPaused(false); open(0, ev.currentTarget); }}>
+              <Backdrop scene="blobs" /><div><small>{c.tour} · {exps.length} {lang === "es" ? "experimentos" : "experiments"}</small><b>{c.tourMemo}</b><span>▶ {c.play}</span></div>
             </button>}
             {shown.length ? <>
               {libs.map((L) => { const list = shown.filter((x) => x.lib === L.id); return list.length > 0 && <section key={L.id} className="ph-group">
                 <h2>{L.name}<small>{L.kind[lang]} · {list.length}</small></h2>
-                <div className="ph-grid" style={{ "--cols": cols } as React.CSSProperties}>
+                <div className="ph-grid" data-cols={cols} style={{ "--cols": cols } as React.CSSProperties}>
                   {list.map((x, i) => <Thumb key={x.id} e={x} i={i} fav={favs.includes(x.id)} onOpen={(el) => open(exps.indexOf(x), el)} />)}
                 </div>
               </section>; })}
@@ -551,15 +626,22 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
             <div className="ph-bar">
               <div className="ph-lights only-phone">{lights}</div>
               <button className="ph-back" onClick={() => setK(null)}>‹ {c.back}</button>
-              <div className="ph-vt"><b>{e.tab[lang]}</b><small>{c.date}</small></div>
+              <div className="ph-vt"><b>{e.tab[lang]}</b><small>{libs.find((L) => L.id === e.lib)!.name} · {k! + 1} / {exps.length}</small></div>
               <button className={`ph-ico ${favs.includes(e.id) ? "fav" : ""}`} aria-label={c.fav} aria-pressed={favs.includes(e.id)}
                 onClick={() => setFavs((f) => (f.includes(e.id) ? f.filter((x) => x !== e.id) : [...f, e.id]))}>{favs.includes(e.id) ? "♥" : "♡"}</button>
               <button className={`ph-ico ${info ? "fav" : ""}`} aria-label={c.info} aria-pressed={info} onClick={() => setInfo((v) => !v)}>ⓘ</button>
             </div>
-            <div className="ph-body">
-            <div className="lab" key={e.id}>
-              <Backdrop scene={e.scene} />
-              <p className="ph-hint" key={lang}>{e.text[lang]}</p>
+            <div className={`ph-body ${tour ? "touring" : ""}`}>
+            {tour && <div className="ph-tour">
+              <ol aria-hidden>{exps.map((x, i) => <li key={x.id} className={i < k! ? "done" : ""}>
+                {i === k && <i key={k} className={paused || info ? "hold" : ""} onAnimationEnd={next} />}
+              </li>)}</ol>
+              <button onClick={() => setPaused((p) => !p)}>{paused ? `▶ ${c.resume}` : `❚❚ ${c.pause}`}</button>
+              <button aria-label={c.stop} onClick={() => setTour(false)}>✕</button>
+            </div>}
+            <div className="lab" key={e.id} onPointerDown={() => tour && setPaused(true)}>
+              <Backdrop scene={e.scene} live={e.lib !== "detalles"} /> {/* en "detalles" el lienzo de diseño lo tapa */}
+              <p className="ph-hint" key={lang}><span>{e.text[lang]}</span><button aria-expanded={info} onClick={() => setInfo((v) => !v)}>{c.what}</button></p>
               {root && <div className="lab-stage">
                 {e.id === "lente" && <Lens root={root} lang={lang} />}
                 {e.id === "gotas" && <Drops root={root} />}
@@ -568,15 +650,30 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
                 {e.id === "lupa" && <Magnifier root={root} />}
                 {e.id === "burbujas" && <Bubbles root={root} />}
                 {e.id === "escarcha" && <Frost root={root} lang={lang} />}
+                {e.id === "presionar" && <Press lang={lang} />}
+                {e.id === "origen" && <Origin lang={lang} />}
+                {e.id === "avisos" && <Toasts lang={lang} />}
               </div>}
             </div>
               {info && <aside className="ph-info">
                 <b>{e.title[lang]}</b><small>{c.date} · 09:41</small>
-                <p className="ph-desc">{e.text[lang]}</p>
+                <h4 className="ph-what">{c.what}</h4><ul className="ph-look">{e.look.map((x) => <li key={x.es}>{x[lang]}</li>)}</ul>
                 <dl><div><dt>{c.camera}</dt><dd>{libs.find((L) => L.id === e.lib)!.camera}</dd></div><div><dt>EXIF</dt><dd>{e.exif[lang]}</dd></div></dl>
                 <a href={libs.find((L) => L.id === e.lib)!.url} target="_blank" rel="noreferrer">{lang === "es" ? "Hecho con" : "Made with"} {libs.find((L) => L.id === e.lib)!.name} ↗</a>
               </aside>}
             </div>
+            <nav className="ph-strip" aria-label={c.strip}>
+              <button className="ph-step" aria-label={c.prev} onClick={() => go(-1)}>‹</button>
+              <div className="ph-strip-list" ref={strip}>
+                {exps.map((x, i) => <Fragment key={x.id}>
+                  {i > 0 && exps[i - 1].lib !== x.lib && <i className="ph-sep" aria-hidden />}
+                  <button className={i === k ? "on" : ""} aria-label={x.tab[lang]} aria-current={i === k} onClick={() => setK(i)}>
+                    <Backdrop scene={x.scene} live={false} /><span>{x.tab[lang]}</span>
+                  </button>
+                </Fragment>)}
+              </div>
+              <button className="ph-step" aria-label={c.next} onClick={() => go(1)}>›</button>
+            </nav>
           </div>
         )}
       </main>

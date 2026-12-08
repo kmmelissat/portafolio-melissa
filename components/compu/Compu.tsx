@@ -109,7 +109,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
       const k = e.key?.toLowerCase();
       if ((k !== "d" && k !== "r") || e.repeat || e.metaKey || e.ctrlKey || e.altKey || inside || celOn || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
       if (k === "d") window.open(cv, "_blank", "noopener");
-      else location.href = localize("/simple", lang);
+      else window.open(localize("/simple", lang), "_blank", "noopener");
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -157,7 +157,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
         {!failed && <TurntableTip show={ready && !inside} es={lang === "es"} />}
         <div className={`cIntro ${ready || failed ? "" : "wait"}`} inert={inside || failed || !ready || celOn} hidden={failed}>
           <button onClick={() => go(true)} aria-keyshortcuts="a"><kbd>A</kbd>{lang === "es" ? (phone ? "Abrir mi cel" : "Abrir mi compu") : (phone ? "Open my phone" : "Open my laptop")}</button>
-          <a href={localize("/simple", lang)} aria-keyshortcuts="r"><kbd>R</kbd>{lang === "es" ? "Versión rápida" : "Quick version"}</a>
+          <a href={localize("/simple", lang)} target="_blank" rel="noopener" aria-keyshortcuts="r"><kbd>R</kbd>{lang === "es" ? "Versión rápida" : "Quick version"}</a>
         </div>
         {celOn && <iframe className={`celScreen ${inside ? "on" : ""}`} src={`${localize("/", lang)}?cel`} title={lang === "es" ? "Mi cel" : "My phone"} inert={!inside} />}
         <Desktop media={media} initial={initial} photo={photo} on={(inside && !celOn) || failed} exit={() => (embed ? parent.postMessage("cel:exit", location.origin) : go(false))} />

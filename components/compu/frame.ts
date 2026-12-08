@@ -11,7 +11,7 @@ export function celFrame(w: number, h: number) {
 }
 export function frame(w: number, h: number) {
   const aspect = w / h, small = w <= 700;
-  const d = small ? Math.min(1.48 / K, 0.695 / (K * aspect)) : Math.max(1.94 / (K * 0.84), 3 / (K * aspect * 0.87));
+  const d = small ? Math.min(1.48 / K, 0.695 / (K * aspect)) : Math.max(1.94 / (K * 0.87), 3 / (K * aspect * 0.9));
   const sh = (1.94 / (K * d)) * h;
   return { d, phone: small, width: small ? w : sh * (3 / 1.94), height: small ? h : sh };
 }

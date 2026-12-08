@@ -52,10 +52,15 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
       gsap.from(q(".pIn"), { scale: 0.7, opacity: 0, duration: 1.4, ease: "expo.out", delay: 0.2 });
       gsap.from(q(".pChip"), { y: 40, opacity: 0, scale: 0.8, stagger: 0.08, duration: 0.9, delay: 0.5, ease: "back.out(1.6)" });
       gsap.from(q(".pIntro > *"), { y: 30, opacity: 0, stagger: 0.12, duration: 0.9, delay: 0.7, ease: "power3.out" });
-      const mv = (e: PointerEvent) => { const r = scroller.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        gsap.to(q(".pPic")[0], { xPercent: x * -14, yPercent: y * -14, duration: 1, ease: "power3.out" });
-        gsap.to(q(".pChips")[0], { x: x * 40, y: y * 40, duration: 1.2, ease: "power3.out" });
-        gsap.to(q(".pGlow")[0], { x: x * r.width, y: y * r.height, duration: 0.8, ease: "power3.out" }); };
+      /* quickTo reutiliza un solo tween por propiedad; el tamaño se lee al cambiar, no en cada movimiento */
+      const pic = { x: gsap.quickTo(q(".pPic")[0], "xPercent", { duration: 1, ease: "power3.out" }), y: gsap.quickTo(q(".pPic")[0], "yPercent", { duration: 1, ease: "power3.out" }) };
+      const chip = { x: gsap.quickTo(q(".pChips")[0], "x", { duration: 1.2, ease: "power3.out" }), y: gsap.quickTo(q(".pChips")[0], "y", { duration: 1.2, ease: "power3.out" }) };
+      const glow = { x: gsap.quickTo(q(".pGlow")[0], "x", { duration: 0.8, ease: "power3.out" }), y: gsap.quickTo(q(".pGlow")[0], "y", { duration: 0.8, ease: "power3.out" }) };
+      let r = scroller.getBoundingClientRect();
+      const measure = () => { r = scroller.getBoundingClientRect(); };
+      const mv = (e: PointerEvent) => { const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        pic.x(x * -14); pic.y(y * -14); chip.x(x * 40); chip.y(y * 40); glow.x(x * r.width); glow.y(y * r.height); };
+      addEventListener("resize", measure);
       scroller.addEventListener("pointermove", mv);
       scene(".pOpen")
         .fromTo(q(".pZoom"), { scale: 1 }, { scale: 34, duration: 1, ease: "power3.in" }, 0)
@@ -86,7 +91,7 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
       /* 5. las piezas del plano llegan desde afuera y encajan */
       q(".pTile").forEach((el, i) => gsap.from(el, { x: i % 2 ? 240 : -240, y: 90, rotation: i % 2 ? 14 : -14, opacity: 0, ease: "power2.out", scrollTrigger: { trigger: el, scroller, start: "top bottom", end: "top 68%", scrub: 0.6 } }));
       gsap.from(q(".pStar > *"), { y: 60, opacity: 0, stagger: 0.15, ease: "power2.out", scrollTrigger: { trigger: q(".pStar")[0], scroller, start: "top 85%", end: "top 40%", scrub: 0.6 } });
-      return () => scroller.removeEventListener("pointermove", mv);
+      return () => { scroller.removeEventListener("pointermove", mv); removeEventListener("resize", measure); };
     }, scroller);
     const size = new ResizeObserver(() => ScrollTrigger.refresh());
     size.observe(scroller);
@@ -124,15 +129,15 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
         <div className="pStage">{s.steps.map((step, i) => (
           <figure className="pShot" key={step.id}><div className="pChrome" aria-hidden><i /><i /><i /></div><Screen shot={shots[i]} alt={step.title[lang]} play={floor === i} /></figure>
         ))}</div>
-        <div className="pCap" key={"c" + floor}>
+        <div aria-live="polite" aria-atomic="true"><div className="pCap" key={"c" + floor}>
           <h3>{s.steps[floor].title[lang]}</h3><p>{s.steps[floor].text?.[lang]}</p>
           {!!s.steps[floor].tags?.length && <ul className="pTags">{s.steps[floor].tags!.map((g) => <li key={g.es}>{g[lang]}</li>)}</ul>}
-        </div>
+        </div></div>
         <div className="pBar2" aria-hidden><i /></div>
       </div></section>
 
       <section className="pPia"><div className="pPin">
-        <div className="pWall">{[0, 1, 2].map((c) => <div className="pCol" key={c}>{[0, 1, 2, 3].map((r) => { const x = wall[(c * 2 + r) % wall.length]; return x && <Screen key={r} shot={x.shot} alt={x.label} />; })}</div>)}</div>
+        <div className="pWall" aria-hidden>{[0, 1, 2].map((c) => <div className="pCol" key={c}>{[0, 1, 2, 3].map((r) => { const x = wall[(c * 2 + r) % wall.length]; return x && <Screen key={r} shot={x.shot} alt={x.label} />; })}</div>)}</div>
         <div className="pName"><small>{piaUi.featured[lang]}</small><h2>{pia.name}</h2><p>{pia.line[lang]}</p><p>{ui.myRole[lang]}: <strong>{pia.role[lang]}</strong></p></div>
       </div></section>
 

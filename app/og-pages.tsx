@@ -114,6 +114,9 @@ const sceneBg: Record<Scene, string> = {
   sunset: "linear-gradient(180deg,#2b0f3a,#b8336a 55%,#ffb36b)",
   bokeh: "linear-gradient(135deg,#0d1b2a,#335c81 55%,#9ec5e8)",
   grid: "linear-gradient(135deg,#f6f5f6,#d9d4f5 55%,#a9c7ff)",
+  press: "linear-gradient(135deg,#1e1e1e,#0d99ff)",
+  menu: "linear-gradient(135deg,#1e1e1e,#f24e1e)",
+  stack: "linear-gradient(135deg,#1e1e1e,#14ae5c)",
 };
 const Glass = ({ size, x, y }: { size: number; x: number; y: number }) => (
   <div style={{ position: "absolute", left: x, top: y, width: size, height: size, borderRadius: size, background: "radial-gradient(circle at 30% 25%,#ffffffcc,#ffffff33 40%,#ffffff10 70%)", border: "2px solid #ffffff99", boxShadow: "0 30px 60px -20px #0008, inset 0 -10px 30px #ffffff40" }} />
@@ -122,7 +125,7 @@ const Glass = ({ size, x, y }: { size: number; x: number; y: number }) => (
 export async function photosOg(lang: Lang, id?: string) {
   const e = id ? findExp(id) : undefined;
   const title = e ? e.title[lang] : lang === "es" ? "Experimentos con vidrio líquido" : "Liquid glass experiments";
-  const sub = e ? e.exif[lang] : `${exps.length} ${lang === "es" ? "experimentos · WebGL2 · refracción real" : "experiments · WebGL2 · real refraction"}`;
+  const sub = e ? e.exif[lang] : `${exps.filter((x) => x.lib === "snell-glass").length} ${lang === "es" ? "experimentos · WebGL2 · refracción real" : "experiments · WebGL2 · real refraction"}`;
   const tiles = (e ? [e] : exps.slice(0, 6));
   return render(
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: e ? sceneBg[e.scene] : "#111", color: "#fff", fontFamily: "Mona", overflow: "hidden" }}>

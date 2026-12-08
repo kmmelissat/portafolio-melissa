@@ -46,7 +46,7 @@ export default function Simple({ lang }: { lang: Lang }) {
           <span className="zPink">{es ? "gente usa." : "actually use."}</span>
         </h1>
         <figure className="zMe">
-          <img src="/melissa.jpg" alt={es ? "Foto de Melissa" : "Photo of Melissa"} width={360} height={450} />
+          <img src="/melissa.jpg" alt={es ? "Foto de Melissa" : "Photo of Melissa"} width={360} height={450} fetchPriority="high" />
           <figcaption>{es ? "← esta soy yo" : "← that's me"}</figcaption>
         </figure>
         <p className="zDeck">{ui.subtitle[lang]} {ui.role[lang]}. {ui.place[lang]}.</p>
