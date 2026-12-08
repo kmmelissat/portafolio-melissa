@@ -24,8 +24,8 @@ const pages: Record<string, Record<Lang, Copy>> = {
     en: { title: "Contact", description: "Write to Melissa Solorzano about projects or collaborations." },
   },
   "/simple": {
-    es: { title: "Versión rápida", description: "El portafolio de Melissa Solorzano en una página: experiencia, proyectos, CV y contacto, sin 3D." },
-    en: { title: "Quick version", description: "Melissa Solorzano's portfolio on one page: experience, projects, resume and contact, no 3D." },
+    es: { title: "Melissa Solorzano, desarrolladora fullstack: proyectos, CV y contacto", description: "Desarrolladora fullstack en El Salvador. Proyectos con Next.js, React, TypeScript y NestJS como Propi y Boxful, experiencia, CV en PDF y contacto, en una página." },
+    en: { title: "Melissa Solorzano, fullstack developer: projects, resume and contact", description: "Fullstack developer in El Salvador. Projects built with Next.js, React, TypeScript and NestJS like Propi and Boxful, experience, PDF resume and contact, on one page." },
   },
   "/fotos": {
     es: { title: "Fotos: experimentos con vidrio líquido", description: "Experimentos interactivos de vidrio líquido con refracción real en WebGL2." },
@@ -50,7 +50,7 @@ const build = (path: string, lang: Lang, { title, description }: Copy, extra: Pa
   ...extra,
 });
 
-export const pageMeta = (path: keyof typeof pages, lang: Lang) => build(path, lang, pages[path][lang], {}, path === "/");
+export const pageMeta = (path: keyof typeof pages, lang: Lang) => build(path, lang, pages[path][lang], {}, path === "/" || path === "/simple");
 
 export const findProject = (slug: string) => projects.find((p) => p.slug === slug);
 export const describeProject = (p: NonNullable<ReturnType<typeof findProject>>, lang: Lang) => {
@@ -86,4 +86,21 @@ export const expMeta = (id: string, lang: Lang): Metadata => {
   const e = findExp(id);
   if (!e) return {};
   return build(`/fotos/${e.id}`, lang, { title: `${e.title[lang]} · ${lang === "es" ? "Fotos" : "Photos"}`, description: e.text[lang] });
+};
+
+/* versión rápida: es la página que mejor resume el perfil, así que lleva ProfilePage + lista de proyectos */
+export const simpleJsonLd = (lang: Lang) => {
+  const url = `${siteUrl}${localize("/simple", lang)}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "ProfilePage", "@id": `${url}#page`, url, name: pages["/simple"][lang].title, description: pages["/simple"][lang].description,
+        inLanguage: lang, mainEntity: { "@id": `${siteUrl}/#person` }, isPartOf: { "@id": `${siteUrl}/#website` } },
+      { "@type": "ItemList", "@id": `${url}#projects`, name: lang === "es" ? "Proyectos" : "Projects",
+        itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: `${siteUrl}${localize(`/proyectos/${p.slug}`, lang)}` })) },
+      { "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Melissa Solorzano", item: `${siteUrl}${localize("/", lang)}` },
+        { "@type": "ListItem", position: 2, name: lang === "es" ? "Versión rápida" : "Quick version", item: url } ] },
+    ],
+  };
 };

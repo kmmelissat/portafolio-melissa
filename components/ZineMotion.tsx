@@ -25,7 +25,7 @@ export default function ZineMotion() {
         const q = gsap.utils.selector(root);
 
         /* ---------- Portada ---------- */
-        const head = SplitText.create(q(".zHead span"), { type: "chars", mask: "chars" });
+        const head = SplitText.create(q(".zHead > span:not(.zSr)"), { type: "chars", mask: "chars" });
         const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
         intro
           .from(q(".zMast > *"), { yPercent: -120, opacity: 0, duration: .8, stagger: .08 })

@@ -145,3 +145,42 @@ export async function photosOg(lang: Lang, id?: string) {
     </div>,
   );
 }
+
+/* versión rápida: portada de fanzine, igual que la página (papel, titular en Anton, foto con cinta) */
+export async function simpleOg(lang: Lang) {
+  const es = lang === "es";
+  const [photo, anton, base] = await Promise.all([uri("melissa.jpg"), pub("compu/fonts/Anton-Regular.ttf"), fonts()]);
+  const paper = "#f4efe6", ink = "#1a1418", pink = "#e8548c", yellow = "#ffd23f";
+  const lines = es ? ["Construyo", "productos", "web que la", "gente usa."] : ["I build", "web products", "people", "actually use."];
+  const Head = ({ children, i }: { children: string; i: number }) => (
+    <div style={{ display: "flex", alignSelf: "flex-start", position: "relative", paddingLeft: i === 1 ? 40 : 0, color: i === 3 ? pink : ink }}>
+      {i === 1 && <div style={{ position: "absolute", left: 30, right: -10, top: 34, bottom: 4, background: yellow, transform: "rotate(-1.2deg)", borderRadius: 8 }} />}
+      <span style={{ position: "relative" }}>{children.toUpperCase()}</span>
+    </div>
+  );
+  return new ImageResponse(
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", padding: "44px 64px", background: paper, color: ink, fontFamily: "Mona" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20, letterSpacing: 2, textTransform: "uppercase", paddingBottom: 14, borderBottom: `3px solid ${ink}` }}>
+        <span>{es ? "Nº 01 · Edición fullstack" : "No. 01 · Fullstack issue"}</span>
+        <span>San Salvador, SV</span>
+        <span>{es ? "Gratis · Llévate uno" : "Free · Take one"}</span>
+      </div>
+      <div style={{ display: "flex", flex: 1, alignItems: "center", gap: 40 }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, fontFamily: "Anton", fontSize: 104, lineHeight: 0.92 }}>
+          {lines.map((l, i) => <Head key={l} i={i}>{l}</Head>)}
+        </div>
+        <div style={{ display: "flex", position: "relative", padding: 12, paddingBottom: 48, background: "#fff", transform: "rotate(4deg)", boxShadow: "0 30px 60px -20px #0006" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo} alt="" width={270} height={330} style={{ width: 270, height: 330, objectFit: "cover", objectPosition: "50% 15%" }} />
+          <span style={{ position: "absolute", bottom: 10, left: 0, right: 0, display: "flex", justifyContent: "center", fontSize: 22 }}>{es ? "← esta soy yo" : "← that's me"}</span>
+          <div style={{ position: "absolute", top: 6, left: -36, width: 110, height: 30, background: "#ffd23fb3", transform: "rotate(-28deg)" }} />
+        </div>
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", paddingTop: 14, borderTop: `3px solid ${ink}` }}>
+        <span style={{ fontFamily: "Anton", fontSize: 44, letterSpacing: 1 }}>MELISSA SOLORZANO</span>
+        <span style={{ fontSize: 22, fontWeight: 600 }}>{ui.role[lang]} · {es ? "proyectos, CV y contacto" : "projects, resume and contact"}</span>
+      </div>
+    </div>,
+    { ...ogSize, fonts: [...base, { name: "Anton", data: anton, weight: 400 as const }] },
+  );
+}

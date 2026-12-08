@@ -6,6 +6,7 @@ import { links, path, projects, toolbox, ui } from "@/lib/content";
 import type { Lang } from "@/lib/content";
 import { localize } from "@/lib/i18n";
 import { getShot } from "@/lib/shots";
+import { simpleJsonLd } from "@/lib/seo";
 
 /* Versión rápida, como fanzine: sin 3D ni JavaScript de cliente */
 const display = Anton({ weight: "400", subsets: ["latin"], variable: "--z-display" });
@@ -24,7 +25,8 @@ export default function Simple({ lang }: { lang: Lang }) {
   const big = propi.stats[2] ?? propi.stats[0];
 
   return (
-    <main className={`zine ${display.variable} ${mono.variable}`}>
+    <main lang={lang} className={`zine ${display.variable} ${mono.variable}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(simpleJsonLd(lang)).replace(/</g, "\\u003c") }} />
       <ZineMotion />
       <nav className="zNav">
         <a href={localize("/", lang)}>← {es ? "volver al cuarto 3D" : "back to the 3D room"}</a>
@@ -44,9 +46,11 @@ export default function Simple({ lang }: { lang: Lang }) {
           <span className="zMark">{es ? "productos" : "web products"}</span>
           <span>{es ? "web que la" : "people"}</span>
           <span className="zPink">{es ? "gente usa." : "actually use."}</span>
+          {/* para buscadores y lectores de pantalla: quién soy (al final, para no mover los :nth-child del titular) */}
+          <span className="zSr">{es ? " Melissa Solorzano, desarrolladora fullstack en El Salvador." : " Melissa Solorzano, fullstack developer in El Salvador."}</span>
         </h1>
         <figure className="zMe">
-          <img src="/melissa.jpg" alt={es ? "Foto de Melissa" : "Photo of Melissa"} width={360} height={450} fetchPriority="high" />
+          <img src="/melissa.jpg" alt={es ? "Melissa Solorzano, desarrolladora fullstack" : "Melissa Solorzano, fullstack developer"} width={360} height={450} fetchPriority="high" />
           <figcaption>{es ? "← esta soy yo" : "← that's me"}</figcaption>
         </figure>
         <p className="zDeck">{ui.subtitle[lang]} {ui.role[lang]}. {ui.place[lang]}.</p>
@@ -99,7 +103,7 @@ export default function Simple({ lang }: { lang: Lang }) {
             return (
               <li key={p.slug} className={`zAd ${pic ? "pic" : ""} ${i % 5 === 2 ? "inv" : ""}`}>
                 <a href={localize(`/proyectos/${p.slug}`, lang)}>
-                  {pic && <div className="zCut"><Img src={cover.src!} alt="" sizes="(max-width: 700px) 100vw, 40vw" loading="lazy" /></div>}
+                  {pic && <div className="zCut"><Img src={cover.src!} alt={`${p.name}: ${p.line[lang]}`} sizes="(max-width: 700px) 100vw, 40vw" loading="lazy" /></div>}
                   <h3>{p.name}</h3>
                   <p className="zLine">{p.line[lang]}</p>
                   {p.impact && <p className="zHot"><b>{p.impact.value[lang]}</b> {p.impact.text[lang]}</p>}
