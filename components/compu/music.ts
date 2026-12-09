@@ -74,6 +74,11 @@ export function stopMusic() {
 export function playAlbum(a: Album) {
   stopMusic();
   const t = token;
+  /* iOS solo deja sonar si el contexto se reanuda DENTRO del toque (antes de esperar la descarga), y ni así suena con el switch de silencio puesto
+     a menos que la sesión de audio sea "playback" */
+  const nav = navigator as Navigator & { audioSession?: { type: string } };
+  if (nav.audioSession) nav.audioSession.type = "playback";
+  ctx ??= new AudioContext(); ctx.resume().catch(() => {});
   if (!a.src) { pad = synth(a); return; }
   load(a).then((buf) => {
     if (t !== token) return;

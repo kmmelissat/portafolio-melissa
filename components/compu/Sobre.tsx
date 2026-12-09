@@ -5,6 +5,7 @@ import { useLang } from "../Providers";
 import { links } from "@/lib/content";
 import type { Shot } from "@/lib/shots";
 import "./sobre.css";
+import { track } from "@/lib/track";
 import Img from "@/components/Img";
 
 type Ask = [string, string[]];
@@ -112,7 +113,7 @@ export default function Sobre({ portrait }: { portrait: Shot }) {
 
   useEffect(() => { feed.current!.scrollTo({ top: feed.current!.scrollHeight, behavior: "smooth" }); }, [log.length, pending.length]);
 
-  const ask = ([q, answers]: Ask) => { setAsked((a) => [...a, q]); setLog((l) => [...l, { me: true, text: q }]); setPending(answers); };
+  const ask = ([q, answers]: Ask) => { track("pregunta", { q, idioma: lang }); setAsked((a) => [...a, q]); setLog((l) => [...l, { me: true, text: q }]); setPending(answers); };
   // solo se ofrecen las preguntas sin responder; al terminar una categoría se pasa a la siguiente con pendientes
   const open = c.groups.map(([name, asks], i) => ({ i, name, left: asks.filter(([q]) => !asked.includes(q)) })).filter((g) => g.left.length);
   const group = open.find((g) => g.i >= tab) ?? open[0];
@@ -127,7 +128,7 @@ export default function Sobre({ portrait }: { portrait: Shot }) {
       </aside>
 
       <div className="iMain">
-        <button className="iTop" onClick={() => setCard(true)} aria-label={c.card}><span className="iFace">{portrait.src && <Img src={portrait.src} alt="" />}</span><span>Meli ›</span></button>
+        <button className="iTop" onClick={() => { track("tarjeta-meli"); setCard(true); }} aria-label={c.card}><span className="iFace">{portrait.src && <Img src={portrait.src} alt="" />}</span><span>Meli ›</span></button>
         <div className="iFeed" ref={feed} aria-live="polite">
           <small>{c.type} · {c.online}</small>
           {log.map((m, i) => m.text === "foto" && portrait.src

@@ -10,6 +10,7 @@ import { Icon } from "./icons";
 import dynamic from "next/dynamic";
 import type { Shot } from "@/lib/shots";
 import Img from "@/components/Img";
+import { track } from "@/lib/track";
 
 /* cada proyecto se descarga solo al abrirlo */
 const Cine = dynamic(() => import("./Cine"));
@@ -79,7 +80,7 @@ function Project({ slug, media }: { slug: string; media: Media }) {
           <h1 className="words" key={lang} aria-label={p.line[lang]}>{p.line[lang].split(" ").map((w, i) => <span key={i} aria-hidden style={{ "--i": i } as React.CSSProperties}>{w}&nbsp;</span>)}</h1>
           <p><strong>{p.role[lang]} · {p.period[lang]}</strong></p>
           <p>{p.context[lang]}</p>
-          {p.url && <a className="btn" href={p.url} target="_blank" rel="noreferrer">{ui.visit[lang]} ↗</a>}
+          {p.url && <a className="btn" href={p.url} target="_blank" rel="noreferrer" onClick={() => track("proyecto-visita", { slug })}>{ui.visit[lang]} ↗</a>}
         </div>
         {m.shots[0]?.src && <div className="plane"><div><div className="float1"><Pic shot={m.shots[0]} alt={p.name} /></div></div></div>}
       </div>

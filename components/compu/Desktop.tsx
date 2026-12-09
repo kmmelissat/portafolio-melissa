@@ -50,6 +50,7 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
   const show = (id: string) => { setInstant(isWeb(active) && isWeb(id)); setOpen((o) => { const rest = id === "apps" ? o : o.filter((x) => x !== "apps"); return rest.includes(id) ? rest : [...rest, id]; }); setActive(id); };
   const launch = (id: string) => {
     track("abrir", { app: id });
+    if (projects.some((p) => p.slug === id)) track("proyecto", { slug: id, origen: initial === id && open.length === 0 ? "url" : "cuarto" });
     show(id);
     if (isWeb(id)) setPast((p) => (p.list[p.i] === id ? p : { list: [...p.list.slice(0, p.i + 1), id], i: p.i + 1 }));
   };

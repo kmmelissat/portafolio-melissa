@@ -17,6 +17,7 @@ export default function Umami() {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a) return;
       const url = new URL(a.href, location.href);
+      if (a.dataset.proyecto) track("proyecto", { slug: a.dataset.proyecto, origen: "simple" });
       if (url.protocol === "mailto:") return track("salida", { tipo: "correo" });
       if (url.pathname.endsWith(".pdf")) return track("cv", { accion: a.download !== undefined && a.hasAttribute("download") ? "descargar" : "ver" });
       if (url.origin !== location.origin) track("salida", { tipo: "enlace", url: url.hostname + url.pathname });

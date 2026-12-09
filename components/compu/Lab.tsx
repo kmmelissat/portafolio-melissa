@@ -6,6 +6,7 @@ import { SnellGlass, SnellGlassGroup, type Glass } from "snell-glass/react";
 import { useLang } from "../Providers";
 import { localize, stripLang } from "@/lib/i18n";
 import "./lab.css";
+import { track } from "@/lib/track";
 import { Press, Origin, Toasts } from "./Detalles";
 
 import { exps, libs, type Exp, type Scene } from "@/lib/lab";
@@ -550,6 +551,7 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
   const { lang } = useLang(), c = copyPh[lang];
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [k, setK] = useState<number | null>(() => { const i = exps.findIndex((x) => x.id === initial); return i < 0 ? null : i; });
+  useEffect(() => { if (k !== null) track("foto", { id: exps[k].id }); }, [k]);
   /* la URL sigue a la foto abierta: /fotos o /fotos/<experimento> */
   useEffect(() => {
     labRoute.path = k === null ? "/fotos" : `/fotos/${exps[k].id}`;

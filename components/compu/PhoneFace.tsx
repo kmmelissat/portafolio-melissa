@@ -88,8 +88,8 @@ export function paint(x: CanvasRenderingContext2D, a: Assets) {
   x.globalAlpha = 0.5; x.lineWidth = 1; round(x, 336, 21.5, 24, 12, 3.5); x.stroke(); x.globalAlpha = 1; round(x, 338, 23.5, 17, 8, 2); x.fill();
   x.fillStyle = "#050506"; round(x, 135, 11, 120, 34, 17); x.fill();
 
-  /* widgets arriba: música y calendario */
-  music(x, a, 24, 66); calendar(x, now, 202, 66);
+  /* widget de música 2x2; 4 apps suben a su lado (cuadrícula de 4 columnas, filas de 102, como el .home del celular) */
+  music(x, a, 27, 60);
 
   /* apps: 4 columnas */
   const label = (t: string, cx: number, cy: number) => { x.save(); x.shadowColor = "#000a"; x.shadowBlur = 6; x.shadowOffsetY = 1; x.fillStyle = "#fff"; x.textAlign = "center"; x.font = `600 12px ${font}`; x.fillText(t, cx, cy); x.restore(); };
@@ -98,7 +98,10 @@ export function paint(x: CanvasRenderingContext2D, a: Assets) {
     if (a.icons[id]) x.drawImage(a.icons[id], cx - 30, cy, 60, 60); else { x.fillStyle = "#ffffff55"; round(x, cx - 30, cy, 60, 60, 14); x.fill(); }
     x.restore();
   };
-  ids.forEach((id, i) => { const cx = 15 + (i % 4 + 0.5) * 90, cy = 256 + Math.floor(i / 4) * 98.5; tile(id, cx, cy); label(names[id], cx, cy + 60 + 5 + 7); });
+  ids.forEach((id, i) => {
+    const j = i - 4, col = i < 4 ? 2 + (i % 2) : j % 4, row = i < 4 ? Math.floor(i / 2) : 2 + Math.floor(j / 4);
+    const cx = 24 + (col + 0.5) * 85.5, cy = 60 + row * 102; tile(id, cx, cy); label(names[id], cx, cy + 60 + 5 + 7);
+  });
 
   /* dock */
   x.fillStyle = "#ffffff38"; round(x, 14, 722, 362, 82, 32); x.fill(); x.strokeStyle = "#ffffff73"; x.lineWidth = 0.5; x.stroke();

@@ -114,7 +114,7 @@ export default function Simple({ lang }: { lang: Lang }) {
             const cover = { src }, pic = !!src;
             return (
               <li key={p.slug} className={`zAd ${pic ? "pic" : ""} ${i % 5 === 2 ? "inv" : ""}`}>
-                <a href={localize(`/proyectos/${p.slug}`, lang)}>
+                <a href={localize(`/proyectos/${p.slug}`, lang)} data-proyecto={p.slug}>
                   {pic && <div className="zCut"><Img src={cover.src!} alt={`${p.name}: ${p.line[lang]}`} sizes="(max-width: 700px) 100vw, 40vw" loading="lazy" /></div>}
                   <h3>{p.name}</h3>
                   <p className="zLine">{p.line[lang]}</p>

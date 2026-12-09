@@ -1,6 +1,7 @@
 "use client";
 /* Experiencia: app Notas. Herramientas: íconos con física que se pueden lanzar */
 import { useEffect, useState } from "react";
+import { track } from "@/lib/track";
 import { useLang } from "../Providers";
 import { ui, path, toolbox, projects, pia } from "@/lib/content";
 import { Icon } from "./icons";
@@ -41,8 +42,8 @@ export default function Experience({ go }: { go: (id: string) => void }) {
   const [id, setId] = useState<string>(path[0].id);
   const job = path.find((p) => p.id === id);
   const group = toolbox.find((g) => g.name.es === id);
-  const pick = (f: Folder) => { setFolder(f); setId(f === "cv" ? path[0].id : toolbox[0].name.es); };
-  const open = (x: string) => { setId(x); };
+  const pick = (f: Folder) => { track("experiencia", { carpeta: f }); setFolder(f); setId(f === "cv" ? path[0].id : toolbox[0].name.es); };
+  const open = (x: string) => { track("experiencia", { item: x }); setId(x); };
 
   const work = path.filter((p) => p.project), study = path.filter((p) => !p.project);
   const Item = ({ k, title, date, text }: { k: string; title: string; date: string; text: string }) => (
@@ -122,7 +123,7 @@ function JobNote({ job, go }: { job: (typeof path)[number]; go: (id: string) => 
       </>}
 
       {job.stack.length > 0 && <><h2>Stack</h2><p className="nTags">{job.stack.map((s) => <span key={s}>#{s.replace(/[^\w]/g, "")}</span>)}</p></>}
-      {job.project && <button className="nLink" onClick={() => go(job.project!)}>{ui.openCase[lang]} →</button>}
+      {job.project && <button className="nLink" onClick={() => { track("proyecto-desde-experiencia", { slug: job.project! }); go(job.project!); }}>{ui.openCase[lang]} →</button>}
     </article>
   );
 }
