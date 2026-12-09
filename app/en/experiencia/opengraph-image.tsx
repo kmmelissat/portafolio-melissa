@@ -1,5 +1,5 @@
-import { cvOg } from "../../og-pages";
-import { ogSize } from "../../og";
+import { cvOg } from "@/app/og-pages";
+import { ogSize } from "@/app/og";
 
 export const alt = "Melissa Solorzano's experience";
 export const size = ogSize;

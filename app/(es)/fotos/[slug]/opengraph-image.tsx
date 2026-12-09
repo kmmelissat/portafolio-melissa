@@ -1,5 +1,5 @@
-import { photosOg } from "../../og-pages";
-import { ogSize } from "../../og";
+import { photosOg } from "@/app/og-pages";
+import { ogSize } from "@/app/og";
 
 export const alt = "Experimento de vidrio líquido";
 export const size = ogSize;

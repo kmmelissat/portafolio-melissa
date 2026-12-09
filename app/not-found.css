@@ -1,0 +1,49 @@
+/* 404: ventana de Finder que no encuentra el archivo. Sin 3D ni React en el cliente: carga al instante */
+@font-face{font-family:Mona;src:url(/compu/fonts/MonaSans-Regular.otf) format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:Mona;src:url(/compu/fonts/MonaSans-SemiBold.otf) format("opentype");font-weight:600;font-display:swap}
+@font-face{font-family:Mona;src:url(/compu/fonts/MonaSans-Bold.otf) format("opentype");font-weight:700;font-display:swap}
+
+:root{--ink:#1c1c1e;--muted:#6e6e73;--pink:#fb9d9c;--hot:#e8548c}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:light}
+body{min-height:100svh;display:grid;place-items:center;padding:24px 16px;font-family:Mona,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);
+  background:linear-gradient(135deg,#ffe2cf 0%,#fb9d9c 55%,#c9b6ff 100%);overflow-x:hidden}
+
+/* el idioma lo elige el script según la URL; sin JS se ve español */
+html:not([lang="en"]) [lang="en"],html[lang="en"] [data-es]{display:none!important}
+
+.nf{position:relative;width:min(560px,100%)}
+.nfWin{position:relative;z-index:1;border-radius:22px;overflow:hidden;background:#fffffff2;border:1px solid #fff;box-shadow:0 40px 80px -24px #0006;
+  animation:nfIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.nfBar{display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;background:#f2f0f3;border-bottom:1px solid #0000000f;font-size:14px;color:#8a8790}
+.nfBar i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.nfBar i+i{background:#febc2e}.nfBar i+i+i{background:#28c840}
+.nfBar span{margin-left:10px}
+.nfBody{padding:36px 36px 32px;text-align:center}
+
+/* carpeta con signo de pregunta que se mueve como buscando */
+.nfIcon{width:112px;height:88px;margin:0 auto 18px;animation:nfLook 3.2s ease-in-out infinite}
+.nfCode{font-size:clamp(64px,16vw,104px);font-weight:700;letter-spacing:-.04em;line-height:.9;
+  background:linear-gradient(90deg,var(--hot),#a77bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nfBody h1{font-size:clamp(22px,4.6vw,28px);font-weight:700;letter-spacing:-.02em;margin-top:10px}
+.nfBody p{color:var(--muted);font-size:16px;line-height:1.5;margin-top:8px}
+.nfPath{display:inline-block;max-width:100%;margin-top:14px;padding:6px 12px;border-radius:10px;background:#f2f0f3;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.nfPath:empty{display:none}
+
+.nfActions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
+.nfActions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;font-size:15px;font-weight:600;
+  text-decoration:none;color:var(--ink);background:#f2f0f3;transition:transform .2s,background .2s}
+.nfActions a:first-child{background:var(--ink);color:#fff}
+.nfActions a:hover{background:#e7e4ea}.nfActions a:first-child:hover{background:#000}
+.nfActions a:active{transform:scale(.97)}
+.nfActions a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+
+/* papeles que se cayeron detrás de la ventana */
+.nfPaper{position:absolute;z-index:0;width:86px;height:108px;border-radius:6px;background:#fff;box-shadow:0 16px 30px -12px #0004}
+.nfPaper::before{content:"";position:absolute;inset:18px 14px auto;height:44px;background:repeating-linear-gradient(#e6e2e8 0 4px,transparent 4px 11px)}
+.nfPaper.a{left:-46px;top:40px;rotate:-14deg}.nfPaper.b{right:-40px;bottom:30px;rotate:11deg}
+
+@keyframes nfIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
+@keyframes nfLook{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}50%{transform:translateY(-4px)}75%{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.nfWin,.nfIcon{animation:none}}
+@media(max-width:480px){.nfBody{padding:28px 20px 24px}.nfPaper{display:none}.nfActions a{flex:1 1 100%}}

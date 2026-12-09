@@ -1,4 +1,4 @@
-import { ogAlt, ogImage, ogSize } from "../og";
+import { ogAlt, ogImage, ogSize } from "@/app/og";
 
 export const alt = ogAlt.en;
 export const size = ogSize;

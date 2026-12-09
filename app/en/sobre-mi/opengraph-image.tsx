@@ -1,5 +1,5 @@
-import { aboutOg } from "../../og-pages";
-import { ogSize } from "../../og";
+import { aboutOg } from "@/app/og-pages";
+import { ogSize } from "@/app/og";
 
 export const alt = "About Melissa Solorzano";
 export const size = ogSize;

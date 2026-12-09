@@ -1,4 +1,4 @@
-import { projectOg, projectOgSize } from "../../../og-project";
+import { projectOg, projectOgSize } from "@/app/og-project";
 
 export const size = projectOgSize;
 export const contentType = "image/png";

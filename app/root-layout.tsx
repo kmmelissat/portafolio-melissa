@@ -7,10 +7,14 @@ import Umami from "@/components/Umami";
 import Providers from "@/components/Providers";
 import { links } from "@/lib/content";
 import { site, siteUrl } from "@/lib/site";
+import type { Lang } from "@/lib/content";
+import { pageMeta } from "@/lib/seo";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 
-export const metadata: Metadata = {
+/* Hay dos layouts raíz, (es)/layout.tsx y en/layout.tsx, para que <html lang> salga bien desde el servidor.
+   Los dos usan esto; cambiar de idioma con el botón no navega (history.replaceState), así que el cuarto 3D no se recarga. */
+const base: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: site.title, template: `%s | ${site.name}` },
   description: site.description,
@@ -45,9 +49,21 @@ const jsonLd = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const rootMetadata = (lang: Lang): Metadata => {
+  if (lang === "es") return base;
+  const home = pageMeta("/", "en"), title = home.title as { absolute: string }, description = home.description!;
+  return {
+    ...base,
+    title: { default: title.absolute, template: `%s | ${site.name}` },
+    description,
+    openGraph: { ...base.openGraph, url: "/en", title: title.absolute, description, locale: "en_US", alternateLocale: ["es_SV"] },
+    twitter: { ...base.twitter, title: title.absolute, description },
+  };
+};
+
+export default function RootLayout({ children, lang }: { children: React.ReactNode; lang: Lang }) {
   return (
-    <html lang="es" className={geist.variable}>
+    <html lang={lang} className={geist.variable}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <Providers>{children}</Providers>
