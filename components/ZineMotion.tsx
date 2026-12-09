@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { track } from "@/lib/track";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -12,6 +13,14 @@ export default function ZineMotion() {
     const root = document.querySelector<HTMLElement>(".zine");
     if (!root) return;
     const mm = gsap.matchMedia();
+
+    /* analítica: hasta dónde baja la gente (una vez por sección) */
+    const seen = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      track("simple-llego", { a: (e.target as HTMLElement).dataset.track! });
+      seen.unobserve(e.target);
+    }), { threshold: 0.3 });
+    root.querySelectorAll<HTMLElement>("[data-track]").forEach((el) => seen.observe(el));
     let ready = false;
 
     document.fonts.ready.then(() => {
@@ -29,7 +38,7 @@ export default function ZineMotion() {
         const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
         intro
           .from(q(".zMast > *"), { yPercent: -120, opacity: 0, duration: .8, stagger: .08 })
-          .fromTo(q(".zLogo"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.4, ease: "power2.inOut" }, .1)
+          // el logo no se anima: es el elemento LCP y ocultarlo retrasaba la carga medida ~2 s
           .from(head.chars, { yPercent: 110, rotate: () => gsap.utils.random(-25, 25), duration: 1, stagger: { each: .025, from: "start" } }, .45)
           .from(q(".zMark"), { "--mark": 0, duration: .7, ease: "power3.inOut" }, 1.15)
           .from(q(".zMe"), { y: -window.innerHeight, rotate: -35, duration: 1.6, ease: "elastic.out(1, .55)" }, .7)
@@ -114,8 +123,11 @@ export default function ZineMotion() {
         q(".zClass .zUnder path").forEach((p: Element) =>
           gsap.fromTo(p, { strokeDashoffset: 700 }, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut", scrollTrigger: { trigger: p, start: "top 85%" } }));
 
-        /* herramientas: una cinta que avanza con el scroll */
-        gsap.fromTo(q(".zTools"), { xPercent: 6 }, { xPercent: -6, ease: "none", scrollTrigger: { trigger: q(".zTools")[0], start: "top bottom", end: "bottom top", scrub: true } });
+        /* herramientas */
+        // stickers: se pegan de golpe, uno tras otro, y la cinta se estira
+        q(".zPack").forEach((b: HTMLElement) => gsap.timeline({ scrollTrigger: { trigger: b, start: "top 88%" } })
+          .from(b.querySelector(".zTape"), { scaleX: 0, transformOrigin: "left", duration: .5, ease: "power3.out" })
+          .from(b.querySelectorAll(".zSticker"), { scale: 1.8, opacity: 0, y: -20, duration: .35, ease: "power4.in", stagger: .045 }, .15));
 
         /* ---------- Contraportada ---------- */
         gsap.from(q(".zBack"), { yPercent: 18, rotate: -2, ease: "none", scrollTrigger: { trigger: q(".zBack")[0], start: "top bottom", end: "top 40%", scrub: true } });
@@ -129,7 +141,7 @@ export default function ZineMotion() {
       });
     });
 
-    return () => { ready = true; mm.revert(); root.classList.remove("go"); };
+    return () => { ready = true; seen.disconnect(); mm.revert(); root.classList.remove("go"); };
   }, []);
   return null;
 }
