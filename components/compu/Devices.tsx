@@ -1,5 +1,6 @@
 "use client";
-import { Html, RoundedBox } from "@react-three/drei";
+import { Html } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -31,11 +32,13 @@ function Slab({ w, d, t, r, children, position }: { w: number; d: number; t: num
 
 const font = "-apple-system, 'SF Pro Display', sans-serif";
 
-export function MacBook({ progress }: { progress: React.RefObject<number> }) {
+/* closed: en el celular la laptop nunca se abre, así que su pantalla, teclado y vidrio no se ven: ni se dibujan ni se montan */
+export function MacBook({ progress, closed = false }: { progress: React.RefObject<number>; closed?: boolean }) {
   const lid = useRef<THREE.Group>(null), placed = useRef(false);
-  const screen = useCanvas(1600, 1036, (x) => { x.fillStyle = "#7d6aa8"; x.fillRect(0, 0, 1600, 1036); });
+  const screen = useCanvas(closed ? 4 : 1600, closed ? 4 : 1036, (x) => { x.fillStyle = "#7d6aa8"; x.fillRect(0, 0, 1600, 1036); });
   // el escritorio de la laptop, igual que el que aparece al abrirla (fondo, widgets, apps y dock)
   useEffect(() => {
+    if (closed) return;
     let alive = true;
     Promise.all([loadAssets(), document.fonts.ready]).then(([a]) => {
       if (!alive) return;
@@ -148,10 +151,10 @@ export function MacBook({ progress }: { progress: React.RefObject<number> }) {
     });
     return out;
   }, []);
-  const keyboard = useCanvas(1300, 520, (x) => {
+  const keyboard = useCanvas(closed ? 4 : 1300, closed ? 4 : 520, (x) => {
     x.fillStyle = "#0b0b0d"; x.beginPath(); x.roundRect(0, 0, 1300, 520, 18); x.fill();
   });
-  const legends = useCanvas(1300, 520, (x) => {
+  const legends = useCanvas(closed ? 4 : 1300, closed ? 4 : 520, (x) => {
     x.fillStyle = "#e8e8ec"; x.textAlign = "center"; x.textBaseline = "middle";
     keys.forEach((k) => { x.font = `${k.small ? 17 : 27}px ${font}`; x.fillText(k.k, k.x + k.w / 2, k.y + k.h / 2); });
   });
@@ -159,6 +162,7 @@ export function MacBook({ progress }: { progress: React.RefObject<number> }) {
   const keyMesh = useRef<THREE.InstancedMesh>(null);
   const keyGeo = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 2, 0.18), []);
   useEffect(() => {
+    if (!keyMesh.current) return;
     const m = new THREE.Matrix4();
     keys.forEach((k, i) => {
       const cx = ((k.x + k.w / 2) / 1300 - 0.5) * KW, cz = KZ + ((k.y + k.h / 2) / 520 - 0.5) * KD;
@@ -193,18 +197,22 @@ export function MacBook({ progress }: { progress: React.RefObject<number> }) {
       <mesh position={[0, 0.1215, 1.075]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.45, 0.04]} /><meshStandardMaterial color="#c4c5ca" roughness={0.5} metalness={0.6} /></mesh>
       {/* bisagra */}
       <mesh position={[0, 0.135, -1.06]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.05, 0.05, 2.6, 32]} /><Metal c="#2b2b2f" r={0.45} m={0.6} /></mesh>
+      {!closed && <>
       <mesh position={[0, 0.123, -0.37]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[2.85, 1.14]} /><meshStandardMaterial map={keyboard} roughness={0.8} /></mesh>
       <instancedMesh ref={keyMesh} args={[keyGeo, undefined, keys.length]}><meshStandardMaterial color="#232327" roughness={0.6} /></instancedMesh>
       <mesh position={[0, 0.123 + KEY_H + 0.0005, KZ]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[KW, KD]} /><meshBasicMaterial map={legends} transparent toneMapped={false} depthWrite={false} /></mesh>
       {[-1.51, 1.51].map((a) => <mesh key={a} position={[a, 0.123, -0.37]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.085, 1.05]} /><meshStandardMaterial map={grille} roughness={0.7} /></mesh>)}
       <Slab w={1.34} d={0.76} t={0.006} r={0.05} position={[0, 0.123, 0.65]}><Metal c="#d3d4d9" r={0.18} /></Slab>
+      </>}
       <group ref={lid} position={[0, 0.185, -1.1]}>
         <Slab w={3.2} d={2.2} t={0.07} r={0.13} position={[0, 0, 1.1]}><Metal c={alu} rm={brushed} r={1} /></Slab>
         <Slab w={3.13} d={2.13} t={0.006} r={0.11} position={[0, -0.036, 1.1]}><meshBasicMaterial color="#050506" /></Slab>
+        {!closed && <>
         <mesh position={[0, -0.046, 1.1]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[3, 1.94]} /><meshBasicMaterial map={screen} toneMapped={false} /></mesh>
         {/* vidrio: refleja el entorno encima de la imagen */}
         <mesh position={[0, -0.0465, 1.1]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[3, 1.94]} /><meshPhysicalMaterial color="#000" transparent opacity={0.12} roughness={0.04} clearcoat={1} envMapIntensity={3} depthWrite={false} /></mesh>
         <mesh position={[0, -0.048, 2.035]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[0.3, 0.07]} /><meshBasicMaterial color="#050506" /></mesh>
+        </>}
         {/* pegatinas: debajo del logo y sin escribir profundidad, para no pelear con él */}
         <mesh position={[0, 0.0365, 1.1]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[3, 2.06]} /><meshStandardMaterial map={stickers} transparent roughness={0.35} depthWrite={false} /></mesh>
         <mesh position={[0, 0.037, 1.1]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.55, 0.55]} /><meshBasicMaterial map={logo} transparent toneMapped={false} /></mesh>

@@ -1,19 +1,20 @@
 "use client";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, PerformanceMonitor, RoundedBox, useProgress } from "@react-three/drei";
-import { DepthOfField, EffectComposer, N8AO, Vignette, Bloom } from "@react-three/postprocessing";
+import { Environment, Lightformer, PerformanceMonitor, useProgress } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import Room, { useCanvas, grain } from "./Room";
 import { frame, celFrame, PHONE } from "./frame";
 import Plant from "./Plant";
 import Decor from "./Decor";
 import DeskBits from "./DeskBits";
 import { IPhone, Lipstick, MacBook, Turntable } from "./Devices";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { usePlayer } from "./music";
 import { DEBUG, log, mark, warn } from "./debug";
 
 type P = { progress: React.RefObject<number>; onInside: (v: boolean) => void; cel: React.RefObject<boolean> };
+const Effects = lazy(() => import("./Effects"));
 const { lerp, damp, smootherstep } = THREE.MathUtils;
 const FADE = 1.0; // segundos en que la foto se funde con la escena, con la cámara quieta (igual que .cScene en el CSS)
 const INTRO = 1.4; // acercamiento de entrada, después del fundido
@@ -53,12 +54,21 @@ function Rig({ progress, onInside, start, cel }: P & { start: React.RefObject<nu
   return null;
 }
 
-function Shadows({ children }: { children: React.ReactNode }) {
+function Shadows({ children, stage }: { children: React.ReactNode; stage: number }) {
   const g = useRef<THREE.Group>(null);
-  useEffect(() => { g.current!.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const lit = !(m.material as THREE.Material & { isMeshBasicMaterial?: boolean }).isMeshBasicMaterial; m.castShadow = lit; m.receiveShadow = lit; }); }, []);
+  useEffect(() => { g.current!.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const lit = !(m.material as THREE.Material & { isMeshBasicMaterial?: boolean }).isMeshBasicMaterial; m.castShadow = lit; m.receiveShadow = lit; }); }, [stage]); // cada tanda nueva de objetos
   return <group ref={g}>{children}</group>;
 }
 
+
+/* monta la escena por tandas, una por tarea: React renderiza de golpe todo lo que se monta junto (~300 ms en un teléfono lento)
+   y congela la barra de carga, el scroll y los toques. Entre tanda y tanda el hilo principal respira */
+const STAGES = 3;
+function Stages({ children }: { children: (stage: number) => React.ReactNode }) {
+  const [n, set] = useState(1);
+  useEffect(() => { mark(`tanda ${n} montada`); if (n >= STAGES) return; const t = setTimeout(() => set(n + 1), 0); return () => clearTimeout(t); }, [n]);
+  return <>{children(n)}</>;
+}
 
 /* lámpara de mesa: base de cerámica tipo jarrón, cuello dorado y pantalla plisada que se ilumina por dentro. Clic = luces */
 const lathe = (p: number[][], n = 64) => new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), n);
@@ -257,29 +267,28 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
       {DEBUG && <Fps q={q} />}
       <PerformanceMonitor bounds={() => [20, 60]} onDecline={lower} flipflops={3} onFallback={() => { warn("fps siguen bajos: sin efectos"); setQ(0); }} />
       <Rig progress={progress} onInside={onInside} start={start} cel={cel} />
-      <Suspense fallback={null}><Ready onReady={onReady} start={start} /><Shadows>
+      <Suspense fallback={null}><Ready onReady={onReady} start={start} /><Stages>{(stage) => <><Shadows stage={stage}>
         <Room lights={lights} onLights={toggleLights} />
-        <MacBook progress={phone ? shut : lid} />
-        <Turntable playing={playing} album={album} onToggle={toggle} onNext={next} onPrev={prev} />
-        <IPhone onOpen={phone ? undefined : onPhone} label={phoneLabel} />
-        <Lipstick />
-        <Plant />
-        <Desk />
-        <DeskBits />
-        <Decor />
-      </Shadows><StaticShadows progress={progress} deps={[lights, phone]} /><Warmup onDone={warm} /></Suspense>
+        {stage >= 2 && <>
+          <MacBook progress={phone ? shut : lid} closed={phone} />
+          <Turntable playing={playing} album={album} onToggle={toggle} onNext={next} onPrev={prev} />
+          <IPhone onOpen={phone ? undefined : onPhone} label={phoneLabel} />
+          <Lipstick />
+        </>}
+        {stage >= 3 && <>
+          <Plant />
+          <Desk />
+          <DeskBits />
+          <Decor />
+        </>}
+      </Shadows><StaticShadows progress={progress} deps={[lights, phone]} />{stage >= STAGES && <Warmup onDone={warm} />}</>}</Stages></Suspense>
       <Environment resolution={lite ? 128 : 256}>
         <color attach="background" args={["#7d6068"]} />
         <Lightformer intensity={4} color="#fff0e0" position={[-6, 3, 1]} scale={[4, 5, 1]} />
         <Lightformer intensity={1.8} position={[0, 6, 2]} scale={[9, 2, 1]} />
         <Lightformer intensity={1.2} color="#ffd0e4" position={[6, 1, 3]} scale={[1, 6, 1]} />
       </Environment>
-      {!lite && q > 0 && <EffectComposer multisampling={q === 2 ? 2 : 0}>
-        {q === 2 ? <N8AO aoRadius={0.6} intensity={2.2} distanceFalloff={0.8} color="#4a1830" /> : <></>}
-        {q === 2 ? <DepthOfField target={[0, 1, -0.7]} worldFocusRange={4.5} bokehScale={2.6} /> : <></>}
-        <Bloom mipmapBlur intensity={0.5} luminanceThreshold={1.1} />
-        <Vignette offset={0.25} darkness={0.5} />
-      </EffectComposer>}
+      {!lite && q > 0 && <Suspense fallback={null}><Effects q={q} /></Suspense>}
     </Canvas>
   );
 }

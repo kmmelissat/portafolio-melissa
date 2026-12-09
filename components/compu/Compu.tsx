@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Desktop from "./Desktop";
 import SafeScene from "./SafeScene";
-import { bootMusic } from "./music";
+import { ALBUMS, bootMusic } from "./music";
 import { TurntableTip } from "./Player";
 import { useLang } from "../Providers";
 import { frame, celFrame } from "./frame";
@@ -18,6 +18,8 @@ import "./compu.css";
 /* el código del 3D empieza a bajar en cuanto llega este archivo, sin esperar a que React monte la página */
 const loadScene = () => import("./Scene");
 if (typeof window !== "undefined") { watch(); mark("descargando código 3D"); loadScene().then(() => mark("código 3D descargado"), (e) => warn("no bajó el código 3D", e)); }
+/* las portadas del tocadiscos se piden ya, junto con el código 3D: antes empezaban a bajar hasta montar la escena, en serie detrás del código */
+if (typeof window !== "undefined") ALBUMS.forEach((a) => { if (a.img) fetch(a.img).catch(() => {}); });
 const Scene = dynamic(loadScene, { ssr: false });
 
 export default function Compu({ media, initial, photo }: { media: Media; initial?: string; photo?: string }) {

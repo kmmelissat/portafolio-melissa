@@ -1,6 +1,6 @@
 "use client";
 import { timed } from "./debug";
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import { useMemo } from "react";
 import * as THREE from "three";
 

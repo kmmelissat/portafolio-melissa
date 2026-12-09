@@ -29,7 +29,10 @@ async function icon(id: string) {
   return load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
 }
 
-export async function loadAssets(): Promise<Assets> {
+/* la laptop y el iPhone piden lo mismo: se procesa una sola vez */
+let assets: Promise<Assets> | undefined;
+export const loadAssets = () => (assets ??= loadAll());
+async function loadAll(): Promise<Assets> {
   const all = [...ids, ...dock, ...extra];
   const [wall, lover, ...imgs] = await Promise.all([load(wallpaper).catch(() => undefined), load("/compu/lover.jpg").catch(() => undefined), ...all.map((id) => icon(id).catch(() => undefined))]);
   const icons: Assets["icons"] = {};
