@@ -2,11 +2,13 @@ body:has(.compu){background:#fff1f6}
 body:has(.compu) .dock,body:has(.compu)>footer{display:none}
 html:has(.compu){color-scheme:light}
 .compu{height:420vh;position:relative;z-index:60;background:#fff1f6;color:#3a1830}
-.cStage{position:sticky;top:0;height:100svh;overflow:hidden;background:#f6cdd6;--p:0}
-.cScene,.cIntro{position:absolute;inset:0}
+.cStage{position:sticky;top:0;height:100svh;height:100dvh;overflow:hidden;background:#f6cdd6;--p:0}/* dvh: sigue a la barra de Safari al hacer scroll; con svh quedaba una franja vacía abajo cuando la barra se esconde */
+.cIntro{position:absolute;inset:0}
+/* el cuarto (canvas y foto) mide siempre lo máximo (lvh) y el escenario lo recorta: así el canvas no cambia de tamaño con la barra, que sería redibujar el 3D en pleno scroll */
+.cScene{position:absolute;inset:0 0 auto;height:100vh;height:100lvh}
 /* sin 3D: directo al escritorio, a pantalla completa */
-.compu.flat{height:100svh}.compu.flat .os{width:100%;height:100%}.cIntro[hidden]{display:none}
-.cPoster{position:absolute;inset:0;opacity:calc(1 - var(--p)*30)}/* la cámara fija el ángulo vertical: en horizontal la foto se ajusta por alto para calzar con la escena */
+.compu.flat{height:100svh}.compu.flat .cStage{height:100svh}.compu.flat .os{width:100%;height:100%}.cIntro[hidden]{display:none}
+.cPoster{position:absolute;inset:0 0 auto;height:100vh;height:100lvh;opacity:calc(1 - var(--p)*30)}/* la cámara fija el ángulo vertical: en horizontal la foto se ajusta por alto para calzar con la escena */
 .cPoster{display:flex;justify-content:center;overflow:hidden}.cPoster img{flex:none;height:100%;width:auto;max-width:none}
 @media(orientation:portrait){.cPoster img{width:100%;object-fit:cover}}
 .cScene{opacity:0;transition:opacity 1s ease-in-out}.cScene.ready{opacity:1}

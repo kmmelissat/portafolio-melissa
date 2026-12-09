@@ -3,14 +3,43 @@
 
 export const DEBUG = typeof window !== "undefined" && (new URLSearchParams(location.search).has("debug") || localStorage.getItem("debug") === "1");
 
+/* panel en pantalla: en el celular no hay consola a la mano, así que los logs también se dibujan encima de la página.
+   No bloquea los toques (solo el botón "copiar"), y se puede pegar el texto completo para analizarlo */
+const lines: string[] = [];
+let panel: HTMLPreElement | null = null;
+const text = (args: unknown[]) => args.map((a) => { if (typeof a === "string") return a; try { return JSON.stringify(a); } catch { return String(a); } }).join(" ");
+function show(line: string, bad: boolean) {
+  lines.push(line);
+  if (typeof document === "undefined" || !document.body) return;
+  if (!panel) {
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483647;pointer-events:none;font:10px/1.35 ui-monospace,Menlo,monospace";
+    panel = document.createElement("pre");
+    panel.style.cssText = "margin:0;max-height:38vh;overflow:hidden;padding:6px 8px;background:rgba(0,0,0,.72);color:#fff;white-space:pre-wrap;word-break:break-word";
+    const btn = document.createElement("button");
+    btn.textContent = "copiar logs";
+    btn.style.cssText = "pointer-events:auto;position:absolute;right:6px;top:-26px;padding:4px 10px;border:0;border-radius:8px;background:#d9729d;color:#fff;font:600 11px system-ui";
+    btn.onclick = () => { const all = lines.join("\n"); (navigator.clipboard?.writeText(all) ?? Promise.reject()).then(() => { btn.textContent = "¡copiado!"; }, () => { const t = document.createElement("textarea"); t.value = all; document.body.append(t); t.select(); try { document.execCommand("copy"); btn.textContent = "¡copiado!"; } catch { btn.textContent = "no se pudo"; } t.remove(); }); setTimeout(() => { btn.textContent = "copiar logs"; }, 1500); };
+    box.append(btn, panel); document.body.append(box);
+  }
+  const row = document.createElement("div"); row.textContent = line; if (bad) row.style.color = "#ffd166";
+  panel.append(row);
+  while (panel.childElementCount > 40) panel.firstElementChild!.remove(); // el panel solo muestra lo último; "copiar" lleva todo
+  panel.scrollTop = panel.scrollHeight;
+}
+
 export function log(...args: unknown[]) {
   if (!DEBUG) return;
-  console.log(`%c[compu ${performance.now().toFixed(0)}ms]`, "color:#d9729d;font-weight:bold", ...args);
+  const t = `[compu ${performance.now().toFixed(0)}ms]`;
+  console.log(`%c${t}`, "color:#d9729d;font-weight:bold", ...args);
+  show(`${t} ${text(args)}`, false);
 }
 
 export function warn(...args: unknown[]) {
   if (!DEBUG) return;
-  console.warn(`[compu ${performance.now().toFixed(0)}ms]`, ...args);
+  const t = `[compu ${performance.now().toFixed(0)}ms]`;
+  console.warn(t, ...args);
+  show(`${t} ⚠ ${text(args)}`, true);
 }
 
 /* fase con nombre: log + marca en el panel Performance */

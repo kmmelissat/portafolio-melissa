@@ -153,7 +153,7 @@ function Pouf() {
   );
 }
 
-export default function Decor() {
+export default function Decor({ plant = true }: { plant?: boolean }) {
   // la planta grande del rincón reutiliza la de la mesa, escalada y movida al piso
   const s = 2.2, at: [number, number, number] = [-7.9, -3.52, 1.4];
   return (
@@ -164,7 +164,7 @@ export default function Decor() {
       <Poster at={[-7.45, 1.7, -4.43]} rot={[0, 0, 0.03]} size={[1.35, 1.9]} draw={drawOneD} img="/compu/posters/one-direction.jpg" />
       <Poster at={[-8.97, 2.1, 1.7]} rot={[0, Math.PI / 2, -0.025]} size={[1.4, 1.95]} draw={drawAvatar} img="/compu/posters/avatar-logo.png" />
       <Pouf />
-      <group position={at} scale={s}><Plant at={[0, 0, 0]} /></group>
+      {plant && <group position={at} scale={s}><Plant at={[0, 0, 0]} /></group>}
     </group>
   );
 }

@@ -276,10 +276,11 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
           <Lipstick />
         </>}
         {stage >= 3 && <>
-          <Plant />
+          {/* en el celular sin plantas: son lo que más geometría cuesta (53 mil triángulos la del escritorio) y no se ven al mirar el iPhone */}
+          {!phone && <Plant />}
           <Desk />
           <DeskBits />
-          <Decor />
+          <Decor plant={!phone} />
         </>}
       </Shadows><StaticShadows progress={progress} deps={[lights, phone]} />{stage >= STAGES && <Warmup onDone={warm} />}</>}</Stages></Suspense>
       <Environment resolution={lite ? 128 : 256}>
