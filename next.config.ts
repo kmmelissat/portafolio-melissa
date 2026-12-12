@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  images: { formats: ["image/avif", "image/webp"] },
+  // sin optimizador de Vercel: el plan Hobby tiene cuota mensual de transformaciones y, al agotarla, las imágenes salen rotas (402).
+  // Las imágenes de /public ya van recomprimidas y se sirven directo.
+  images: { unoptimized: true },
   // dos layouts raíz (es/en) → 404 global propio: app/global-not-found.tsx
   experimental: { globalNotFound: true },
   // los archivos de /public/compu no llevan hash en el nombre: por defecto el navegador los revalida en cada visita (un viaje de red por archivo).
