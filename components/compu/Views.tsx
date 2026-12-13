@@ -24,6 +24,8 @@ const CiCd = dynamic(() => import("./CiCd"));
 const Planify = dynamic(() => import("./Planify"));
 const Source = dynamic(() => import("./Source"));
 const Espino = dynamic(() => import("./Espino"));
+const Britcham = dynamic(() => import("./Britcham"));
+const Tarraula = dynamic(() => import("./Tarraula"));
 const CineBoxful = dynamic(() => import("./CineBoxful"));
 const CineLogi = dynamic(() => import("./CineLogi"));
 const CineCampero = dynamic(() => import("./CineCampero"));
@@ -89,7 +91,7 @@ function Project({ slug, media }: { slug: string; media: Media }) {
         <dl className="facts1">{s.facts.filter((f) => f.value).map((f) => <div key={f.label.es}><dt>{f.label[lang]}</dt><dd>{f.value![lang]}</dd></div>)}</dl>
         <Tour title={s.tourTitle[lang]} name={p.name} steps={s.steps} shots={m.steps} />
         {s.note && <p className="note1">{s.note[lang]}</p>}
-      </> : <section className="block">
+      </> : <section className="cBlock">
         {p.did.length > 0 && <><h2>{ui.did[lang]}</h2><ul>{p.did.map((d) => <li key={d.es}>{d[lang]}</li>)}</ul></>}
         {p.decisions.length > 0 && <><h2>{ui.decisions[lang]}</h2><ul>{p.decisions.map((d) => <li key={d.es}>{d[lang]}</li>)}</ul></>}
         {p.detail && <p>{p.detail[lang]}</p>}
@@ -125,6 +127,8 @@ export default function View({ id, media, go }: { id: string; media: Media; go: 
   if (id === "logitrack") return <CineLogi />;
   if (id === "pollo-campero") return <CineCampero />;
   if (id === "espino") return <Espino />;
+  if (id === "britcham") return <Britcham />;
+  if (id === "tarraula") return <Tarraula />;
   const soon = pending.find((x) => x.slug === id);
   if (soon) return <Pending id={id} name={soon.name} />;
   return <Project slug={id} media={media} />;

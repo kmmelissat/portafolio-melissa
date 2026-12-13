@@ -7,7 +7,10 @@ import { useLang } from "../Providers";
 import { localize, stripLang } from "@/lib/i18n";
 import "./lab.css";
 import { track } from "@/lib/track";
+import dynamic from "next/dynamic";
 import { Press, Origin, Toasts } from "./Detalles";
+/* liquid-glass pesa y abre su propio contexto WebGL: solo se descarga al abrir uno de sus experimentos */
+const GlassLab = dynamic(() => import("./GlassLab"), { ssr: false });
 
 import { exps, libs, type Exp, type Scene } from "@/lib/lab";
 
@@ -642,7 +645,7 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
               <button aria-label={c.stop} onClick={() => setTour(false)}>✕</button>
             </div>}
             <div className="lab" key={e.id} onPointerDown={() => tour && setPaused(true)}>
-              <Backdrop scene={e.scene} live={e.lib !== "detalles"} /> {/* en "detalles" el lienzo de diseño lo tapa */}
+              <Backdrop scene={e.scene} live={e.lib === "snell-glass"} /> {/* en "detalles" y "liquid-glass" un fondo propio lo tapa */}
               <p className="ph-hint" key={lang}><span>{e.text[lang]}</span><button aria-expanded={info} onClick={() => setInfo((v) => !v)}>{c.what}</button></p>
               {root && <div className="lab-stage">
                 {e.id === "lente" && <Lens root={root} lang={lang} />}
@@ -652,6 +655,7 @@ export default function Lab({ lights, initial }: { lights?: React.ReactNode; ini
                 {e.id === "lupa" && <Magnifier root={root} />}
                 {e.id === "burbujas" && <Bubbles root={root} />}
                 {e.id === "escarcha" && <Frost root={root} lang={lang} />}
+                {e.lib === "liquid-glass" && <GlassLab id={e.id} lang={lang} />}
                 {e.id === "presionar" && <Press lang={lang} />}
                 {e.id === "origen" && <Origin lang={lang} />}
                 {e.id === "avisos" && <Toasts lang={lang} />}

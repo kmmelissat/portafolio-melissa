@@ -6,6 +6,7 @@ export type Scene = "blobs" | "liquid" | "dots" | "marquee" | "sunset" | "bokeh"
 export type Lib = { id: string; name: string; kind: T; camera: string; url: string };
 export const libs: Lib[] = [
   { id: "snell-glass", name: "snell-glass", kind: { es: "Vidrio líquido", en: "Liquid glass" }, camera: "WebGL2 · snell-glass 0.2.0", url: "https://www.masonwongcs.com/snell-glass" },
+  { id: "liquid-glass", name: "liquid-glass", kind: { es: "Vidrio líquido · componentes", en: "Liquid glass · components" }, camera: "WebGL2 · liquid-glass 3.4 · React 19", url: "https://liquidglass.onemorethink.dev/docs" },
   { id: "detalles", name: "detalles", kind: { es: "Microinteracciones", en: "Micro-interactions" }, camera: "CSS · transiciones · reglas de Emil Kowalski", url: "https://github.com/emilkowalski/skills" },
 ];
 export type Exp = { id: string; lib: string; scene: Scene; tab: T; title: T; text: T; exif: T; look: T[] };
@@ -40,6 +41,18 @@ export const exps: Exp[] = [
     scene: "bokeh", exif: { es: "26 gotas · escarcha 1 → 0", en: "26 drops · frost 1 → 0" }, tab: { es: "Lluvia", en: "Rain" },
     title: { es: "Lluvia en la ventana", en: "Rain on the window" },
     text: { es: "Las gotas se juntan y resbalan sobre el vidrio empañado. Frotá para limpiarlo.", en: "Drops gather and slide down the fogged glass. Rub to wipe it clean." } },
+  { lib: "liquid-glass", id: "botones", look: [{ es: "Cada botón es una gota de vidrio que se estira cuando lo mantenés presionado y lo arrastrás.", en: "Each button is a drop of glass that stretches when you hold and drag it." }, { es: "El botón de acción se parte en dos mientras trabaja y se vuelve a juntar cuando termina.", en: "The action button splits in two while it works and merges back when it's done." }, { es: "Todo se dibuja en WebGL: no hay imágenes, el vidrio mira lo que hay detrás en vivo.", en: "It's all drawn in WebGL: no images, the glass looks at what's behind it live." }],
+    scene: "sunset", exif: { es: "GlassButton · ActionButton · SlideToConfirm", en: "GlassButton · ActionButton · SlideToConfirm" }, tab: { es: "Botones", en: "Buttons" },
+    title: { es: "Botones de vidrio", en: "Glass buttons" },
+    text: { es: "Mantené presionado y arrastrá un botón. Probá «Enviar» y deslizá el control de abajo.", en: "Hold and drag a button. Try “Send” and slide the control below." } },
+  { lib: "liquid-glass", id: "controles", look: [{ es: "Una lente de vidrio viaja entre las pestañas, y la perilla del interruptor y del control deslizante también es una lente.", en: "A glass lens travels between the tabs, and the knobs of the switch and the slider are lenses too." }, { es: "Cuando movés el control deslizante, la lente se estira en la dirección del movimiento.", en: "When you move the slider, the lens stretches in the direction of the motion." }, { es: "Cada uno de estos controles abre su propio contexto WebGL, por eso conviene usarlos con medida.", en: "Each of these controls opens its own WebGL context, so use them sparingly." }],
+    scene: "blobs", exif: { es: "Tabs · Switch · RangeSlider · Select", en: "Tabs · Switch · RangeSlider · Select" }, tab: { es: "Controles", en: "Controls" },
+    title: { es: "Controles con lente", en: "Controls with a lens" },
+    text: { es: "Cambiá de pestaña, mové el volumen y prendé el interruptor.", en: "Switch tabs, move the volume and flip the switch." } },
+  { lib: "liquid-glass", id: "capas", look: [{ es: "El menú y el aviso no aparecen de golpe: nacen del propio botón, como una gota que se despega.", en: "The menu and the popover don't just appear: they grow out of their own button, like a drop peeling off." }, { es: "La tarjeta desvía lo que tiene detrás; con «live» se vuelve a dibujar en cada cuadro, así que solo úsalo si el fondo se mueve.", en: "The card bends what's behind it; with “live” it redraws every frame, so only use it if the background moves." }],
+    scene: "bokeh", exif: { es: "Popover · Menu · Card", en: "Popover · Menu · Card" }, tab: { es: "Capas", en: "Layers" },
+    title: { es: "Superficies que nacen del botón", en: "Surfaces that grow from the button" },
+    text: { es: "Abrí el aviso y el menú, y activá «live» para ver la tarjeta refractar las bolitas.", en: "Open the popover and the menu, and turn on “live” to see the card refract the dots." } },
   { lib: "detalles", id: "presionar", look: [{ es: "Se hunde al tocarlo: se achica a 97% en 160 ms y sentís que te escuchó.", en: "It sinks when pressed: it shrinks to 97% in 160 ms, so you feel it heard you." }, { es: "Borrar pide paciencia: se llena en 2 s y, si soltás antes, se vacía rápido y no pasa nada.", en: "Delete asks for patience: it fills over 2 s, and if you let go early it empties fast and nothing happens." }],
     scene: "press", exif: { es: "scale 0.97 · 160 ms · 2 s lineal", en: "scale 0.97 · 160 ms · 2 s linear" }, tab: { es: "Presionar", en: "Press" },
     title: { es: "Un botón que te escucha", en: "A button that hears you" },

@@ -114,7 +114,7 @@ html:has(.compu){color-scheme:light}
 .note1{padding:0 5cqw 4cqw;opacity:.6;font-size:.85rem}
 .facts1{display:grid;grid-template-columns:1fr 1fr;gap:0 4cqw;padding:2cqw 5cqw}
 .pv .facts1 dt{color:var(--brand);opacity:1}.facts1 dd{font-weight:300;font-size:1.05rem}
-.block{display:grid;gap:1.4rem;padding:7cqw 5cqw}.block>.pic{max-width:960px}
+.cBlock{display:grid;gap:1.4rem;padding:7cqw 5cqw}.cBlock>.pic{max-width:960px}
 
 
 .pia1{display:grid;gap:1.2rem;justify-items:start;padding:7cqw 5cqw;background:#E8F7ED;color:#0A150F}

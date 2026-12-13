@@ -45,7 +45,7 @@ export default function Tour({ title, name, steps, shots }: { title: string; nam
   }, [active]);
 
   return (
-    <section className="block tour1" ref={root}>
+    <section className="cBlock tour1" ref={root}>
       <h2>{title}</h2>
       <div className="tourGrid1">
         <ol>

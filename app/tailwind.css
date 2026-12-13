@@ -1,0 +1,9 @@
+/* Tailwind v4 SOLO para components/liquid-glass y los experimentos de Fotos (GlassLab).
+   Sin preflight (el reset de Tailwind) para no pisar el CSS del sitio, y con @source acotado para que no
+   genere utilidades a partir del resto del repo. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../components/liquid-glass";
+@source "../components/compu/GlassLab.tsx";
+@custom-variant dark (&:where(.dark, .dark *));

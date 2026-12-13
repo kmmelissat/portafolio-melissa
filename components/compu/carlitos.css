@@ -52,7 +52,7 @@
 .s-title{place-items:center}
 .csTitle{position:relative;z-index:3;display:grid;gap:1.3rem;justify-items:center;text-align:center;margin-top:-6cqh}
 .csKick{font:500 .76rem var(--cs-mono),monospace;letter-spacing:.14em;text-transform:uppercase;animation:csUp .8s 1.4s backwards}
-.pv.cs .csTitle h1{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:clamp(3.4rem,14.5cqw,10.5rem);line-height:.9;letter-spacing:-.07em;font-weight:900}
+.pv.cs .csTitle h1{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;white-space:nowrap;font-size:clamp(3rem,13cqw,10rem);line-height:.9;letter-spacing:-.07em;font-weight:900}
 .csTitle h1>span:not(.csMascot),.csTitle h1>em{display:inline-block;animation:csDrop .9s cubic-bezier(.3,1.7,.5,1) backwards;animation-delay:calc(.35s + var(--i)*.07s)}
 .csTitle h1>em{margin-left:.2em;font-style:normal;color:#fff}
 .csO{width:.82em;animation:csSpin 1.2s cubic-bezier(.3,1.5,.5,1) .8s backwards,csWink 5s 3s ease-in-out infinite}

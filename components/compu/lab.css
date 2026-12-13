@@ -1,7 +1,9 @@
 /* la ventana trae estilos globales: aquí se neutralizan */
-.ph, .ph * { box-sizing: border-box; text-transform: none; letter-spacing: normal; }
+/* en capa base: sin capa le ganaba a las utilidades de Tailwind de liquid-glass (p. ej. box-content, que mide las etiquetas) */
+@layer base { .ph, .ph * { box-sizing: border-box; text-transform: none; letter-spacing: normal; } }
 .ph p, .ph h1, .ph h2 { margin: 0; }
-.ph button { font: inherit; color: inherit; }
+/* sin capa (otras reglas del sitio la necesitan), pero sin tocar los botones de liquid-glass: :where() deja la especificidad igual */
+.ph button:where(:not(.gl-root *)) { font: inherit; color: inherit; }
 .lab { --spring: cubic-bezier(.3, 1.45, .5, 1); position: relative; min-height: 100%; height: 100%; overflow: hidden; color: #fff; background: #14101c; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; user-select: none; }
 .lab-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .lab-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 60%, #fff 0, transparent 60%); pointer-events: none; animation: lab-flash .7s ease-out forwards; }

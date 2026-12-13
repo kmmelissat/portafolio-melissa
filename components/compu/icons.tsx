@@ -67,10 +67,28 @@ const icons: Record<string, () => React.ReactNode> = {
   espino: () => <Logo src="espino.png" bg={["#ffffff", "#e6f4e4"]} pad={11} />,
   carlitos: () => <Logo src="carlitos.svg" bg={["#ffffff", "#e8ebf3"]} pad={9} />,
   logitrack: () => <Logo src="logitrack.svg" />,
-  "pollo-campero": () => <Logo src="pollo-campero.svg" />,
+  "pollo-campero": () => <Art colors={{ bg: ["#2b2f3a", "#12141a"] }}>{() => <>
+    <g stroke="#ff8a5c" strokeWidth="3" strokeLinecap="round" opacity=".85"><path d="M50 50 22 24M50 50 78 24M50 50 50 84" /></g>
+    <g fill="#ff6a3d"><circle cx="22" cy="24" r="8" /><circle cx="78" cy="24" r="8" /><circle cx="50" cy="86" r="8" /></g>
+    <path d="M36 30h28v38l-4.700-4-4.700 4-4.600-4-4.700 4-4.700-4-4.600 4Z" fill="#fff4e0" />
+    <g stroke="#2b2f3a" strokeWidth="3" strokeLinecap="round"><path d="M41 40h18M41 48h18M41 56h11" /></g>
+  </>}</Art>,
   cicd: () => <Logo src="cicd.svg" />,
   rumbo: () => <Logo src="rumbo.svg" />,
   vendly: () => <Logo src="vendly.png" />,
+  britcham: () => <Art colors={{ bg: ["#2a2170", "#120d38"] }}>{() => <>
+    <polygon points="30,0 48,0 28,100 10,100" fill="#b11f2d" />
+    <polygon points="52,0 58,0 38,100 32,100" fill="#ffffff" />
+    <polygon points="62,0 67,0 47,100 42,100" fill="#b11f2d" />
+    <text x="74" y="62" textAnchor="middle" fontFamily="Montserrat, -apple-system, BlinkMacSystemFont, sans-serif" fontSize="34" fontWeight="800" fill="#fff">B</text>
+  </>}</Art>,
+  tarraula: () => <Art colors={{ bg: ["#4d8190", "#2f5c69"] }}>{() => <g fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 20H82V80H18Z" strokeWidth="5" />
+    <path d="M26 30H56V42H36V58H26Z" strokeWidth="3" />
+    <rect x="58" y="52" width="16" height="14" rx="7" strokeWidth="3" />
+    <path d="M36 80V68A12 12 0 0 1 48 80" strokeWidth="2.5" />
+    <circle cx="70" cy="32" r="5" strokeWidth="2.5" />
+  </g>}</Art>,
   planify: () => <Logo src="planify.svg" bg={["#ffffff", "#eceef6"]} pad={0} />,
 };
 

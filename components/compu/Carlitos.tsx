@@ -1,5 +1,5 @@
 "use client";
-/* Carlitos Shop: una película interactiva de pantalla fija. Las escenas cambian con un iris y Carlitos, la mascota, guía */
+/* Carlito's: una película interactiva de pantalla fija. Las escenas cambian con un iris y Carlitos, la mascota, guía */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DM_Mono } from "next/font/google";
 import { useLang } from "../Providers";
@@ -77,7 +77,7 @@ export default function Carlitos() {
         <div className="csCounter" aria-hidden />
         <div className="csTitle">
           <p className="csKick">{c.kicker}</p>
-          <h1 aria-label="Carlitos Shop">{"Carlit".split("").map((ch, k) => <span key={k} aria-hidden style={{ "--i": k } as React.CSSProperties}>{ch}</span>)}<Mascot className="csO" /><span aria-hidden style={{ "--i": 7 } as React.CSSProperties}>s</span><em aria-hidden style={{ "--i": 8 } as React.CSSProperties}>Shop</em></h1>
+          <h1 aria-label="Carlito's">{"Carlit".split("").map((ch, k) => <span key={k} aria-hidden style={{ "--i": k } as React.CSSProperties}>{ch}</span>)}<Mascot className="csO" /><span aria-hidden style={{ "--i": 7 } as React.CSSProperties}>&apos;s</span></h1>
           <p className="csTag">{c.tag}</p>
           <button className="csGo" onClick={() => go(1)}>{c.start} <span aria-hidden>→</span></button>
         </div>
@@ -162,7 +162,7 @@ export default function Carlitos() {
         <p key={id}>{c.bubble[id]}</p>
       </div>
 
-      <nav className="csNav" aria-label="Carlitos Shop">
+      <nav className="csNav" aria-label="Carlito's">
         <button onClick={() => go(cur - 1)} disabled={cur === 0} aria-label={c.prev}>←</button>
         <ol>{scenes.map((x, k) => <li key={x}><button className={k === cur ? "on" : k < cur ? "past" : ""} onClick={() => go(k)} aria-label={c.names[x]} aria-current={k === cur}>{k === cur && <i key={cur} className={auto && k < scenes.length - 1 ? "run" : ""} style={{ "--hold": `${HOLD}ms` } as React.CSSProperties} />}</button></li>)}</ol>
         <button onClick={() => go(cur + 1)} disabled={cur === scenes.length - 1} aria-label={c.next}>→</button>
