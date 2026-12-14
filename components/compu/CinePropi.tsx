@@ -63,9 +63,11 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
       addEventListener("resize", measure);
       scroller.addEventListener("pointermove", mv);
       scene(".pOpen")
-        .fromTo(q(".pZoom"), { scale: 1 }, { scale: 34, duration: 1, ease: "power3.in" }, 0)
+        /* solo las letras crecen 34x, como vector dentro del SVG: escalar la capa HTML trababa la GPU al volver arriba */
+        .fromTo(q(".pHole"), { scale: 1, svgOrigin: "500 240" }, { scale: 34, svgOrigin: "500 240", duration: 1, ease: "power3.in" }, 0)
+        .fromTo(q(".pFill"), { scale: 1 }, { scale: () => Math.max(1.2, 1.2 * q(".pPin")[0].clientHeight / q(".pZoom")[0].clientHeight), duration: 1, ease: "power3.in" }, 0)
         .fromTo(q(".pHouse"), { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power2.out" }, 0.55)
-        .to(q(".pZoom"), { opacity: 0, duration: 0.15 }, 0.85)
+        .to(q(".pZoom"), { autoAlpha: 0, duration: 0.15 }, 0.85)
         .to(q(".pIntro"), { opacity: 0, y: -50, duration: 0.2 }, 0)
         .to(q(".pChip"), { opacity: 0, scale: 1.6, x: (i) => (i % 2 ? 1 : -1) * 300, duration: 0.3, stagger: 0.02 }, 0)
         .to({}, { duration: 0.25 });
@@ -105,8 +107,8 @@ export default function CinePropi({ cover, shots, piaShots }: { cover: Shot; sho
         <div className="pGlow" aria-hidden />
         <h1 className="sr">{p.name}</h1>
         <div className="pIn"><div className="pZoom" aria-hidden>
-          <div className="pPic">{mosaic.map((col, i) => <div className="pCol0" key={i}>{[...col, ...col].map((f, k) => <Img key={k} src={`/shots/propi/${f}.jpg`} alt="" />)}</div>)}</div>
-          <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"><defs><mask id="pMask"><rect width="1000" height="500" fill="#fff" /><text x="500" y="340" textAnchor="middle" fill="#000">propi</text></mask></defs><rect width="1000" height="500" fill="#06170f" mask="url(#pMask)" /></svg>
+          <div className="pFill"><div className="pPic">{mosaic.map((col, i) => <div className="pCol0" key={i}>{[...col, ...col].map((f, k) => <Img key={k} src={`/shots/propi/${f}.jpg`} alt="" />)}</div>)}</div></div>
+          <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"><defs><mask id="pMask" maskUnits="userSpaceOnUse" x="-300" y="-750" width="1600" height="2000"><rect x="-300" y="-750" width="1600" height="2000" fill="#fff" /><text className="pHole" x="500" y="340" textAnchor="middle" fill="#000">propi</text></mask></defs><rect x="-300" y="-750" width="1600" height="2000" fill="#06170f" mask="url(#pMask)" /></svg>
         </div></div>
         <div className="pChips" aria-hidden>{chips.map((c) => { const k = es ? 0 : 1; return (
           <div className={`pChip ${c.cls}`} key={c.cls}>

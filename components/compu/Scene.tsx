@@ -40,12 +40,12 @@ function Rig({ progress, onInside, start, cel }: P & { start: React.RefObject<nu
     // en pantallas grandes, si tocaron el iPhone, el destino es el iPhone (como en el celular)
     const f = frame(size.width, size.height), toCel = !f.phone && cel.current, phone = f.phone || toCel, d = toCel ? celFrame(size.width, size.height).d : f.d;
     // en el celular la cámara baja a mirar el iPhone desde arriba; en pantallas grandes, de frente a la laptop
-    if (phone) end.set(PHONE.x, PHONE.y + d, PHONE.z); else end.set(0, 1.261 + 0.174 * d, -1.246 + 0.985 * d);
+    if (phone) end.set(PHONE.x, PHONE.y + d, PHONE.z); else end.set(0, 1.276 + 0.174 * d, -1.246 + 0.985 * d);
     s.camera.position.set(
       lerp((2.6 + s.pointer.x * 1.1 * moved) * far + intro * 5, end.x, k),
       lerp((5 + s.pointer.y * 0.5 * moved) * far + intro * 2, end.y, k),
       lerp(9.6 * far + intro * 3, end.z, k));
-    const aim = phone ? PHONE : { x: 0, y: 1.261, z: -1.246 };
+    const aim = phone ? PHONE : { x: 0, y: 1.276, z: -1.246 };
     look.set(lerp(0, aim.x, k), lerp(aspect < 1 ? 1.1 : 0.95, aim.y, k), lerp(0, aim.z, k));
     // el "arriba" gira hacia el borde superior del iPhone para que la pantalla quede derecha
     if (phone) s.camera.up.set(lerp(0, PHONE.up[0], k), lerp(1, 0, k), lerp(0, PHONE.up[2], k)); else s.camera.up.set(0, 1, 0);

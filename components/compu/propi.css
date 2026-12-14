@@ -55,7 +55,7 @@
 .pGlow{position:absolute;z-index:1;left:50%;top:50%;width:80cqw;height:80cqw;margin:-40cqw 0 0 -40cqw;border-radius:50%;background:radial-gradient(#2f9a5e66,transparent 62%);pointer-events:none;mix-blend-mode:screen;filter:blur(30px)}
 .pOpen .pPin::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(90% 70% at 15% 0%,#1f7a4c88,transparent 60%),radial-gradient(70% 60% at 100% 100%,#0f5a5a77,transparent 60%)}
 .pIn{position:absolute;inset:0;display:grid;place-items:center}
-.pZoom{position:relative;width:min(100cqw,185cqh);aspect-ratio:2/1;overflow:hidden;transform-origin:50% 48%;will-change:transform}
+.pZoom{position:relative;width:min(100cqw,185cqh);aspect-ratio:2/1}.pFill{position:absolute;inset:0}.pZoom svg{overflow:visible}
 .pPic{position:absolute;inset:4%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#5fcb87;transform:rotate(-6deg) scale(1.25)}
 .pCol0{display:flex;flex-direction:column;gap:8px;animation:pRise 26s linear infinite}.pCol0:nth-child(even){animation-direction:reverse;animation-duration:32s}
 .pCol0 img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:6px}
