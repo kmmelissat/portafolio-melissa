@@ -25,7 +25,7 @@ export function blurred(x: CanvasRenderingContext2D, px: number, draw: (l: Canva
 /* grano para que las superficies no se vean de plástico liso */
 export function grain(x: CanvasRenderingContext2D, w: number, h: number, n: number, a: number) {
   // un solo trazo por color: miles de fillRect con cambio de color congelaban la carga
-  for (const c of [`rgba(255,255,255,${a})`, `rgba(110,50,70,${a})`]) {
+  for (const c of [`rgba(255,255,255,${a})`, `rgba(80,60,45,${a})`]) {
     x.beginPath();
     for (let i = 0; i < n / 2; i++) x.rect(Math.random() * w, Math.random() * h, 2, 2);
     x.fillStyle = c; x.fill();
@@ -48,7 +48,7 @@ function Painting({ at, size, colors }: { at: [number, number, number]; size: [n
   const t = useCanvas(400, 500, (x) => painting(x, colors));
   return (
     <group position={at}>
-      <RoundedBox args={[size[0] + 0.16, size[1] + 0.16, 0.12]} radius={0.025}><Mat c="#c79a6b" r={0.45} /></RoundedBox>
+      <RoundedBox args={[size[0] + 0.16, size[1] + 0.16, 0.12]} radius={0.025}><Mat c="#3a2c22" r={0.45} /></RoundedBox>
       <mesh position={[0, 0, 0.065]}><planeGeometry args={size} /><meshStandardMaterial map={t} roughness={0.85} /></mesh>
     </group>
   );
@@ -56,35 +56,35 @@ function Painting({ at, size, colors }: { at: [number, number, number]; size: [n
 
 function Window() {
   const sky = useCanvas(512, 600, (x) => {
-    const g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, "#8fb8ff"); g.addColorStop(0.55, "#ffc4d8"); g.addColorStop(1, "#ffd9a0");
+    const g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, "#8aa9cf"); g.addColorStop(0.55, "#d9cdc9"); g.addColorStop(1, "#efcfa3");
     x.fillStyle = g; x.fillRect(0, 0, 512, 600);
     x.fillStyle = "#ffffffb0"; x.filter = "blur(14px)";
     [[120, 150, 90], [190, 130, 70], [380, 260, 100], [310, 280, 60]].forEach(([a, b, r]) => { x.beginPath(); x.ellipse(a, b, r, r * 0.42, 0, 0, 7); x.fill(); });
-    x.filter = "blur(3px)"; x.fillStyle = "#8f6b9c";
+    x.filter = "blur(3px)"; x.fillStyle = "#6d6a72";
     x.beginPath(); x.moveTo(0, 600); for (let i = 0; i <= 512; i += 32) x.lineTo(i, 505 + Math.sin(i / 55) * 34); x.lineTo(512, 600); x.fill();
   });
   return (
     <group position={[-4.1, 2.35, -4.42]}>
       <mesh><planeGeometry args={[2.8, 3.3]} /><meshBasicMaterial map={sky} toneMapped={false} /></mesh>
-      {[[0, 1.7, 3.05, 0.13], [0, -1.7, 3.05, 0.13], [-1.46, 0, 0.13, 3.5], [1.46, 0, 0.13, 3.5], [0, 0, 0.07, 3.3], [0, 0.25, 2.8, 0.07]].map(([x, y, w, h], i) => <mesh key={i} position={[x, y, 0.06]}><boxGeometry args={[w, h, 0.12]} /><Mat c="#fffaf6" r={0.5} /></mesh>)}
-      <mesh position={[0, -1.82, 0.22]}><boxGeometry args={[3.3, 0.12, 0.46]} /><Mat c="#fffaf6" /></mesh>
-      {[-1, 1].map((s) => <group key={s} position={[s * 1.75, -0.25, 0.28]}>{Array.from({ length: 5 }, (_, i) => <mesh key={i} position={[(i - 2) * 0.14, 0, (i % 2) * 0.07]}><cylinderGeometry args={[0.09, 0.15, 4.5, 20]} /><Mat c="#ffd7e4" r={0.95} /></mesh>)}</group>)}
-      <mesh position={[0, 2.04, 0.3]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.04, 0.04, 4.5, 16]} /><Mat c="#d9b36c" r={0.25} m={0.9} /></mesh>
+      {[[0, 1.7, 3.05, 0.13], [0, -1.7, 3.05, 0.13], [-1.46, 0, 0.13, 3.5], [1.46, 0, 0.13, 3.5], [0, 0, 0.07, 3.3], [0, 0.25, 2.8, 0.07]].map(([x, y, w, h], i) => <mesh key={i} position={[x, y, 0.06]}><boxGeometry args={[w, h, 0.12]} /><Mat c="#ece6dc" r={0.5} /></mesh>)}
+      <mesh position={[0, -1.82, 0.22]}><boxGeometry args={[3.3, 0.12, 0.46]} /><Mat c="#ece6dc" /></mesh>
+      {[-1, 1].map((s) => <group key={s} position={[s * 1.75, -0.25, 0.28]}>{Array.from({ length: 5 }, (_, i) => <mesh key={i} position={[(i - 2) * 0.14, 0, (i % 2) * 0.07]}><cylinderGeometry args={[0.09, 0.15, 4.5, 20]} /><Mat c="#e4dccd" r={0.95} /></mesh>)}</group>)}
+      <mesh position={[0, 2.04, 0.3]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.04, 0.04, 4.5, 16]} /><Mat c="#2b2927" r={0.25} m={0.9} /></mesh>
     </group>
   );
 }
 
 function Shelf() {
-  const books = ["#f27aae", "#bfe0ff", "#fff3b8", "#c9b6ff", "#ffffff", "#ff9d7a", "#9fd8b4"];
+  const books = ["#8c4f55", "#3f4d5c", "#d8cfbd", "#5d6655", "#efeae1", "#a9714f", "#2f2d2b"];
   let x = -1.25;
   return (
     <group position={[4.3, 1.25, -4.2]}>
-      <RoundedBox args={[3, 0.12, 0.65]} radius={0.04}><Mat c="#d6ab7e" r={0.55} /></RoundedBox>
+      <RoundedBox args={[3, 0.12, 0.65]} radius={0.04}><Mat c="#6b4a35" r={0.55} /></RoundedBox>
       {books.map((c, i) => { const w = 0.13 + (i % 3) * 0.035, h = 0.62 + ((i * 7) % 4) * 0.09; x += w + 0.02; return <RoundedBox key={c} args={[w, h, 0.45]} radius={0.018} position={[x - w / 2, h / 2 + 0.06, 0]}><Mat c={c} /></RoundedBox>; })}
       {/* frasco con pinceles */}
       <group position={[0.8, 0.06, 0.05]}>
         <mesh position={[0, 0.24, 0]}><cylinderGeometry args={[0.2, 0.18, 0.48, 32]} /><meshPhysicalMaterial color="#cfe8ff" roughness={0.08} transparent opacity={0.55} clearcoat={1} /></mesh>
-        {["#ff5c9d", "#7fb8ff", "#ffc857", "#9b7bff", "#3fbf83"].map((c, i) => <group key={c} position={[(i - 2) * 0.055, 0.15, 0]} rotation={[(i % 2) * 0.12, 0, (2 - i) * 0.13]}><mesh position={[0, 0.35, 0]}><cylinderGeometry args={[0.018, 0.014, 0.75, 8]} /><Mat c="#e8c39a" /></mesh><mesh position={[0, 0.79, 0]} scale={[0.038, 0.1, 0.025]}><sphereGeometry args={[1, 16, 16]} /><Mat c={c} /></mesh></group>)}
+        {["#8c4f55", "#3f4d5c", "#b9975b", "#5d6655", "#2f2d2b"].map((c, i) => <group key={c} position={[(i - 2) * 0.055, 0.15, 0]} rotation={[(i % 2) * 0.12, 0, (2 - i) * 0.13]}><mesh position={[0, 0.35, 0]}><cylinderGeometry args={[0.018, 0.014, 0.75, 8]} /><Mat c="#e8c39a" /></mesh><mesh position={[0, 0.79, 0]} scale={[0.038, 0.1, 0.025]}><sphereGeometry args={[1, 16, 16]} /><Mat c={c} /></mesh></group>)}
       </group>
     </group>
   );
@@ -92,10 +92,10 @@ function Shelf() {
 
 /* lambrín, moldura y zoclo en la pared del fondo y la lateral */
 function Trim() {
-  const paint = <meshPhysicalMaterial color="#fff4f2" roughness={0.45} clearcoat={0.3} />;
+  const paint = <meshPhysicalMaterial color="#ddd5c9" roughness={0.45} clearcoat={0.3} />;
   const run = (len: number) => <>
-    <mesh position={[0, -2.75, 0.02]}><planeGeometry args={[len, 1.55]} /><meshStandardMaterial color="#fbe3e8" roughness={0.6} /></mesh>
-    {Array.from({ length: Math.floor(len / 1.6) }, (_, i) => <mesh key={i} position={[-len / 2 + 0.8 + i * 1.6, -2.75, 0.03]}><planeGeometry args={[1.25, 1.05]} /><meshStandardMaterial color="#f7d9e0" roughness={0.6} /></mesh>)}
+    <mesh position={[0, -2.75, 0.02]}><planeGeometry args={[len, 1.55]} /><meshStandardMaterial color="#cbc2b4" roughness={0.6} /></mesh>
+    {Array.from({ length: Math.floor(len / 1.6) }, (_, i) => <mesh key={i} position={[-len / 2 + 0.8 + i * 1.6, -2.75, 0.03]}><planeGeometry args={[1.25, 1.05]} /><meshStandardMaterial color="#c4baab" roughness={0.6} /></mesh>)}
     <mesh position={[0, -1.94, 0.05]}><boxGeometry args={[len, 0.1, 0.1]} />{paint}</mesh>
     <mesh position={[0, -3.4, 0.05]}><boxGeometry args={[len, 0.26, 0.08]} />{paint}</mesh>
   </>;
@@ -124,20 +124,14 @@ function Lights({ on, onToggle }: { on: boolean; onToggle: () => void }) {
 }
 
 export default function Room({ lights, onLights }: { lights: boolean; onLights: () => void }) {
-  /* papel tapiz: rayas suaves en dos rosas con florecitas en relieve */
+  /* pared de yeso color greige, lisa */
   const wall = useCanvas(512, 512, (x) => {
-    x.fillStyle = "#f6cdd6"; x.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 8; i++) { x.fillStyle = "#f4c9d3"; x.fillRect(i * 64, 0, 22, 512); }
-    for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) {
-      const cx = i * 64 + 45, cy = j * 128 + (i % 2) * 64 + 32;
-      x.fillStyle = "rgba(255,255,255,.28)"; for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; x.beginPath(); x.arc(cx + Math.cos(a) * 3.2, cy + Math.sin(a) * 3.2, 2.4, 0, 7); x.fill(); }
-      x.fillStyle = "rgba(240,160,180,.5)"; x.beginPath(); x.arc(cx, cy, 1.6, 0, 7); x.fill();
-    }
+    x.fillStyle = "#d6cec1"; x.fillRect(0, 0, 512, 512);
     grain(x, 512, 512, 9000, 0.045);
   }, [10, 5]);
-  /* duela de roble: tablas con largo alterno, tono distinto por tabla, veta y juntas biseladas */
+  /* duela de nogal: tablas con largo alterno, tono distinto por tabla, veta y juntas biseladas */
   const floor = useCanvas(1024, 1024, (x) => {
-    const tones = ["#d8ab82", "#cfa077", "#e1b68e", "#c99a71", "#dcb089", "#d3a47b"];
+    const tones = ["#8d654a", "#845d43", "#966e52", "#7d573e", "#916a4e", "#886047"];
     for (let i = 0; i < 8; i++) {
       let y = -((i * 397) % 512);
       while (y < 1024) {
@@ -150,10 +144,10 @@ export default function Room({ lights, onLights }: { lights: boolean; onLights: 
         }
         // nudo ocasional
         if ((i + y) % 3 === 0) { x.fillStyle = "rgba(110,65,35,.18)"; x.beginPath(); x.ellipse(i * 128 + 40 + (y % 50), y + len / 2, 5, 12, 0, 0, 7); x.fill(); }
-        x.fillStyle = "#8e5f42"; x.fillRect(i * 128, y, 128, 2); x.fillStyle = "rgba(255,240,220,.35)"; x.fillRect(i * 128, y + 2, 128, 1);
+        x.fillStyle = "#4f3526"; x.fillRect(i * 128, y, 128, 2); x.fillStyle = "rgba(255,240,220,.35)"; x.fillRect(i * 128, y + 2, 128, 1);
         y += len;
       }
-      x.fillStyle = "#8e5f42"; x.fillRect(i * 128, 0, 2, 1024); x.fillStyle = "rgba(255,240,220,.3)"; x.fillRect(i * 128 + 2, 0, 1, 1024);
+      x.fillStyle = "#4f3526"; x.fillRect(i * 128, 0, 2, 1024); x.fillStyle = "rgba(255,240,220,.3)"; x.fillRect(i * 128 + 2, 0, 1, 1024);
     }
     grain(x, 1024, 1024, 16000, 0.04);
   }, [4, 3]);
@@ -162,18 +156,18 @@ export default function Room({ lights, onLights }: { lights: boolean; onLights: 
     x.fillStyle = "#8a8a8a"; x.fillRect(0, 0, 512, 512);
     blurred(x, 20, (l) => { for (let i = 0; i < 40; i++) { const v = 100 + ((i * 47) % 80); l.fillStyle = `rgb(${v},${v},${v})`; l.beginPath(); l.ellipse((i * 131) % 512, (i * 211) % 512, 60, 25, i, 0, 7); l.fill(); } });
   }, [4, 3]);
-  const rug = useCanvas(512, 512, (x) => { x.fillStyle = "#fff3ee"; x.fillRect(0, 0, 512, 512); x.strokeStyle = "#f7a8c2"; x.lineWidth = 22; [220, 160, 100].forEach((r) => { x.beginPath(); x.arc(256, 256, r, 0, 7); x.stroke(); }); grain(x, 512, 512, 22000, 0.16); });
+  const rug = useCanvas(512, 512, (x) => { x.fillStyle = "#bdb09c"; x.fillRect(0, 0, 512, 512); x.strokeStyle = "#8f8271"; x.lineWidth = 10; [232].forEach((r) => { x.beginPath(); x.arc(256, 256, r, 0, 7); x.stroke(); }); grain(x, 512, 512, 22000, 0.16); });
   return (
     <group>
       <mesh position={[0, 4, -4.5]}><planeGeometry args={[34, 18]} /><meshStandardMaterial map={wall} roughness={0.95} /></mesh>
-      <mesh position={[-9, 4, 4.5]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[18, 18]} /><meshStandardMaterial map={wall} roughness={0.95} color="#fff2f4" /></mesh>
+      <mesh position={[-9, 4, 4.5]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[18, 18]} /><meshStandardMaterial map={wall} roughness={0.95} color="#f2eee8" /></mesh>
       <Trim />
       <mesh position={[0, -3.52, 3]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[34, 22]} /><meshPhysicalMaterial map={floor} roughnessMap={floorRough} roughness={0.85} clearcoat={0.35} clearcoatRoughness={0.25} /></mesh>
       <mesh position={[0, -3.49, 0.4]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[5.6, 64]} /><meshStandardMaterial map={rug} roughness={1} /></mesh>
       <Window />
-      <Painting at={[2.25, 3.05, -4.4]} size={[1.15, 1.45]} colors={["#ffe9d6", "#ff7fab", "#ffb057", "#c9b6ff"]} />
-      <Painting at={[3.85, 3.25, -4.4]} size={[1.4, 1.05]} colors={["#dcecff", "#6f9cff", "#b79cff", "#ffffff", "#ff9fc4"]} />
-      <Painting at={[-1.55, 3.15, -4.4]} size={[0.95, 1.2]} colors={["#eaf6e4", "#5fae76", "#ffd966", "#ff8fb4"]} />
+      <Painting at={[2.25, 3.05, -4.4]} size={[1.15, 1.45]} colors={["#e8e0d2", "#a9714f", "#c9a57a", "#6f5a4c"]} />
+      <Painting at={[3.85, 3.25, -4.4]} size={[1.4, 1.05]} colors={["#d9d8d2", "#3f4d5c", "#7d8a93", "#f1ede5", "#b9975b"]} />
+      <Painting at={[-1.55, 3.15, -4.4]} size={[0.95, 1.2]} colors={["#e5e2d6", "#5d6655", "#b9975b", "#8c7f6c"]} />
       <Shelf />
       <Lights on={lights} onToggle={onLights} />
     </group>

@@ -15,10 +15,10 @@ const ALL: Album[] = [
   { id: "showgirl", src: "Taylor Swift - The Fate Of Ophelia (Official Instrumental).mp3", img: "/compu/showgirl.jpg", title: "The Life of a Showgirl", bg: [], ink: "#fff", disc: "#e0703a", vinyl: "#f2a25c", chords: [Am, F, C, G] },
 ];
 
-/* en orden de era; empieza en Lover */
+/* en orden de era; empieza en Red */
 const ERA = ["debut", "fearless", "red", "1989", "lover", "folklore", "midnights", "showgirl"];
 export const ALBUMS = [...ALL].sort((a, b) => Number(!a.src) - Number(!b.src) || ERA.indexOf(a.id) - ERA.indexOf(b.id));
-export const START = ALBUMS.findIndex((a) => a.id === "lover");
+export const START = ALBUMS.findIndex((a) => a.id === "red");
 
 /* portada dibujada para los álbumes sin imagen (img) */
 export function paintCover(x: CanvasRenderingContext2D, a: Album, s = 512) {

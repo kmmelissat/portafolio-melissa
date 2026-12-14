@@ -35,7 +35,7 @@ const font = "-apple-system, 'SF Pro Display', sans-serif";
 /* closed: en el celular la laptop nunca se abre, así que su pantalla, teclado y vidrio no se ven: ni se dibujan ni se montan */
 export function MacBook({ progress, closed = false }: { progress: React.RefObject<number>; closed?: boolean }) {
   const lid = useRef<THREE.Group>(null), placed = useRef(false);
-  const screen = useCanvas(closed ? 4 : 1600, closed ? 4 : 1036, (x) => { x.fillStyle = "#7d6aa8"; x.fillRect(0, 0, 1600, 1036); });
+  const screen = useCanvas(closed ? 4 : 1600, closed ? 4 : 1036, (x) => { x.fillStyle = "#45413f"; x.fillRect(0, 0, 1600, 1036); });
   // el escritorio de la laptop, igual que el que aparece al abrirla (fondo, widgets, apps y dock)
   useEffect(() => {
     if (closed) return;
@@ -331,7 +331,7 @@ export function Turntable({ playing, album, onToggle, onNext, onPrev }: { playin
   const hint = (t: string) => ({ onPointerOver: (e: { stopPropagation: () => void }) => { e.stopPropagation(); setTip(t); document.body.style.cursor = "pointer"; }, onPointerOut: () => { setTip(null); document.body.style.cursor = ""; } });
   const click = (f: () => void) => (e: { stopPropagation: () => void }) => { e.stopPropagation(); f(); };
   return (
-    <group ref={root} position={[-3.3, 0, -0.1]} rotation={[0, 0.3, 0]}>
+    <group ref={root} position={[-3.3, 0, -0.1]} rotation={[0, 0.3, 0]} scale={0.8}>
       {/* funda: clic = siguiente álbum */}
       <mesh position={[0.05, 0.95, -1.12]} rotation={[-0.14, 0, 0]} onClick={click(onNext)} {...hint("⏭  Cambiar de álbum")}><boxGeometry args={[1.85, 1.85, 0.055]} />{[0, 1, 2, 3, 5].map((i) => <meshStandardMaterial key={i} attach={`material-${i}`} color="#f3d9e6" />)}<meshBasicMaterial attach="material-4" map={cover} color="#e6e0e2" /></mesh>
       {/* patas, base de madera y tapa superior */}

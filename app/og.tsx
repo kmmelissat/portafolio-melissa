@@ -29,7 +29,7 @@ export async function ogImage(lang: "es" | "en" = "es") {
   const w = words[lang];
   const [photo, sky, icons, regular, semi, bold] = await Promise.all([
     uri("melissa.jpg"),
-    uri("compu/cielo.jpg"),
+    uri("compu/puntos.jpg"),
     Promise.all(dock.map((d) => uri(`compu/icons/${d.f}`))),
     pub("compu/fonts/MonaSans-Regular.otf"),
     pub("compu/fonts/MonaSans-SemiBold.otf"),

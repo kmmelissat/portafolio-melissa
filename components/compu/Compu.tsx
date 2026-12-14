@@ -143,15 +143,15 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
       <div className="cStage" ref={stage}>
         {/* foto del primer cuadro de la escena: se ve al instante mientras carga el 3D */}
         {!failed && <picture className="cPoster" aria-hidden>
-          <source media="(orientation: portrait)" type="image/avif" srcSet="/compu/cuarto-vertical.avif" />
-          <source media="(orientation: portrait)" srcSet="/compu/cuarto-vertical.jpg" />
-          <source type="image/avif" srcSet="/compu/cuarto.avif" />
-          <img src="/compu/cuarto.jpg" alt="" fetchPriority="high" />
+          <source media="(orientation: portrait)" type="image/avif" srcSet="/compu/cuarto-vertical.avif?v=2" />
+          <source media="(orientation: portrait)" srcSet="/compu/cuarto-vertical.jpg?v=2" />
+          <source type="image/avif" srcSet="/compu/cuarto.avif?v=2" />
+          <img src="/compu/cuarto.jpg?v=2" alt="" fetchPriority="high" />
         </picture>}
         {/* barra de carga del 3D, encima de la foto */}
         {!failed && (() => { const pct = ready ? 100 : warm ? 95 : Math.round(10 + loaded * 0.75);
           return <div className={`cLoad ${ready ? "done" : ""}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={lang === "es" ? "Cargando el cuarto" : "Loading the room"}>
-            <img className="cSello" src="/compu/sello.svg" alt="" width={28} height={28} /><span><i style={{ width: `${pct}%` }} /></span><b>{pct}%</b></div>; })()}
+            <span><i style={{ width: `${pct}%` }} /></span><b>{pct}%</b></div>; })()}
         {/* quién soy, visible desde el primer cuadro; se va al hacer scroll */}
         {/* idioma, visible desde el primer momento arriba a la derecha; se va al entrar a la compu */}
         <div className="cTop" inert={inside || celOn}>

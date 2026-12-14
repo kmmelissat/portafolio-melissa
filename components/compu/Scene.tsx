@@ -7,7 +7,7 @@ import { frame, celFrame, PHONE } from "./frame";
 import Plant from "./Plant";
 import Decor from "./Decor";
 import DeskBits from "./DeskBits";
-import { IPhone, Lipstick, MacBook, Turntable } from "./Devices";
+import { IPhone, MacBook, Turntable } from "./Devices";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { usePlayer } from "./music";
@@ -85,10 +85,10 @@ function Lamp({ lights, onLights }: { lights: boolean; onLights: () => void }) {
     return { base, shade };
   }, []);
   const glaze = useCanvas(512, 256, (x) => {
-    const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#f7a3c0"); gr.addColorStop(1, "#e97fa6"); x.fillStyle = gr; x.fillRect(0, 0, 512, 256);
+    const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#c98a93"); gr.addColorStop(1, "#a9656f"); x.fillStyle = gr; x.fillRect(0, 0, 512, 256);
     for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(255,255,255,${0.04 + (i % 5) * 0.012})`; x.beginPath(); x.arc((i * 97) % 512, (i * 53) % 256, 1 + (i % 3), 0, 7); x.fill(); }
   });
-  const gold = <Gloss c="#e8c58a" r={0.2} m={0.95} />;
+  const gold = <Gloss c="#b9975b" r={0.2} m={0.95} />;
   const glow = lights ? 1.1 : 0;
   return (
     <group position={[4.1, 0, -1.6]}
@@ -98,7 +98,7 @@ function Lamp({ lights, onLights }: { lights: boolean; onLights: () => void }) {
       {/* cadenita para prender y apagar: baja al jalarla */}
       <group ref={chain} position={[0.25, 1.2, 0.2]}>
         {Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[0, -i * 0.035, 0]}><sphereGeometry args={[0.011, 8, 8]} />{gold}</mesh>)}
-        <mesh position={[0, -0.36, 0]}><cylinderGeometry args={[0.02, 0.03, 0.08, 16]} /><Gloss c={hover ? "#ff8fbd" : "#f27aae"} r={0.2} /></mesh>
+        <mesh position={[0, -0.36, 0]}><cylinderGeometry args={[0.02, 0.03, 0.08, 16]} /><Gloss c={hover ? "#d9a0a8" : "#b9757e"} r={0.2} /></mesh>
       </group>
       <mesh geometry={g.base}><meshStandardMaterial map={glaze} roughness={0.12} /></mesh>
       <mesh position={[0, 0.9, 0]}><cylinderGeometry args={[0.09, 0.11, 0.05, 32]} />{gold}</mesh>
@@ -118,31 +118,31 @@ function Lamp({ lights, onLights }: { lights: boolean; onLights: () => void }) {
   );
 }
 
-/* escritorio de trabajo: cubierta de roble, alfombrilla bajo la laptop, cajonera a la derecha, patas a la izquierda y lámpara */
+/* escritorio de trabajo: cubierta de nogal, alfombrilla bajo la laptop, cajonera a la derecha, patas a la izquierda y lámpara */
 function Desk() {
   const { lamp, toggleLamp } = usePlayer();
   const oak = useCanvas(1024, 512, (x) => {
-    x.fillStyle = "#e2bf96"; x.fillRect(0, 0, 1024, 512);
+    x.fillStyle = "#8a6248"; x.fillRect(0, 0, 1024, 512);
     for (let i = 0; i < 140; i++) {
       const y = (i * 211) % 512, a = 0.04 + ((i * 7) % 5) * 0.015;
-      x.strokeStyle = i % 3 ? `rgba(150,95,55,${a})` : `rgba(255,240,220,${a})`; x.lineWidth = 1 + (i % 4);
+      x.strokeStyle = i % 3 ? `rgba(55,32,18,${a})` : `rgba(255,240,220,${a})`; x.lineWidth = 1 + (i % 4);
       x.beginPath(); x.moveTo(0, y); for (let px = 0; px <= 1024; px += 64) x.lineTo(px, y + Math.sin(px / 140 + i) * 6); x.stroke();
     }
     grain(x, 1024, 512, 9000, 0.05);
   });
-  const lacquer = <Gloss c="#fbe7ec" r={0.3} />, gold = <Gloss c="#e8c58a" r={0.2} m={0.95} />;
+  const lacquer = <Gloss c="#2d2a28" r={0.55} />, gold = <Gloss c="#b9975b" r={0.2} m={0.95} />;
   const hover = { onPointerOver: () => { document.body.style.cursor = "pointer"; }, onPointerOut: () => { document.body.style.cursor = ""; } };
   return (
     <group>
       {/* cubierta */}
       <RoundedBox args={[9.8, 0.2, 5]} radius={0.06} smoothness={4} position={[0, -0.11, 0.1]}><meshStandardMaterial map={oak} roughness={0.42} /></RoundedBox>
       {/* alfombrilla de fieltro bajo la laptop */}
-      <RoundedBox args={[4.3, 0.016, 2.75]} radius={0.007} position={[0, -0.003, 0.15]}><meshStandardMaterial color="#f1c3cf" roughness={1} /></RoundedBox>
+      <RoundedBox args={[4.3, 0.016, 2.75]} radius={0.007} position={[0, -0.003, 0.15]}><meshStandardMaterial color="#3b3836" roughness={1} /></RoundedBox>
       {/* cajonera con 3 cajones y jaladeras doradas */}
       <group position={[3.75, -1.87, 0.15]}>
         <RoundedBox args={[2.1, 3.3, 4.5]} radius={0.05}>{lacquer}</RoundedBox>
         {[1.05, 0, -1.05].map((y) => <group key={y} position={[0, y, 2.26]}>
-          <RoundedBox args={[1.9, 0.96, 0.05]} radius={0.02}><Gloss c="#f6d3dc" r={0.28} /></RoundedBox>
+          <RoundedBox args={[1.9, 0.96, 0.05]} radius={0.02}><Gloss c="#35312e" r={0.28} /></RoundedBox>
           <RoundedBox args={[0.7, 0.05, 0.06]} radius={0.02} position={[0, 0.25, 0.06]}>{gold}</RoundedBox>
         </group>)}
         <mesh position={[0, -1.68, 0]}><boxGeometry args={[1.9, 0.08, 4.3]} />{gold}</mesh>
@@ -258,8 +258,8 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
       gl.domElement.addEventListener("webglcontextlost", (e) => { warn("💥 se perdió el contexto WebGL (la GPU se reinició o se quedó sin memoria)", e); onFail(); }, { once: true });
       if (DEBUG) { const c = gl.getContext(), ext = c.getExtension("WEBGL_debug_renderer_info"); mark("WebGL creado", { gpu: ext ? c.getParameter(ext.UNMASKED_RENDERER_WEBGL) : c.getParameter(c.RENDERER), paraleloShaders: !!c.getExtension("KHR_parallel_shader_compile") }); }
     }}>
-      <color attach="background" args={["#f6cdd6"]} />
-      <hemisphereLight args={["#fff2ea", "#b9788c", lights ? 0.55 : 0.25]} />
+      <color attach="background" args={["#d6cec1"]} />
+      <hemisphereLight args={["#fff2ea", "#8a7564", lights ? 0.55 : 0.25]} />
       <directionalLight position={[-6, 7, 3.5]} color={lights ? "#ffe2c4" : "#b9b6e0"} intensity={lights ? 1.35 : 0.55} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.025} shadow-radius={5}>
         <orthographicCamera attach="shadow-camera" args={[-9, 9, 9, -9, 0.5, 30]} />
       </directionalLight>
@@ -273,7 +273,6 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
           <MacBook progress={phone ? shut : lid} closed={phone} />
           <Turntable playing={playing} album={album} onToggle={toggle} onNext={next} onPrev={prev} />
           <IPhone onOpen={phone ? undefined : onPhone} label={phoneLabel} />
-          <Lipstick />
         </>}
         {stage >= 3 && <>
           {/* en el celular sin plantas: son lo que más geometría cuesta (53 mil triángulos la del escritorio) y no se ven al mirar el iPhone */}
@@ -284,10 +283,10 @@ export default function Scene({ progress, onInside, onReady, onFail, onPhone, ph
         </>}
       </Shadows><StaticShadows progress={progress} deps={[lights, phone]} />{stage >= STAGES && <Warmup onDone={warm} />}</>}</Stages></Suspense>
       <Environment resolution={lite ? 128 : 256}>
-        <color attach="background" args={["#7d6068"]} />
+        <color attach="background" args={["#6e655c"]} />
         <Lightformer intensity={4} color="#fff0e0" position={[-6, 3, 1]} scale={[4, 5, 1]} />
         <Lightformer intensity={1.8} position={[0, 6, 2]} scale={[9, 2, 1]} />
-        <Lightformer intensity={1.2} color="#ffd0e4" position={[6, 1, 3]} scale={[1, 6, 1]} />
+        <Lightformer intensity={1.2} color="#f3e6d6" position={[6, 1, 3]} scale={[1, 6, 1]} />
       </Environment>
       {!lite && q > 0 && <Suspense fallback={null}><Effects q={q} /></Suspense>}
     </Canvas>

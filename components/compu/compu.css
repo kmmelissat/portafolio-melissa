@@ -2,7 +2,7 @@ body:has(.compu){background:#fff1f6}
 body:has(.compu) .dock,body:has(.compu)>footer{display:none}
 html:has(.compu){color-scheme:light}
 .compu{height:420vh;position:relative;z-index:60;background:#fff1f6;color:#3a1830}
-.cStage{position:sticky;top:0;height:100svh;height:100dvh;overflow:hidden;background:#f6cdd6;--p:0}/* dvh: sigue a la barra de Safari al hacer scroll; con svh quedaba una franja vacía abajo cuando la barra se esconde */
+.cStage{position:sticky;top:0;height:100svh;height:100dvh;overflow:hidden;background:#d6cec1 url(data:image/webp;base64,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) center/auto 100% no-repeat;--p:0}/* dvh: sigue a la barra de Safari al hacer scroll; con svh quedaba una franja vacía abajo cuando la barra se esconde */
 .cIntro{position:absolute;inset:0}
 /* el cuarto (canvas y foto) mide siempre lo máximo (lvh) y el escenario lo recorta: así el canvas no cambia de tamaño con la barra, que sería redibujar el 3D en pleno scroll */
 .cScene{position:absolute;inset:0 0 auto;height:100vh;height:100lvh}
@@ -18,7 +18,7 @@ html:has(.compu){color-scheme:light}
 @keyframes bob{50%{translate:0 -7px}}
 .glass{border-radius:99px;background:linear-gradient(160deg,#ffffffd0,#ffffff66 55%,#ffffffa0);border:1px solid #fff;backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 1px #fff,0 14px 34px -12px #a8325f66}
 
-.os{overflow:hidden;background:#7d6aa8;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
+.os{overflow:hidden;background:#fbfbfa;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
 .os.on{opacity:1;visibility:visible;transition-duration:.8s}
 .os.on .menubar{animation:drop .7s .15s cubic-bezier(.2,.9,.3,1) backwards}.os.on .osDock{animation:lift .8s .25s cubic-bezier(.2,1.3,.4,1) backwards}
 .os.on .widgets{animation:appear .8s .2s ease backwards}
@@ -26,7 +26,7 @@ html:has(.compu){color-scheme:light}
 .menubar{position:relative;z-index:9;display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 .5rem;font:500 13px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",var(--font-geist),sans-serif;letter-spacing:0;white-space:nowrap}
 .menubar>div{display:flex;align-items:center;height:100%}
 .menubar button{display:flex;align-items:center;height:24px;padding:0 10px;border-radius:5px;color:inherit;font:inherit}
-.menubar button:hover,.menubar button[aria-expanded=true]{background:#ffffff33}
+.menubar button:hover,.menubar button[aria-expanded=true]{background:#8080802e}
 .menu{position:relative;display:flex;align-items:center}.menu .apple{padding:0 12px}.menu>strong{padding:0 10px;font-weight:700}
 .menu ul{position:absolute;top:calc(100% + 5px);left:0;min-width:230px;padding:5px;list-style:none;border-radius:9px;background:#f6f2f5f2;color:#1d1d1f;text-shadow:none;box-shadow:0 0 0 .5px #0003,0 12px 32px -6px #0007}
 .menu li[role=separator]{height:1px;margin:5px 9px;background:#0000001f}
@@ -52,7 +52,7 @@ html:has(.compu){color-scheme:light}
 .soon .bar{width:180px;height:6px;border-radius:6px;overflow:hidden;background:#0000001a}.soon .bar b{display:block;width:40%;height:100%;border-radius:6px;background:#0a7cff;animation:soonbar 1.4s ease-in-out infinite alternate}
 @keyframes soonbar{to{transform:translateX(150%)}}
 @media(prefers-reduced-motion:reduce){.soon .bar b{animation:none}}
-.osDock{position:absolute;z-index:5;left:50%;bottom:10px;translate:-50% 0;display:flex;gap:.5rem;padding:.6rem .7rem .75rem;width:max-content;max-width:calc(100% - 12px);border-radius:24px;background:#ffffff38;border:.5px solid #ffffff73;backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 16px 40px -16px #0006}
+.osDock{position:absolute;z-index:5;left:50%;bottom:10px;translate:-50% 0;display:flex;gap:.5rem;padding:.6rem .7rem .75rem;width:max-content;max-width:calc(100% - 12px);border-radius:24px;background:#0000000d;border:.5px solid #0000001a;backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 16px 40px -16px #0006}
 .osDock .app{flex:0 1 52px;min-width:0;gap:0}.osDock .app i{width:100%;height:auto;aspect-ratio:1}
 .osDock .app span{position:absolute;bottom:calc(100% + 16px);left:50%;translate:-50% 4px;padding:.35rem .7rem;border-radius:8px;background:#1c1022e6;font-size:.74rem;white-space:nowrap;text-shadow:none;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s}
 .osDock .app span::after{content:"";position:absolute;top:100%;left:50%;translate:-50% 0;border:5px solid transparent;border-top-color:#1c1022e6}
@@ -71,9 +71,9 @@ html:has(.compu){color-scheme:light}
 @media(prefers-reduced-motion:reduce){.cIntro button,.os.on .menubar,.os.on .osDock,.os.on .widgets{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .paper{position:absolute;inset:0;background:center/cover}
-.icons .app,.osDock .app{color:#fff;text-shadow:0 1px 6px #000a}
-.osDock .app b{background:#fff}.osDock hr{background:#ffffff66}
-.menubar{color:#fff;background:#1a103033}
+.icons .app{color:#1d1d1f;text-shadow:none}.osDock .app{color:#fff}
+.osDock .app b{background:#1d1d1f}.osDock hr{background:#0000001f}
+.menubar{color:#1d1d1f;background:#ffffffcc}
 /* notch: mismas proporciones que el de la laptop 3D (0.3 x 0.07 sobre 3 x 1.94) */
 .notch{position:absolute;z-index:10;top:0;left:45%;width:10%;height:3.6cqh;border-radius:0 0 9px 9px;background:#050506;pointer-events:none}
 @media(max-width:700px){.notch{display:none}}
@@ -178,7 +178,6 @@ html:has(.compu){color-scheme:light}
 .os .homebar{position:absolute;z-index:11;left:50%;bottom:0;translate:-50% 0;display:block;width:170px;height:26px;mix-blend-mode:difference}
 .os .homebar::after{content:"";position:absolute;left:18px;right:18px;bottom:8px;height:5px;border-radius:5px;background:#fff}
 }
-@media(max-width:700px){.os .paper{background-image:linear-gradient(154.8deg,#c9b6ff,#ff9fc4 55%,#ffd9a8)!important}}
 
 /* controles del reproductor en el widget */
 .pCtl{display:flex;align-items:center;gap:2px}
@@ -191,14 +190,12 @@ html:has(.compu){color-scheme:light}
 .ttTip.playing{background:#c0407cd0}.ttTip small{font-size:.62rem;opacity:.8;text-transform:uppercase;letter-spacing:.05em}
 @media(prefers-reduced-motion:reduce){.ttTip{animation:none}}
 /* cargando: tres puntitos que saltan, se van cuando la escena está lista */
-.cLoad{position:absolute;left:50%;top:50%;z-index:2;translate:-50% -50%;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:99px;background:#1c102266;backdrop-filter:blur(12px);pointer-events:none;transition:opacity .5s ease,scale .5s ease}
+.cLoad{position:absolute;left:50%;top:50%;z-index:2;translate:-50% -50%;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:99px;background:#1c1c1ecc;backdrop-filter:blur(12px);pointer-events:none;transition:opacity .5s ease,scale .5s ease}
 .cLoad span{width:120px;height:5px;border-radius:99px;background:#ffffff40;overflow:hidden}
 .cLoad i{display:block;height:100%;border-radius:inherit;background:#fff;transition:width .4s ease}
 .cLoad b{min-width:4ch;color:#fff;font:600 .75rem/1 var(--font-geist),sans-serif;font-variant-numeric:tabular-nums}
 .cLoad.done{opacity:0;scale:.8}
-.cSello{width:28px;height:28px;margin:-4px 0 -4px -4px;animation:spin 3s linear infinite}
 @keyframes spin{to{rotate:360deg}}
-@media(prefers-reduced-motion:reduce){.cSello{animation:none}}
 @media(prefers-reduced-motion:reduce){.cLoad i{transition:none}}
 /* nombre y rol arriba, sobre la foto del cuarto */
 .cHello{position:absolute;top:0;left:0;z-index:1;padding:clamp(1rem,3vh,1.75rem) clamp(1rem,3vw,2rem);pointer-events:none;opacity:calc(1 - var(--p,0)*6)}
@@ -212,7 +209,7 @@ html:has(.compu){color-scheme:light}
 /* botones del cuarto: aparecen cuando la escena terminó de cargar */
 .cIntro>*{transition:opacity .6s ease .2s,translate .6s ease .2s}.cIntro.wait>*{opacity:0;translate:0 10px;pointer-events:none}
 /* widget de música, estilo "Reproduciendo" de iOS */
-.music{position:relative;isolation:isolate;display:grid;grid-template:"img bars" auto "info info" 1fr "ctl ctl" auto/auto 1fr;gap:6px 0;color:#fff;background:#6d3f5f}
+.music{position:relative;isolation:isolate;display:grid;grid-template:"img bars" auto "info info" 1fr "ctl ctl" auto/auto 1fr;gap:6px 0;color:#fff;background:#5c2b31}
 .mBg{position:absolute;inset:-30px;z-index:-1;background:center/cover;filter:blur(26px) saturate(1.5) brightness(.62);transition:background-image .4s ease}
 .music img{grid-area:img;width:58px;height:58px;border-radius:10px;object-fit:cover;box-shadow:0 4px 14px #00000059}
 .mBars{grid-area:bars;justify-self:end;align-self:start;display:flex;align-items:flex-end;gap:2px;height:14px}
@@ -226,3 +223,5 @@ html:has(.compu){color-scheme:light}
 .phoneTip{padding:.4rem .8rem;border-radius:99px;background:#1c1022cc;backdrop-filter:blur(12px);color:#fff;font:500 12px/1 -apple-system,BlinkMacSystemFont,var(--font-geist),sans-serif;white-space:nowrap}
 .celScreen{position:absolute;left:50%;top:50%;z-index:3;translate:-50% -50%;width:var(--cw);height:var(--ch);border:0;border-radius:calc(var(--cw)*.15);background:#000;opacity:0;pointer-events:none;transition:opacity .35s ease}
 .celScreen.on{opacity:1;pointer-events:auto}
+
+@media(orientation:portrait){.cStage{background-image:url(data:image/webp;base64,UklGRrYBAABXRUJQVlA4IKoBAADQCwCdASopAFoAPmEojkWkIqEbjO5kQAYEsoBkKkxJCHlGdJ4c6EESGFlp0qwXffDTE3s0TdakGbQx72epZ0+Igx2LYMM37fM6D5A5azgjBeelwbzLTFS3dDN783ZEmCYCw0p5NqZAAP7sDVP+hWI19Nj90D8sxpWdQJ0D54Ry2HlsS3tAPFH/hjJtKi4qnWxvVnUiDA4+3fHYb9weiNPBc/yvm/QzP36dsErEwlsxI970WPrfJFmh3Q4U2CdRB2tbeiU0+kmEW5/hUkLfDuGRn+11wUUgdvCFhqoWpvfDw4i2PjPMK7GHySIQ3zBmygXsvwLHrxShksaGWHKWSxZncWxpzNktVw6gnQhzDJPmRtbJ3ad/F7EbS4ljFNIDRtiubgN5zQAh3nhW2Wa3dkKgWX12dB2eXtp16UMX0wSoP3cyauoER+iRzl+DlJYNpdrKVrOJIymnfzZz+IwDbtbiMWDraajhrCcaB4BF2bQ6TSxIhWPgoR44FQ7MigabCtsVjmpWrP4oJNuIgY7PwcaAjef0NbwArKnpxAnPIde7UR6a8SJQMexwAAA=);background-size:cover}}

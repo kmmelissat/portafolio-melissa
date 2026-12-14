@@ -10,13 +10,11 @@ const Std = ({ c, r = 0.35, m = 0 }: { c: string; r?: number; m?: number }) => <
 function Mug() {
   // perfil cerrado (afuera, borde, adentro) para que la taza tenga grosor y no necesite DoubleSide
   const body = useMemo(() => new THREE.LatheGeometry([[0, 0], [0.19, 0], [0.205, 0.02], [0.21, 0.44], [0.19, 0.45], [0.18, 0.44], [0.18, 0.05], [0, 0.05]].map(([r, y]) => new THREE.Vector2(r, y)), 64), []);
-  const pens: [string, number, number, number][] = [["#f27aae", 0.06, 0.04, 0.18], ["#7fb8ff", -0.07, 0.03, -0.15], ["#ffc857", 0.0, -0.08, 0.05], ["#9b7bff", -0.03, 0.07, -0.05]];
+  const pens: [string, number, number, number][] = [["#8c4f55", 0.06, 0.04, 0.18], ["#3f4d5c", -0.07, 0.03, -0.15], ["#b9975b", 0.0, -0.08, 0.05], ["#2f2d2b", -0.03, 0.07, -0.05]];
   return (
     <group position={[-2.1, 0, 2.0]} rotation={[0, 0.5, 0]}>
       <mesh geometry={body}><Std c="#fff4ee" r={0.18} /></mesh>
       <mesh position={[0.22, 0.23, 0]}><torusGeometry args={[0.1, 0.025, 12, 32, Math.PI]} /><Std c="#fff4ee" r={0.18} /></mesh>
-      {/* corazón pintado al frente */}
-      <mesh position={[0, 0.24, 0.207]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[0.07, 0.07, 0.006]} /><Std c="#fb9d9c" /></mesh>
       {pens.map(([c, x, z, t]) => (
         <group key={c} position={[x, 0.05, z]} rotation={[z * 2, 0, t]}>
           <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.022, 0.022, 0.6, 12]} /><Std c={c} /></mesh>
@@ -29,7 +27,7 @@ function Mug() {
 
 /* pila de libros junto a la lámpara, con una libreta arriba */
 function Books() {
-  const stack: [string, number, number, number][] = [["#c9b6ff", 1.05, 0.13, 0.05], ["#bfe0ff", 0.98, 0.11, -0.06], ["#ff9d7a", 0.9, 0.09, 0.1]];
+  const stack: [string, number, number, number][] = [["#3f4d5c", 1.05, 0.13, 0.05], ["#d8cfbd", 0.98, 0.11, -0.06], ["#8c4f55", 0.9, 0.09, 0.1]];
   let y = 0;
   return (
     <group position={[4.05, 0, -0.55]} rotation={[0, 0.25, 0]}>
@@ -44,8 +42,8 @@ function Books() {
         );
       })}
       <group position={[0.05, y + 0.012, 0.02]} rotation={[0, -0.18, 0]}>
-        <RoundedBox args={[0.6, 0.024, 0.42]} radius={0.01}><Std c="#fcefb6" r={0.6} /></RoundedBox>
-        <mesh position={[0.18, 0.016, 0]}><boxGeometry args={[0.03, 0.006, 0.43]} /><Std c="#f27aae" r={0.5} /></mesh>
+        <RoundedBox args={[0.6, 0.024, 0.42]} radius={0.01}><Std c="#2f2d2b" r={0.6} /></RoundedBox>
+        <mesh position={[0.18, 0.016, 0]}><boxGeometry args={[0.03, 0.006, 0.43]} /><Std c="#b9975b" r={0.5} /></mesh>
       </group>
     </group>
   );

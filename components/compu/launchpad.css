@@ -21,6 +21,6 @@
 .os:has(.win.launchpad.show) .menubar{background:#1a103033;color:#fff}
 /* el desenfoque se hace sobre el fondo de pantalla (backdrop-filter no alcanza dentro de la ventana animada) y el escritorio se esconde */
 .os .paper{transition:filter .35s ease,scale .35s ease}
-.os:has(.win.launchpad.show) .paper{filter:blur(28px) saturate(1.3) brightness(.85);scale:1.08}
+.os:has(.win.launchpad.show) .paper{filter:blur(28px) saturate(1.3) brightness(.35);scale:1.08}
 .os .home{transition:opacity .25s ease}
 .os:has(.win.launchpad.show) .home{opacity:0;pointer-events:none}
