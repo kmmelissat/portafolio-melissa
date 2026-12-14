@@ -190,12 +190,14 @@ html:has(.compu){color-scheme:light}
 .ttTip.playing{background:#c0407cd0}.ttTip small{font-size:.62rem;opacity:.8;text-transform:uppercase;letter-spacing:.05em}
 @media(prefers-reduced-motion:reduce){.ttTip{animation:none}}
 /* cargando: tres puntitos que saltan, se van cuando la escena está lista */
-.cLoad{position:absolute;left:50%;top:50%;z-index:2;translate:-50% -50%;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:99px;background:#1c1c1ecc;backdrop-filter:blur(12px);pointer-events:none;transition:opacity .5s ease,scale .5s ease}
+.cLoad{position:absolute;left:50%;top:50%;z-index:2;translate:-50% -50%;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:99px;background:#1c102266;backdrop-filter:blur(12px);pointer-events:none;transition:opacity .5s ease,scale .5s ease}
 .cLoad span{width:120px;height:5px;border-radius:99px;background:#ffffff40;overflow:hidden}
 .cLoad i{display:block;height:100%;border-radius:inherit;background:#fff;transition:width .4s ease}
 .cLoad b{min-width:4ch;color:#fff;font:600 .75rem/1 var(--font-geist),sans-serif;font-variant-numeric:tabular-nums}
 .cLoad.done{opacity:0;scale:.8}
 @keyframes spin{to{rotate:360deg}}
+.cSello{width:28px;height:28px;margin:-4px 0 -4px -4px;animation:spin 3s linear infinite}
+@media(prefers-reduced-motion:reduce){.cSello{animation:none}}
 @media(prefers-reduced-motion:reduce){.cLoad i{transition:none}}
 /* nombre y rol arriba, sobre la foto del cuarto */
 .cHello{position:absolute;top:0;left:0;z-index:1;padding:clamp(1rem,3vh,1.75rem) clamp(1rem,3vw,2rem);pointer-events:none;opacity:calc(1 - var(--p,0)*6)}
@@ -225,3 +227,43 @@ html:has(.compu){color-scheme:light}
 .celScreen.on{opacity:1;pointer-events:auto}
 
 @media(orientation:portrait){.cStage{background-image:url(data:image/webp;base64,UklGRrYBAABXRUJQVlA4IKoBAADQCwCdASopAFoAPmEojkWkIqEbjO5kQAYEsoBkKkxJCHlGdJ4c6EESGFlp0qwXffDTE3s0TdakGbQx72epZ0+Igx2LYMM37fM6D5A5azgjBeelwbzLTFS3dDN783ZEmCYCw0p5NqZAAP7sDVP+hWI19Nj90D8sxpWdQJ0D54Ry2HlsS3tAPFH/hjJtKi4qnWxvVnUiDA4+3fHYb9weiNPBc/yvm/QzP36dsErEwlsxI970WPrfJFmh3Q4U2CdRB2tbeiU0+kmEW5/hUkLfDuGRn+11wUUgdvCFhqoWpvfDw4i2PjPMK7GHySIQ3zBmygXsvwLHrxShksaGWHKWSxZncWxpzNktVw6gnQhzDJPmRtbJ3ad/F7EbS4ljFNIDRtiubgN5zQAh3nhW2Wa3dkKgWX12dB2eXtp16UMX0wSoP3cyauoER+iRzl+DlJYNpdrKVrOJIymnfzZz+IwDbtbiMWDraajhrCcaB4BF2bQ6TSxIhWPgoR44FQ7MigabCtsVjmpWrP4oJNuIgY7PwcaAjef0NbwArKnpxAnPIde7UR6a8SJQMexwAAA=);background-size:cover}}
+
+/* recorrido guiado. "wTour" y no "tour": esa clase ya existe en globals.css */
+.wTour{position:absolute;inset:0;z-index:20;overflow:hidden;touch-action:none;background:#0000004d;animation:tIn .5s ease}
+.wTour.spot{background:none}
+.tHole{position:absolute;border-radius:18px;box-shadow:0 0 0 200vmax #0000004d,0 0 0 2px #ffffffd9,0 0 24px 4px #ffffff59;transition:left .4s ease,top .4s ease,width .4s ease,height .4s ease}
+.tCard{position:absolute;left:calc(50% - min(170px,50% - 12px));top:50%;width:min(340px,100% - 24px);display:grid;gap:10px;padding:22px;border-radius:30px;color:#1c1c1e;animation:tUp .45s cubic-bezier(.2,.9,.3,1.1);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--font-geist),sans-serif}
+.tCard.mid{translate:0 -50%}
+.tCard h2{font-size:1.25rem;font-weight:600;letter-spacing:-.025em;line-height:1.2}.tCard p{font-size:.92rem;line-height:1.5;color:#3c3c43cc}
+.tCard.ask{justify-items:center;text-align:center;padding:28px 24px 18px}
+.tCard img{width:84px;height:84px;margin-bottom:4px;border-radius:50%;object-fit:cover;object-position:50% 20%;box-shadow:0 0 0 3px #ffffffcc,0 8px 22px -8px #0006}
+.tDots{display:flex;gap:5px}.tDots i{width:6px;height:6px;border-radius:6px;background:#3c3c4340;transition:width .3s ease}.tDots i.on{width:20px;background:#1c1c1e}
+.tCard>div{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px}
+.tCard.ask>div{display:grid;grid-template-columns:1fr;width:100%}
+.tCard button{min-height:44px;padding:0 1.2rem;border-radius:99px;font-size:.88rem;font-weight:600;cursor:pointer;color:#1c1c1e;background:#7878801f;box-shadow:inset 0 1px 0 #ffffffb3;transition:background .2s ease,transform .15s ease}
+.tCard button:hover{background:#78788033}.tCard button:active{transform:scale(.97)}
+.tCard button.main{background:#007aff;color:#fff;box-shadow:inset 0 1px 0 #ffffff59,0 6px 16px -8px #007affb3}.tCard button.main:hover{background:#0a6fe0}
+.tCard button.skip{background:none;box-shadow:none;color:#007aff;font-weight:500}.tCard button.skip:hover{background:#7878801f}
+.tCard>div button.skip:not(:only-child){margin-right:auto}.tCard.ask>div button.skip{margin:0}
+.tCard button.tMore{width:100%}
+.tCard .tLinks{display:flex;flex-wrap:wrap;gap:4px 18px}.tCard .tLinks a{color:#007aff;font-weight:600;padding:.3rem 0}
+@keyframes tIn{from{opacity:0}}
+@keyframes tUp{from{opacity:0;transform:translateY(14px) scale(.97)}}
+/* viendo Propi: sin oscurecer y sin tapar el paso, para leer y hacer scroll; solo la tarjeta recibe el puntero */
+.wTour.peek{background:none;pointer-events:none;touch-action:auto}
+.wTour.peek .tCard{pointer-events:auto;top:auto;left:auto;right:12px;bottom:12px}
+@media(max-width:700px){.wTour.peek .tCard{gap:6px;padding:14px}.wTour.peek .tCard p{display:none}}
+@media(prefers-reduced-motion:reduce){.wTour,.tCard{animation:none}.tHole{transition:none}}
+
+/* material de iOS: claro y esmerilado, el mismo en el cuarto y en el recorrido. En CSS: desenfoca lo que hay detrás de verdad */
+.tCard,.cLoad,.cIntro button,.cIntro a,.cFull,.cLang,.phoneTip,.ttTip,.ttTip.playing{
+  color:#1c1c1e;background:#ffffff99;backdrop-filter:blur(28px) saturate(1.8);
+  box-shadow:inset 0 1px 0 #ffffffe6,inset 0 0 0 .5px #ffffff99,0 12px 32px -14px #00000073}
+.tCard{background:#ffffffc2}
+.cIntro button:hover,.cIntro a:hover,.cFull:hover,.cLang:hover{background:#ffffffc7}
+.cIntro button,.cIntro a,.cFull{transition:background .25s ease,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.cIntro button:active,.cIntro a:active,.cFull:active{transform:scale(.96)}
+.cIntro kbd{background:#7878802e;box-shadow:none;color:#1c1c1e}
+.cLang span{color:#1c1c1e}.cLang span.on{background:#fff;box-shadow:0 2px 8px -2px #0004}
+.cLoad span{background:#7878803d}.cLoad i{background:#1c1c1e}.cLoad b{color:#1c1c1e}
+.cLoad .cSello{filter:drop-shadow(0 0 1px #000a)}

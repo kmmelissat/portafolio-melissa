@@ -62,7 +62,7 @@ export type Project = {
 
 /* El orden de esta lista es el orden en el sitio */
 export const projects: Project[] = [
-  { slug: "propi", name: "Propi", role: same("Fullstack Engineer"), period: t("Abril a diciembre 2026", "April to December 2026"),
+  { slug: "propi", name: "Propi", role: same("Fullstack Engineer"), period: t("Abril 2026 a la actualidad", "April 2026 to present"),
     line: t("De “¿me alcanza?” a buscar casa.", "From “can I afford this?” to house hunting."),
     impact: { value: same("72%"), text: t("de quienes completaron la calculadora de capacidad de compra pasaron a ver propiedades.", "of people who completed the affordability calculator went on to view properties."), mine: t("La hice de punta a punta en Propi.", "I built it end to end at Propi.") },
     context: t("Marketplace inmobiliario en El Salvador, Guatemala y Panamá.", "A real estate marketplace in El Salvador, Guatemala and Panama."),
@@ -190,7 +190,7 @@ export const pendingUi = {
 };
 
 export const path = [
-  { id: "propi", what: "Propi", color: "#1fa463", project: "propi", when: t("Abril a diciembre 2026", "April to December 2026"), role: same("Fullstack Engineer"),
+  { id: "propi", what: "Propi", color: "#1fa463", project: "propi", when: t("Abril 2026 a la actualidad", "April 2026 to present"), role: same("Fullstack Engineer"), mode: t("tiempo completo en 2026, freelance por proyecto desde enero 2027", "full time in 2026, project-based freelance from January 2027"),
     detail: t("Marketplace inmobiliario en El Salvador, Guatemala y Panamá. Desarrollo frontend y analítica de producto.", "Real estate marketplace in El Salvador, Guatemala and Panama. Frontend development and product analytics."),
     stats: [
       { value: t("30 mil+", "30k+"), label: t("visitantes mensuales en el marketplace", "monthly visitors on the marketplace") },
@@ -200,7 +200,7 @@ export const path = [
     did: [t("Rediseño de la página de detalle de propiedades.", "Redesigned the property detail page."), t("Búsquedas guardadas y recientes, favoritos y listas compartidas, de punta a punta.", "Saved and recent searches, favorites and shared lists, end to end."),
       t("Calculadoras de crédito hipotecario y capacidad de compra.", "Mortgage and purchase capacity calculators."), t("Mega menú de Comprar en planos, avances de obra y landing de Panamá.", "Off-plan mega menu, construction updates and the Panama landing page."), t("Analítica de producto en Mixpanel.", "Product analytics in Mixpanel.")],
     stack: ["Next.js", "React", "TypeScript", "Tailwind", "NestJS", "PostgreSQL", "MongoDB", "Redis", "GCP", "BigQuery", "Mixpanel"] },
-  { id: "boxful", what: "Boxful", color: "#f4491f", project: "boxful", when: t("Abril 2025 a marzo 2026", "April 2025 to March 2026"), role: same("Fullstack Developer"),
+  { id: "boxful", what: "Boxful", color: "#f4491f", project: "boxful", when: t("Abril 2025 a marzo 2026", "April 2025 to March 2026"), role: same("Fullstack Developer"), mode: t("tiempo completo", "full time"),
     detail: t("Plataforma de logística en producción: panel administrativo, aplicación web y API.", "A logistics platform in production: admin panel, web app and API."),
     stats: [{ value: t("1 año", "1 year"), label: t("a tiempo completo en frontend y backend", "full time across frontend and backend") }, { value: same("4"), label: t("países con datos bancarios en la nueva configuración de clientes", "countries with bank details in the new client settings") }],
     did: [t("Ship by Link: envíos creados por enlace sin entrar al portal.", "Ship by Link: shipments created from a link, without portal access."), t("Entrega en agencias, mapa de ubicación e integración de Uber Courier.", "Agency delivery, location maps and the Uber Courier integration."),

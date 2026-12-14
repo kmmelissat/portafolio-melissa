@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Desktop from "./Desktop";
 import SafeScene from "./SafeScene";
+import { steps } from "./tour-steps";
 import { ALBUMS, bootMusic } from "./music";
 import { TurntableTip } from "./Player";
 import { useLang } from "../Providers";
@@ -21,6 +22,7 @@ if (typeof window !== "undefined") { watch(); mark("descargando código 3D"); lo
 /* las portadas del tocadiscos se piden ya, junto con el código 3D: antes empezaban a bajar hasta montar la escena, en serie detrás del código */
 if (typeof window !== "undefined") ALBUMS.forEach((a) => { if (a.img) fetch(a.img).catch(() => {}); });
 const Scene = dynamic(loadScene, { ssr: false });
+const Walkthrough = dynamic(() => import("./Walkthrough"), { ssr: false });
 
 export default function Compu({ media, initial, photo }: { media: Media; initial?: string; photo?: string }) {
   const [inside, setInside] = useState(false), [ready, setReady] = useState(false), [failed, setFailed] = useState(false);
@@ -43,6 +45,12 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
   useEffect(() => { if (failed) warn("el 3D falló: se muestra el escritorio plano"); }, [failed]);
   /* cel: en pantallas grandes, tocar el iPhone hace el zoom a él. embed: esta página corre dentro de ese iPhone (?cel), sin 3D */
   const celAway = useRef(false), cel = useRef(false), [celOn, setCel] = useState(false), [embed, setEmbed] = useState(false);
+  /* recorrido: null = cerrado, -1 = la pregunta, 0 en adelante = el paso */
+  const [tour, setTour] = useState<number | null>(null);
+  const endTour = useCallback(() => setTour(null), []);
+  /* mirando Propi sin salir del paso de proyectos; cambiar de paso lo quita */
+  const [peek, setPeek] = useState(false);
+  useEffect(() => setPeek(false), [tour]);
   const track = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), progress = useRef(0);
 
   useEffect(() => {
@@ -115,6 +123,22 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
   // Con /proyectos/<slug> entra solo a la compu en cuanto la escena está lista
   useEffect(() => { if (initial && ready) go(true); }, [initial, ready]);
 
+  // la primera visita pregunta por el recorrido; con un enlace directo a algo, no
+  // aparece unos segundos después, para que primero se vea el cuarto
+  useEffect(() => {
+    if (!ready || initial) return;
+    try { if (localStorage.getItem("recorrido-visto")) return; } catch {}
+    const wait = window.setTimeout(() => {
+      if (progress.current > 0.15) return;
+      setTour(-1);
+      // queda visto apenas sale, aunque recarguen sin contestar
+      try { localStorage.setItem("recorrido-visto", "1"); } catch {}
+    }, 1500);
+    return () => clearTimeout(wait);
+  }, [ready, initial]);
+  // si entran a la compu sin contestar, la pregunta se quita
+  useEffect(() => { if (inside && tour === -1) endTour(); }, [inside, tour, endTour]);
+
   // D abre el CV y R la versión rápida (solo afuera de la compu)
   const cv = encodeURI(lang === "es" ? "/Melissa Solorzano - CV.pdf" : "/Melissa Solorzano - Resume.pdf");
   useEffect(() => {
@@ -151,7 +175,7 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
         {/* barra de carga del 3D, encima de la foto */}
         {!failed && (() => { const pct = ready ? 100 : warm ? 95 : Math.round(10 + loaded * 0.75);
           return <div className={`cLoad ${ready ? "done" : ""}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={lang === "es" ? "Cargando el cuarto" : "Loading the room"}>
-            <span><i style={{ width: `${pct}%` }} /></span><b>{pct}%</b></div>; })()}
+            <img className="cSello" src="/compu/sello.svg" alt="" width={28} height={28} /><span><i style={{ width: `${pct}%` }} /></span><b>{pct}%</b></div>; })()}
         {/* quién soy, visible desde el primer cuadro; se va al hacer scroll */}
         {/* idioma, visible desde el primer momento arriba a la derecha; se va al entrar a la compu */}
         <div className="cTop" inert={inside || celOn}>
@@ -173,7 +197,8 @@ export default function Compu({ media, initial, photo }: { media: Media; initial
           <a href={localize("/simple", lang)} target="_blank" rel="noopener" aria-keyshortcuts="r"><kbd>R</kbd>{lang === "es" ? "Versión rápida" : "Quick version"}</a>
         </div>
         {celOn && <iframe className={`celScreen ${inside ? "on" : ""}`} src={`${localize("/", lang)}?cel`} title={lang === "es" ? "Mi cel" : "My phone"} inert={!inside} />}
-        <Desktop media={media} initial={initial} photo={photo} on={(inside && !celOn) || failed} exit={() => (embed ? parent.postMessage("cel:exit", location.origin) : go(false))} />
+        <Desktop media={media} initial={initial} photo={photo} onTour={() => setTour(0)} tour={tour === null || tour < 0 ? null : peek ? "propi" : steps[tour].open} on={(inside && !celOn) || failed} exit={() => (embed ? parent.postMessage("cel:exit", location.origin) : go(false))} />
+        {tour !== null && <Walkthrough step={tour} inside={(inside && !celOn) || failed} go={setTour} start={() => { ev("recorrido", { accion: "inicio" }); setTour(0); go(true); }} end={endTour} peek={peek} setPeek={setPeek} />}
       </div>
     </main>
   );

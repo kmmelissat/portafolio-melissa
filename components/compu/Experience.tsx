@@ -64,7 +64,7 @@ export default function Experience({ go }: { go: (id: string) => void }) {
         <p className="nMobile">{(["cv", "tools"] as Folder[]).map((f) => <button key={f} aria-pressed={folder === f} onClick={() => pick(f)}>{f === "cv" ? ui.cvTitle[lang] : ui.tools[lang]}</button>)}</p>
         <p className="nSearch">⌕ {es ? "Buscar" : "Search"}</p>
         {folder === "cv" ? <>
-          <small>{es ? "Trabajo a tiempo completo" : "Full-time work"}</small>
+          <small>{es ? "Experiencia laboral" : "Work experience"}</small>
           {work.map((p) => <Item key={p.id} k={p.id} title={p.what} date={p.when[lang].replace(/^\D+ /, "")} text={preview(p.detail[lang])} />)}
           <small>{es ? "Estudios" : "Studies"}</small>
           {study.map((p) => <Item key={p.id} k={p.id} title={p.what} date={p.when[lang]} text={preview(p.detail[lang])} />)}
@@ -105,7 +105,7 @@ function JobNote({ job, go }: { job: (typeof path)[number]; go: (id: string) => 
     <article className="nNote" key={`${job.id}${lang}`} style={{ "--c": job.color } as React.CSSProperties}>
       <time>{job.when[lang]}</time>
       <h1><span className="nLogo" aria-hidden>{job.project ? <Icon id={job.project} /> : "🎓"}</span>{job.what}</h1>
-      <p className="nRole">{job.role[lang]}{p && <> · {es ? "tiempo completo" : "full time"}</>}</p>
+      <p className="nRole">{job.role[lang]}{"mode" in job && job.mode && <> · {job.mode[lang]}</>}</p>
       <p>{p ? p.context[lang] : job.detail[lang]}</p>
 
       <table className="nTable"><tbody>{job.stats.map((s) => <tr key={s.label.es}><th><Count text={s.value[lang]} /></th><td>{s.label[lang]}</td></tr>)}</tbody></table>

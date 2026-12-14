@@ -24,11 +24,11 @@ const paths = {
 const G = ({ d }: { d: keyof typeof paths }) => <svg viewBox="0 0 20 20" aria-hidden><path d={paths[d]} /></svg>;
 const Folder = () => <svg className="fFolder" viewBox="0 0 20 16" aria-hidden><path d="M1 2.500A1.500 1.500 0 0 1 2.500 1h4.300l1.700 1.800h9A1.500 1.500 0 0 1 19 4.300V13.500A1.500 1.500 0 0 1 17.500 15h-15A1.500 1.500 0 0 1 1 13.500z" /><path className="front" d="M1 5.200h18v8.300A1.500 1.500 0 0 1 17.500 15h-15A1.500 1.500 0 0 1 1 13.500z" /></svg>;
 
-export default function Finder({ lights, go, pdf, featured }: { lights: React.ReactNode; go: (id: string) => void; pdf: string; featured: string[] }) {
+export default function Finder({ lights, go, pdf, featured, start = "recent" }: { start?: Place; lights: React.ReactNode; go: (id: string) => void; pdf: string; featured: string[] }) {
   const { lang } = useLang();
   const t = (es: string, en: string) => (lang === "es" ? es : en);
-  const [place, setPlace] = useState<Place>("recent");
-  const [hist, setHist] = useState<{ list: Place[]; i: number }>({ list: ["recent"], i: 0 });
+  const [place, setPlace] = useState<Place>(start);
+  const [hist, setHist] = useState<{ list: Place[]; i: number }>({ list: [start], i: 0 });
   const [sel, setSel] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [q, setQ] = useState("");

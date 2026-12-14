@@ -95,7 +95,7 @@ export default function Simple({ lang }: { lang: Lang }) {
           {[propi, ...rest].map((p, i) => (
             <article key={p.id}>
               <h3 style={{ "--c": p.color } as React.CSSProperties}>{p.what}</h3>
-              <p className="zMeta">{p.role[lang]} — {p.when[lang]}</p>
+              <p className="zMeta">{p.role[lang]}{"mode" in p && p.mode ? `, ${p.mode[lang]}` : ""} — {p.when[lang]}</p>
               <p className={i === 0 ? "zDrop" : ""}>{p.detail[lang]}</p>
               <ul>{p.did.slice(0, 3).map((d, j) => <li key={j}>{d[lang]}</li>)}</ul>
               <p className="zFacts">{p.stats.map((s) => `${s.value[lang]} ${s.label[lang]}`).join(" / ")}</p>

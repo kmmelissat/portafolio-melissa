@@ -38,7 +38,7 @@ const junk = {
   en: ["📄 portfolio_final_v7.fig", "🐛 bug-i-already-fixed.log", "🎨 comic-sans.ttf", "☕ empty-frappe.png"],
 };
 
-export default function Desktop({ on, exit, media, initial, photo }: { on: boolean; exit: () => void; media: Media; initial?: string; photo?: string }) {
+export default function Desktop({ on, exit, media, initial, photo, onTour, tour }: { onTour: () => void; tour: string | null; on: boolean; exit: () => void; media: Media; initial?: string; photo?: string }) {
   const { lang, toggle } = useLang(), phone = usePhone();
   const [open, setOpen] = useState<string[]>([]);
   const [active, setActive] = useState<string | null>(null);
@@ -70,6 +70,15 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
   /* abre el proyecto de la URL una sola vez, y mantiene la URL al día para poder compartirla */
   const opened = useRef(false);
   useEffect(() => { if (on && initial && !opened.current) { opened.current = true; launch(initial); } });
+  /* el recorrido abre cada sección. Usa show y no launch para no contar como visita de la persona.
+     "projects" es el Finder en esa carpeta; en el cel, el inicio ya muestra los proyectos */
+  const [finderAt, setFinderAt] = useState<"recent" | "projects">("recent");
+  useEffect(() => {
+    if (!on || tour === null) return;
+    if (!tour || (tour === "projects" && phone)) setActive(null);
+    else if (tour === "projects") { setFinderAt("projects"); show("finder"); }
+    else show(tour);
+  }, [on, tour, phone]);
   const seen = useRef(!initial);
   useEffect(() => {
     if (active) seen.current = true;
@@ -93,7 +102,7 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
     </a>
   );
   const icon = (a: App) => (
-    <button key={a.id} className="app" onClick={() => (a.id === "apps" && active === "apps" ? close("apps") : launch(a.id))}>
+    <button key={a.id} data-app={a.id} className="app" onClick={() => (a.id === "apps" && active === "apps" ? close("apps") : launch(a.id))}>
       <i aria-hidden><Icon id={a.id === "trash" && !full ? "empty" : a.id} /></i><span>{a.name}</span>{open.includes(a.id) && <b aria-label={t("abierta", "open")} />}
     </button>
   );
@@ -111,7 +120,7 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
   const minimize = () => { setInstant(false); setActive(null); };
   const zoom = () => { setInstant(false); setBig(!big); };
   const menus: Menu[] = [
-    { id: "apple", title: "Apple", items: [{ label: t("Sobre Melissa", "About Melissa"), run: () => launch("about") }, "-", { label: t("Ver CV", "View Resume"), run: () => { track("cv", { accion: "ver" }); window.open(pdf, "_blank", "noopener"); } }, { label: t("Descargar CV", "Download Resume"), run: () => { track("cv", { accion: "descargar" }); const a = document.createElement("a"); a.href = pdf; a.download = ""; a.click(); } }, "-", { label: t("Switch to English", "Cambiar a español"), run: toggle }, "-", { label: t("Cerrar laptop", "Close laptop"), run: exit, keys: "A" }] },
+    { id: "apple", title: "Apple", items: [{ label: t("Sobre Melissa", "About Melissa"), run: () => launch("about") }, { label: t("Ver recorrido", "Take the tour"), run: () => { setActive(null); onTour(); } }, "-", { label: t("Ver CV", "View Resume"), run: () => { track("cv", { accion: "ver" }); window.open(pdf, "_blank", "noopener"); } }, { label: t("Descargar CV", "Download Resume"), run: () => { track("cv", { accion: "descargar" }); const a = document.createElement("a"); a.href = pdf; a.download = ""; a.click(); } }, "-", { label: t("Switch to English", "Cambiar a español"), run: toggle }, "-", { label: t("Cerrar laptop", "Close laptop"), run: exit, keys: "A" }] },
     { id: "file", title: t("Archivo", "File"), items: [{ label: t("Nueva ventana de Finder", "New Finder Window"), run: () => launch("finder") }, { label: t("Cerrar ventana", "Close Window"), run: onWindow(() => close(active!)) }] },
     { id: "edit", title: t("Edición", "Edit"), items: [{ label: t("Deshacer", "Undo") }, "-", { label: t("Cortar", "Cut") }, { label: t("Copiar", "Copy") }, { label: t("Pegar", "Paste") }] },
     { id: "view", title: t("Visualización", "View"), items: [{ label: big ? t("Reducir ventana", "Shrink Window") : t("Agrandar ventana", "Enlarge Window"), run: onWindow(zoom) }] },
@@ -146,7 +155,7 @@ export default function Desktop({ on, exit, media, initial, photo }: { on: boole
                 <View id={a.id} media={media} go={launch} />
               </Safari>
             ) : a.id === "apps" ? <Launchpad close={() => close("apps")} items={[...[...web, ...system].map((x) => ({ name: x.name, node: icon(x) })), { name: t("CV.pdf", "Resume.pdf"), node: resumeFile }]} />
-            : a.id === "finder" ? <Finder lights={lights} go={launch} pdf={pdf} featured={featured} />
+            : a.id === "finder" ? <Finder key={finderAt} start={finderAt} lights={lights} go={launch} pdf={pdf} featured={featured} />
             : a.id === "contact" ? <Mail lights={lights} /> : a.id === "lab" ? <Lab lights={lights} initial={photo} /> : <>
               <header>{lights}<div className="title">{a.name}</div><span className="tool" /></header>
               {a.id === "trash" ? content(a) : <View id={a.id} media={media} go={launch} />}
